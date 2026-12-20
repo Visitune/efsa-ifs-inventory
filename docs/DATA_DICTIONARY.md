@@ -1,0 +1,70 @@
+# Dictionnaire de données
+
+Fichiers générés par `inventory.py` dans `data/`. Encodage UTF-8, séparateur virgule.
+
+## `records.csv` — 1 ligne par enregistrement Zenodo
+
+| Colonne | Description |
+|---|---|
+| `record_id` | Identifiant numérique Zenodo |
+| `doi` | DOI de l'enregistrement |
+| `title` | Titre |
+| `published` | Date de publication (AAAA-MM-JJ) |
+| `version` | Version déclarée, si présente |
+| `resource_type` | Type de ressource déclaré par Zenodo |
+| `licence` | Identifiant de licence (ex. `cc-by-4.0`) ; **vide = sans licence renseignée**, à traiter avant toute réutilisation |
+| `access_right` | Droit d'accès déclaré par Zenodo |
+| `domain` | Domaine déduit du titre (voir liste ci-dessous) |
+| `reporting_country` | Pays déclarant déduit du titre (« Greek results from… ») ; vide sinon |
+| `n_files` | Nombre de fichiers de l'enregistrement |
+| `size_bytes` | Taille totale des fichiers (octets) |
+| `url` | URL de la fiche Zenodo |
+
+Domaines possibles (`DOMAIN_RULES` dans `inventory.py`, premier motif gagnant,
+titre d'abord puis début de description) :
+
+`openfoodtox`, `legal_limits`, `pesticides`, `vmpr` (résidus de médicaments
+vétérinaires), `zoonoses_amr_tiac`, `additives_flavourings`, `contaminants`,
+`consumption`, `catalogues_tools`, `other`.
+
+⚠️ Classification par motifs : une partie des enregistrements réels tombe en
+`other` (santé animale, nutrition, communication…). Ces lignes sont présentes dans
+`records.csv` mais absentes de `ifs_coverage.csv`.
+
+## `files.csv` — 1 ligne par fichier
+
+| Colonne | Description |
+|---|---|
+| `record_id`, `doi` | Rattachement à `records.csv` |
+| `name` | Nom du fichier |
+| `size` | Taille (octets) |
+| `checksum` | Empreinte déclarée (ex. `md5:…`) |
+| `url` | URL de téléchargement Zenodo |
+
+## `ifs_coverage.csv` — croisement scope IFS × domaine EFSA
+
+| Colonne | Description |
+|---|---|
+| `ifs_scope` | Numéro du product scope IFS Food v8 (1–11) |
+| `ifs_label_fr` | Intitulé français de travail |
+| `ifs_label_en` | Intitulé officiel anglais (IFS Food v8, Annexe 3) |
+| `domain` | Domaine EFSA (cf. ci-dessus) |
+| `cross_cutting` | `True` si domaine transversal (openfoodtox, consumption, legal_limits, catalogues_tools) : compte pour les 11 scopes |
+| `n_records` | Nombre d'enregistrements |
+| `size_gb` | Taille totale arrondie (Go décimaux) |
+
+Un même enregistrement peut contribuer à plusieurs scopes (domaines transversaux,
+produits combinés). La correspondance scope → domaines est une hypothèse de départ
+non confirmée par l'EFSA ni l'IFS (voir `ifs_scopes.py`).
+
+## `summary.md`
+
+Synthèse lisible générée à chaque run : totaux par domaine et par licence, et liste
+des enregistrements sans licence renseignée (50 premiers).
+
+## Stabilité pour les applications clientes
+
+- Les noms de colonnes ci-dessus sont le contrat publié ; toute évolution doit être
+  signalée ici et dans le README.
+- Les régénérations complètes écrasent les CSV : comparer les volumes (lignes, Go)
+  avant de déployer une mise à jour côté application.

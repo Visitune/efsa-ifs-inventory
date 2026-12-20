@@ -1,0 +1,79 @@
+ifs_scope,ifs_label_fr,ifs_label_en,domain,cross_cutting,n_records,size_gb
+1,"Viandes rouges et blanches, volaille et produits carnes","Red and white meat, poultry and meat products",catalogues_tools,True,144,2.506
+1,"Viandes rouges et blanches, volaille et produits carnes","Red and white meat, poultry and meat products",consumption,True,36,0.132
+1,"Viandes rouges et blanches, volaille et produits carnes","Red and white meat, poultry and meat products",contaminants,False,197,4.443
+1,"Viandes rouges et blanches, volaille et produits carnes","Red and white meat, poultry and meat products",legal_limits,True,5,0.1
+1,"Viandes rouges et blanches, volaille et produits carnes","Red and white meat, poultry and meat products",openfoodtox,True,2,1.077
+1,"Viandes rouges et blanches, volaille et produits carnes","Red and white meat, poultry and meat products",vmpr,False,40,4.5
+1,"Viandes rouges et blanches, volaille et produits carnes","Red and white meat, poultry and meat products",zoonoses_amr_tiac,False,406,1.609
+2,Poissons et produits de la peche,Fish and fish products,catalogues_tools,True,144,2.506
+2,Poissons et produits de la peche,Fish and fish products,consumption,True,36,0.132
+2,Poissons et produits de la peche,Fish and fish products,contaminants,False,197,4.443
+2,Poissons et produits de la peche,Fish and fish products,legal_limits,True,5,0.1
+2,Poissons et produits de la peche,Fish and fish products,openfoodtox,True,2,1.077
+2,Poissons et produits de la peche,Fish and fish products,vmpr,False,40,4.5
+2,Poissons et produits de la peche,Fish and fish products,zoonoses_amr_tiac,False,406,1.609
+3,Oeufs et produits a base d'oeufs,Egg and egg products,catalogues_tools,True,144,2.506
+3,Oeufs et produits a base d'oeufs,Egg and egg products,consumption,True,36,0.132
+3,Oeufs et produits a base d'oeufs,Egg and egg products,contaminants,False,197,4.443
+3,Oeufs et produits a base d'oeufs,Egg and egg products,legal_limits,True,5,0.1
+3,Oeufs et produits a base d'oeufs,Egg and egg products,openfoodtox,True,2,1.077
+3,Oeufs et produits a base d'oeufs,Egg and egg products,vmpr,False,40,4.5
+3,Oeufs et produits a base d'oeufs,Egg and egg products,zoonoses_amr_tiac,False,406,1.609
+4,Produits laitiers,Dairy products,catalogues_tools,True,144,2.506
+4,Produits laitiers,Dairy products,consumption,True,36,0.132
+4,Produits laitiers,Dairy products,contaminants,False,197,4.443
+4,Produits laitiers,Dairy products,legal_limits,True,5,0.1
+4,Produits laitiers,Dairy products,openfoodtox,True,2,1.077
+4,Produits laitiers,Dairy products,vmpr,False,40,4.5
+4,Produits laitiers,Dairy products,zoonoses_amr_tiac,False,406,1.609
+5,Fruits et legumes,Fruit and vegetables,catalogues_tools,True,144,2.506
+5,Fruits et legumes,Fruit and vegetables,consumption,True,36,0.132
+5,Fruits et legumes,Fruit and vegetables,contaminants,False,197,4.443
+5,Fruits et legumes,Fruit and vegetables,legal_limits,True,5,0.1
+5,Fruits et legumes,Fruit and vegetables,openfoodtox,True,2,1.077
+5,Fruits et legumes,Fruit and vegetables,pesticides,False,120,8.581
+5,Fruits et legumes,Fruit and vegetables,zoonoses_amr_tiac,False,406,1.609
+6,"Produits cerealiers, boulangerie et patisserie industrielles, confiserie, snacks","Grain products, cereals, industrial bakery and pastry, confectionary, snacks",additives_flavourings,False,54,0.11
+6,"Produits cerealiers, boulangerie et patisserie industrielles, confiserie, snacks","Grain products, cereals, industrial bakery and pastry, confectionary, snacks",catalogues_tools,True,144,2.506
+6,"Produits cerealiers, boulangerie et patisserie industrielles, confiserie, snacks","Grain products, cereals, industrial bakery and pastry, confectionary, snacks",consumption,True,36,0.132
+6,"Produits cerealiers, boulangerie et patisserie industrielles, confiserie, snacks","Grain products, cereals, industrial bakery and pastry, confectionary, snacks",contaminants,False,197,4.443
+6,"Produits cerealiers, boulangerie et patisserie industrielles, confiserie, snacks","Grain products, cereals, industrial bakery and pastry, confectionary, snacks",legal_limits,True,5,0.1
+6,"Produits cerealiers, boulangerie et patisserie industrielles, confiserie, snacks","Grain products, cereals, industrial bakery and pastry, confectionary, snacks",openfoodtox,True,2,1.077
+6,"Produits cerealiers, boulangerie et patisserie industrielles, confiserie, snacks","Grain products, cereals, industrial bakery and pastry, confectionary, snacks",pesticides,False,120,8.581
+7,Produits combines,Combined products,additives_flavourings,False,54,0.11
+7,Produits combines,Combined products,catalogues_tools,True,144,2.506
+7,Produits combines,Combined products,consumption,True,36,0.132
+7,Produits combines,Combined products,contaminants,False,197,4.443
+7,Produits combines,Combined products,legal_limits,True,5,0.1
+7,Produits combines,Combined products,openfoodtox,True,2,1.077
+7,Produits combines,Combined products,pesticides,False,120,8.581
+7,Produits combines,Combined products,vmpr,False,40,4.5
+7,Produits combines,Combined products,zoonoses_amr_tiac,False,406,1.609
+8,Boissons,Beverages,additives_flavourings,False,54,0.11
+8,Boissons,Beverages,catalogues_tools,True,144,2.506
+8,Boissons,Beverages,consumption,True,36,0.132
+8,Boissons,Beverages,contaminants,False,197,4.443
+8,Boissons,Beverages,legal_limits,True,5,0.1
+8,Boissons,Beverages,openfoodtox,True,2,1.077
+8,Boissons,Beverages,pesticides,False,120,8.581
+9,Huiles et graisses,Oils and fats,additives_flavourings,False,54,0.11
+9,Huiles et graisses,Oils and fats,catalogues_tools,True,144,2.506
+9,Huiles et graisses,Oils and fats,consumption,True,36,0.132
+9,Huiles et graisses,Oils and fats,contaminants,False,197,4.443
+9,Huiles et graisses,Oils and fats,legal_limits,True,5,0.1
+9,Huiles et graisses,Oils and fats,openfoodtox,True,2,1.077
+9,Huiles et graisses,Oils and fats,pesticides,False,120,8.581
+10,"Produits secs, autres ingredients et complements alimentaires","Dry goods, other ingredients and supplements",additives_flavourings,False,54,0.11
+10,"Produits secs, autres ingredients et complements alimentaires","Dry goods, other ingredients and supplements",catalogues_tools,True,144,2.506
+10,"Produits secs, autres ingredients et complements alimentaires","Dry goods, other ingredients and supplements",consumption,True,36,0.132
+10,"Produits secs, autres ingredients et complements alimentaires","Dry goods, other ingredients and supplements",contaminants,False,197,4.443
+10,"Produits secs, autres ingredients et complements alimentaires","Dry goods, other ingredients and supplements",legal_limits,True,5,0.1
+10,"Produits secs, autres ingredients et complements alimentaires","Dry goods, other ingredients and supplements",openfoodtox,True,2,1.077
+10,"Produits secs, autres ingredients et complements alimentaires","Dry goods, other ingredients and supplements",pesticides,False,120,8.581
+10,"Produits secs, autres ingredients et complements alimentaires","Dry goods, other ingredients and supplements",zoonoses_amr_tiac,False,406,1.609
+11,Aliments pour animaux de compagnie,Pet food,catalogues_tools,True,144,2.506
+11,Aliments pour animaux de compagnie,Pet food,consumption,True,36,0.132
+11,Aliments pour animaux de compagnie,Pet food,contaminants,False,197,4.443
+11,Aliments pour animaux de compagnie,Pet food,legal_limits,True,5,0.1
+11,Aliments pour animaux de compagnie,Pet food,openfoodtox,True,2,1.077

@@ -1,0 +1,68 @@
+# EFSA × IFS Food v8 — inventaire structuré des données
+
+Inventaire structuré (CSV) des enregistrements de la communauté **EFSA Knowledge Junction**
+sur Zenodo, classés par domaine de données et croisés avec les **11 product scopes IFS Food v8**
+(Annexe 3). Pensé comme source de données réutilisable par des applications clientes :
+les CSV versionnés dans `data/` sont le produit ; les scripts servent à les régénérer.
+
+**Publics visés** : industriels, consultants et auditeurs de l'agroalimentaire.
+**Usages** : identifier les données sous-jacentes pertinentes pour un produit ou un scope,
+faire sa propre analyse de risque, produire ses propres statistiques.
+L'analyse conjointe avec les données **RASFF** (alertes alimentaires UE) est prévue en v2.
+Catalogue des sources explorées : [docs/SOURCES.md](docs/SOURCES.md).
+
+## Données publiées (`data/`)
+
+| Fichier | Contenu |
+|---|---|
+| `data/records.csv` | 1 ligne / enregistrement : DOI, titre, date, **licence**, domaine, pays déclarant, nombre et taille des fichiers |
+| `data/files.csv` | 1 ligne / fichier : nom, taille, checksum, URL de téléchargement |
+| `data/ifs_coverage.csv` | Croisement scope IFS × domaine EFSA : nombre d'enregistrements, Go |
+| `data/summary.md` | Synthèse par domaine et par licence, dont les enregistrements **sans licence renseignée** |
+| `data/raw/` | Réponses JSON brutes Zenodo (non versionnées, régénérables) |
+
+Schéma complet des colonnes : [docs/DATA_DICTIONARY.md](docs/DATA_DICTIONARY.md).
+
+## Régénérer l'inventaire
+
+Aucune dépendance externe (Python 3.9+, bibliothèque standard uniquement).
+
+```bash
+python3 inventory.py --out data --from-year 2015 --to-year 2026 --email vous@exemple.eu
+# optionnel : export ZENODO_TOKEN=... pour des limites plus souples
+python3 -m unittest test_offline -v   # tests hors ligne
+```
+
+Le script fait une requête par année de publication (plafond Zenodo ~10 000 résultats/requête,
+taille de page maximale acceptée : 25).
+
+## Les 11 product scopes IFS Food v8 (Annexe 3, intitulés anglais officiels)
+
+1. Red and white meat, poultry and meat products · 2. Fish and fish products ·
+3. Egg and egg products · 4. Dairy products · 5. Fruit and vegetables ·
+6. Grain products, cereals, industrial bakery and pastry, confectionary, snacks ·
+7. Combined products · 8. Beverages · 9. Oils and fats ·
+10. Dry goods, other ingredients and supplements · 11. Pet food
+
+Correspondances scope → domaines EFSA et scope → groupes FoodEx2 : voir `ifs_scopes.py`.
+
+## Limites connues (à lire avant exploitation)
+
+- La correspondance scope → domaines de données et scope → groupes FoodEx2 est une
+  **hypothèse de départ**, confirmée ni par l'EFSA ni par l'IFS. À valider contre le
+  catalogue FoodEx2/MTX et votre propre analyse de dangers.
+- Le domaine est déduit du titre par motifs : sur 2015–2026, 1 386/2 390 enregistrements (58 %)
+  tombent en `other` (santé animale, nutrition, etc., hors des domaines d'occurrence) et sont
+  exclus de `ifs_coverage.csv`. Le pays déclarant est lui aussi déduit du titre.
+- Scope 11 (pet food) : couverture EFSA partielle (alimentation animale) — à traiter à part.
+- Scope 7 (combined products) : se décompose par ingrédient.
+- RASFF non encore intégré (connecteur sur l'API officielle SANTE à construire en v2,
+  voir [docs/SOURCES.md](docs/SOURCES.md)).
+- Les enregistrements **sans licence** figurent dans `records.csv` et `summary.md` :
+  ne pas les réutiliser commercialement sans vérification (licence par enregistrement).
+
+## Licence
+
+- Code : MIT (voir [LICENSE](LICENSE)).
+- Données : métadonnées Zenodo/EFSA, majoritairement CC-BY-4.0 — vérifier la colonne
+  `licence` de chaque enregistrement avant réutilisation.

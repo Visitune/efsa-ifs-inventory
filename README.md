@@ -78,6 +78,11 @@ les CSV du dépôt directement dans le navigateur :
   avec bandeau indiquant en direct la traduction FR → EN appliquée et rappel de l'usage de l'anglais
   pour les molécules très spécifiques (les bases sources EFSA & RASFF étant publiées en anglais).
 - **Bibliographie EFSA** : recherche de datasets par scope IFS, domaine, mot-clé FR/EN, licence.
+  Dans l'application, les enregistrements du domaine `other` (exclus de `ifs_coverage.csv`) sont
+  rattachés aux scopes par mots-clés du titre (hypothèse indicative, sans modifier les CSV).
+  Si la recherche ne trouve aucun titre EFSA direct (ex. ingrédient « pistache »), l'application
+  affiche les références transversales du périmètre liées aux dangers associés (ex. aflatoxines,
+  mycotoxines) avec un bandeau l'indiquant explicitement, ou à défaut les références du périmètre.
 - **Alertes RASFF** : filtrage par scope, année, classification et niveau de risque (libellés FR/EN), mot-clé FR/EN.
 - **Analyse de risque HACCP** : pour un scope donné, rapport Markdown télécopiable/téléchargeable
   croisant signaux RASFF (dangers détectés par mots-clés, répartitions), bibliographie EFSA

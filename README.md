@@ -67,14 +67,20 @@ Correspondances scope → domaines EFSA et scope → groupes FoodEx2 : voir `ifs
 
 ## Application web — bibliographie & analyse de risque HACCP
 
-Page statique autonome (`webapp/index.html`, aucune dépendance) qui interroge les CSV
-du dépôt directement dans le navigateur :
+Page statique autonome (`webapp/index.html`, thème sombre **VisiPilot** par défaut,
+pleine largeur, version mobile simplifiée avec barre de navigation basse) qui interroge
+les CSV du dépôt directement dans le navigateur :
 
+- **Sélecteur global des 11 scopes IFS Food v8** synchronisant les trois onglets (desktop : grille ;
+  mobile : liste déroulante compacte).
 - **Bibliographie EFSA** : recherche de datasets par scope IFS, domaine, mot-clé, licence.
-- **Alertes RASFF** : filtrage par scope, année, classification, mot-clé (sujet).
-- **Analyse de risque HACCP** : pour un scope donné, rapport Markdown téléchargeable croisant
-  signaux RASFF (dangers détectés par mots-clés, répartitions), bibliographie EFSA associée
-  (DOI, licences) et limites d'usage — en appui à l'identification des dangers du plan HACCP.
+- **Alertes RASFF** : filtrage par scope, année, classification, risque, mot-clé (sujet).
+- **Analyse de risque HACCP** : pour un scope donné, rapport Markdown télécopiable/téléchargeable
+  croisant signaux RASFF (dangers détectés par mots-clés, répartitions), bibliographie EFSA
+  associée (DOI, licences) et limites d'usage - en appui à l'identification des dangers du
+  plan HACCP. Un **guide d'utilisation** (modal, affiché à la première visite) reste accessible
+  via le bouton « Guide ».
+- Logo discret et lien vers [visipilot.com](https://visipilot.com).
 
 En local : `python3 -m http.server` à la racine du dépôt, puis ouvrir
 `http://localhost:8000/webapp/`. En ligne : GitHub Pages du dépôt (branche `main`, racine).

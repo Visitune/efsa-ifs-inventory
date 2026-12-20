@@ -662,6 +662,54 @@
   .hz-chips { max-width: 100%; }
   main.container { overflow-x: clip; }
 
+  /* ══ v3.1 — SIMPLIFICATION : moins de formes arrondies, divulgation progressive ══ */
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .step-title { font-size: 13px; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: .08em; color: var(--text-2); margin-bottom: 10px; font-weight: 800; }
+  .step-title span { font-weight: 500; color: var(--text-3); text-transform: none; letter-spacing: 0; font-family: var(--font-body); }
+  .scope-hero { padding: 16px 18px; }
+  .scope-hero h1 { font-size: 16px; text-transform: none; letter-spacing: 0; }
+  .scope-hero p { font-size: 13px; }
+  .scope-hero-head { margin-bottom: 12px; }
+  .scope-grid { grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 6px; }
+  .scope-chip { min-height: 40px; padding: 6px 10px; border-radius: 8px; gap: 8px; }
+  .scope-num { width: 24px; height: 24px; border-radius: 6px; font-size: 11.5px; }
+  .scope-name { font-size: 12px; }
+  .scope-chip .scope-n { background: none; padding: 0; border-radius: 0; font-size: 11px; font-weight: 600; }
+  .scope-chip.active .scope-n { background: none; color: var(--orange); }
+  .callout { font-size: 12.5px; padding: 8px 12px; margin-bottom: var(--s4); border-left-width: 2px; }
+  .fb-main { display: grid; grid-template-columns: 1fr minmax(190px, 240px) auto; gap: var(--s3); align-items: center; }
+  .fb-advanced { margin-top: var(--s4); padding-top: var(--s4); border-top: 1px solid var(--border); }
+  .fb-adv { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+  .hz-chip, .qchip, .pill { border-radius: 8px; }
+  .hz-chip i { display: none; }
+  .hz-chip { padding: 5px 10px; }
+  .pill { background: var(--overlay); border-color: var(--border-strong); padding: 3px 5px 3px 10px; }
+  .pill button { border-radius: 5px; }
+  .active-bar { border-top: none; margin-top: var(--s3); padding-top: 0; }
+  .active-bar:empty { display: none; }
+  .badge { border-radius: 6px; }
+  .lang-tag { border-radius: 5px; }
+  .kpi-delta { border-radius: 6px; }
+  .tab-count { border-radius: 6px; }
+  .search-lang-hint { margin-top: 8px; font-size: 11.5px; padding: 5px 10px; }
+  .more-charts { padding: 0; overflow: hidden; }
+  .more-charts > summary { list-style: none; cursor: pointer; padding: 14px 18px; font-weight: 800; font-size: 15px; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .more-charts > summary::-webkit-details-marker { display: none; }
+  .more-charts > summary::before { content: "▸"; color: var(--orange); font-size: 14px; transition: transform .15s; }
+  .more-charts[open] > summary::before { transform: rotate(90deg); }
+  .more-charts > summary small { font-weight: 500; color: var(--text-3); font-size: 12.5px; }
+  .more-charts > summary:hover { background: var(--overlay); }
+  .more-charts[open] > summary { border-bottom: 1px solid var(--border); }
+  .more-charts > .grid-2, .more-charts > .card { margin: var(--s4); }
+  .more-charts .card { box-shadow: none; background: var(--bg-alt); }
+  @media (max-width: 760px) {
+    .fb-main { grid-template-columns: 1fr 1fr; }
+    .fb-main .fb-search { grid-column: 1 / -1; }
+    .more-charts > .grid-2, .more-charts > .card { margin: 10px; }
+  }
+  #g-lang-hint:not(.translated) { display: none; }
+  .hm-scroll svg { max-width: 880px; }
+
 </style>
 </head>
 <body>
@@ -703,72 +751,62 @@
   <section class="scope-hero" aria-labelledby="scope-heading">
     <div class="scope-hero-head">
       <div>
-        <span class="kicker">Food Safety Intelligence · IFS Food v8</span>
-        <h1 id="scope-heading">Vos Product Scopes</h1>
-        <p>Cochez un ou plusieurs scopes (un site en couvre souvent plusieurs). Le périmètre alimente la synthèse HACCP, les alertes RASFF et la bibliographie EFSA. Les chiffres sur les tuiles suivent vos autres filtres.</p>
+        <h1 id="scope-heading">1. Choisissez vos Product Scopes</h1>
+        <p>Un ou plusieurs scopes IFS Food v8. Tout le reste de la page s'adapte. <a href="#" onclick="openGuide();return false;">Première visite ? Voir le guide en 4 étapes</a></p>
       </div>
-      <button class="btn btn-ghost btn-sm" id="clear-scope-btn" onclick="clearScopes()" title="Retirer la sélection de scopes">
-        <i data-lucide="layers" style="width:15px;height:15px"></i> Tous les scopes (vue globale)
-      </button>
+      <button class="btn btn-ghost btn-sm" id="clear-scope-btn" onclick="clearScopes()" title="Retirer la sélection de scopes">Tous les scopes</button>
     </div>
     <div class="scope-grid" id="scope-grid" role="group" aria-label="Product scopes IFS Food v8"></div>
-    <div class="mobile-scope-select"></div>
   </section>
 
   <!-- ══════════ AVERTISSEMENT MÉTHODO ══════════ -->
   <div class="callout" role="note">
-    <i data-lucide="alert-triangle" style="width:17px;height:17px"></i>
-    <div>
-      <strong>Outil d'aide à la décision HACCP :</strong> facilite l'identification documentaire des dangers (Codex / IFS Food v8 § 2.2). Les correspondances scopes ↔ catégories RASFF et l'extraction des dangers par mots-clés sont des <em>hypothèses de travail</em> non validées par l'EFSA ni l'IFS : la cotation du risque et les CCP/oPRP/PRP restent de la responsabilité de l'équipe HACCP du site. Les notifications RASFF sont exploitables de façon fiable à partir de 2020 (très peu de données avant).
-    </div>
+    <i data-lucide="info" style="width:16px;height:16px"></i>
+    <div>Outil d'aide à l'identification des dangers : rattachements aux scopes et dangers détectés par mots-clés sont des <em>hypothèses de travail</em>. La décision CCP/oPRP/PRP reste celle de l'équipe HACCP. Données RASFF fiables à partir de 2020.</div>
   </div>
 
   <!-- ══════════ FILTRES GLOBAUX ══════════ -->
-  <section class="card filterbar noprint" aria-label="Filtres globaux">
-    <div class="fb-row">
-      <div class="field">
-        <label for="g-q"><span>Produit, danger, origine (FR · EN) — « -terme » pour exclure</span><span class="lang-tag" title="Recherche bilingue Français &amp; Anglais">FR · EN</span></label>
+  <section class="card filterbar noprint" aria-label="Filtres">
+    <h2 class="step-title">2. Affinez <span>(facultatif)</span></h2>
+    <div class="fb-main">
+      <div class="field fb-search">
+        <label for="g-q" class="sr-only">Recherche</label>
         <div class="input-wrap">
           <i data-lucide="search" class="icon-left"></i>
-          <input type="search" id="g-q" placeholder="ex. poulet salmonelle, pistache, lait cru -pologne, aflatoxin…" autocomplete="off" oninput="onQueryInput()">
+          <input type="search" id="g-q" placeholder="Produit, danger ou pays : poulet, listeria, pistache -pologne…" autocomplete="off" oninput="onQueryInput()">
         </div>
       </div>
-      <div class="field">
-        <label for="g-y0">Période : du</label>
-        <select id="g-y0" onchange="onPeriodChange()"></select>
+      <div class="field rasff-only fb-period">
+        <label for="g-per" class="sr-only">Période</label>
+        <select id="g-per" onchange="onPeriodSel(this.value)" title="Période des notifications RASFF"></select>
       </div>
-      <div class="field">
-        <label for="g-y1">au</label>
-        <select id="g-y1" onchange="onPeriodChange()"></select>
-      </div>
-      <div class="fb-presets" role="group" aria-label="Périodes rapides">
-        <button class="qchip" data-preset="1" onclick="setPreset(1)">Année en cours</button>
-        <button class="qchip" data-preset="3" onclick="setPreset(3)">3 ans</button>
-        <button class="qchip" data-preset="5" onclick="setPreset(5)">5 ans</button>
-        <button class="qchip" data-preset="0" onclick="setPreset(0)">Tout</button>
-      </div>
+      <button type="button" class="btn btn-secondary rasff-only" id="adv-toggle" onclick="toggleAdv()" aria-expanded="false" aria-controls="fb-advanced">
+        <i data-lucide="sliders-horizontal" style="width:16px;height:16px"></i> <span id="adv-label">Plus de filtres</span>
+      </button>
     </div>
     <div class="search-lang-hint" id="g-lang-hint"></div>
 
-    <div class="fb-row rasff-only" style="grid-template-columns:1fr;">
+    <div id="fb-advanced" class="fb-advanced rasff-only hidden">
       <div>
-        <div class="fb-label"><span>Dangers (plusieurs possibles · compteurs selon vos autres filtres)</span><button type="button" id="hz-toggle" onclick="toggleHzAll()">Tout afficher</button></div>
+        <div class="fb-label"><span>Dangers (plusieurs possibles)</span><button type="button" id="hz-toggle" onclick="toggleHzAll()">Tout afficher</button></div>
         <div class="hz-chips" id="hz-chips" role="group" aria-label="Filtres dangers"></div>
       </div>
-    </div>
-
-    <div class="fb-adv rasff-only">
-      <div class="field"><label for="g-cat">Catégorie produit RASFF</label><select id="g-cat" onchange="addFacet('cat', this)"></select></div>
-      <div class="field"><label for="g-orig">Pays d'origine</label><select id="g-orig" onchange="addFacet('orig', this)"></select></div>
-      <div class="field"><label for="g-notif">Pays notifiant</label><select id="g-notif" onchange="setNotif(this.value)"></select></div>
-      <div class="field"><label for="g-cls">Type de notification</label><select id="g-cls" onchange="setSimple('cls', this.value)"></select></div>
-      <div class="field"><label for="g-risk">Décision de risque</label><select id="g-risk" onchange="setSimple('risk', this.value)"></select></div>
+      <div class="fb-adv">
+        <div class="field"><label for="g-cat">Produit</label><select id="g-cat" onchange="addFacet('cat', this)"></select></div>
+        <div class="field"><label for="g-orig">Pays d'origine</label><select id="g-orig" onchange="addFacet('orig', this)"></select></div>
+        <div class="field"><label for="g-risk">Gravité</label><select id="g-risk" onchange="setSimple('risk', this.value)"></select></div>
+        <div class="field"><label for="g-cls">Type de notification</label><select id="g-cls" onchange="setSimple('cls', this.value)"></select></div>
+        <div class="field"><label for="g-notif">Pays notifiant</label><select id="g-notif" onchange="setNotif(this.value)"></select></div>
+        <div class="field"><label for="g-y0">Période précise : du</label><select id="g-y0" onchange="onPeriodChange()"></select></div>
+        <div class="field"><label for="g-y1">au</label><select id="g-y1" onchange="onPeriodChange()"></select></div>
+      </div>
     </div>
 
     <div class="active-bar" id="active-bar" aria-live="polite"></div>
   </section>
 
   <!-- ══════════ ONGLETS ══════════ -->
+  <h2 class="step-title noprint" style="margin:0 0 10px">3. Explorez</h2>
   <div class="nav-bar noprint">
     <nav class="tabs" role="tablist" aria-label="Modules">
       <button class="tab-btn active" id="tab-haccp" role="tab" aria-selected="true" onclick="showTab('haccp')">
@@ -822,6 +860,8 @@
       </div>
     </div>
 
+    <details class="more-charts card" id="more-charts">
+      <summary><span>Analyses détaillées</span><small>tendance mensuelle, saisonnalité, gravité, croisements, dangers émergents</small></summary>
     <div class="grid-2">
       <div class="card chart-card">
         <div class="card-header">
@@ -873,6 +913,8 @@
       <div id="chart-emerg"></div>
       <div class="chart-note">Hausse de notifications ≠ hausse du danger : elle peut refléter une intensification des contrôles ou des campagnes d'analyse. Seuls les dangers avec un effectif minimal sont affichés (≥ 10 notifications sur l'une des deux périodes).</div>
     </div>
+
+    </details>
 
     <div class="card">
       <div class="card-header">
@@ -1094,22 +1136,14 @@
       </button>
     </div>
     <div class="guide-steps">
-      <div class="guide-step">
-        <div class="guide-num">1</div>
-        <div><b>Cochez vos Product Scopes IFS Food v8</b><span>Plusieurs scopes possibles (union). Le chiffre sur chaque tuile indique le nombre de notifications RASFF correspondant à vos autres filtres. « Hors scopes IFS » regroupe les notifications que la norme ne couvre pas (matériaux au contact, sous-produits animaux…).</span></div>
-      </div>
-      <div class="guide-step">
-        <div class="guide-num">2</div>
-        <div><b>Affinez avec le bandeau de filtres</b><span>Recherche libre FR/EN (<em>poulet, lait cru, verre, plomb, Turquie…</em>, et <code>-pologne</code> pour exclure), période, dangers cumulables, catégorie de produit, pays d'origine, type et gravité. Les filtres actifs apparaissent en pastilles supprimables ; « Copier le lien » partage exactement votre vue.</span></div>
-      </div>
-      <div class="guide-step">
-        <div class="guide-num">3</div>
-        <div><b>Lisez la Synthèse HACCP : tout est cliquable</b><span>Carte thermique dangers × années, pays d'origine, tendance mensuelle, saisonnalité, gravité, dangers émergents : un clic sur un graphique applique le filtre correspondant à toute l'analyse.</span></div>
-      </div>
-      <div class="guide-step">
-        <div class="guide-num">4</div>
-        <div><b>Exportez et vérifiez les sources</b><span>Rapport <code>.md</code>, PDF, graphiques SVG, listes CSV. Ouvrez la fiche officielle RASFF ou le DOI Zenodo, et vérifiez la licence avant réutilisation. Pour une molécule très spécifique, utilisez le terme anglais.</span></div>
-      </div>
+      <div class="guide-step"><div class="guide-num">1</div>
+        <div><b>Choisissez vos scopes</b><span>Cliquez un ou plusieurs Product Scopes IFS Food v8 (un site en couvre souvent plusieurs). Sans choix, vous voyez tout. Le chiffre à droite est le nombre de notifications RASFF.</span></div></div>
+      <div class="guide-step"><div class="guide-num">2</div>
+        <div><b>Lisez la synthèse</b><span>Quatre chiffres clés, puis la carte « dangers × années » : plus la case est orange, plus il y a de notifications. Cliquez une case, un danger ou un pays pour filtrer toute la page.</span></div></div>
+      <div class="guide-step"><div class="guide-num">3</div>
+        <div><b>Affinez si besoin</b><span>Tapez un produit, un danger ou un pays en français ou en anglais (<code>-pologne</code> pour exclure). Réglez la période. « Plus de filtres » ouvre dangers, produit, pays d'origine et gravité. Les filtres actifs s'affichent en dessous et se retirent d'un clic.</span></div></div>
+      <div class="guide-step"><div class="guide-num">4</div>
+        <div><b>Allez plus loin et exportez</b><span>« Analyses détaillées » (tendance, saisonnalité, émergents), onglet Alertes RASFF (liste et détail), onglet Bibliographie EFSA. Exportez le rapport (.md, PDF), les graphiques ou un CSV, et copiez le lien pour partager votre vue.</span></div></div>
     </div>
     <div class="guide-foot">
       <small>Outil d'aide à l'identification des dangers — la décision CCP/oPRP/PRP relève de l'équipe HACCP.</small>
@@ -1211,7 +1245,7 @@ let rasffLimit = 100, biblioLimit = 100;
 let lastRasffFiltered = [], lastBiblioFiltered = [];
 let reportText = "";
 let sortState = { key: "date", dir: -1 };
-let hzExpanded = false;
+let hzExpanded = false, advOpen = false;
 let PQ = { raw: "", active: false, matchers: [], negs: [], translations: [] };
 let FM = null;               // masque de filtres par notification
 let FACETS = null;
@@ -2021,11 +2055,11 @@ function renderFilterBar() {
     // catégories (cumulables)
     const cats = Object.entries(FACETS.cat).filter(([c]) => c && !G.cats.has(c)).sort((a, b) => b[1] - a[1])
       .map(([c, n]) => [c, `${catFr(c)} · ${fmtInt(n)}`]);
-    fillSelect("g-cat", "＋ Ajouter une catégorie…", cats, "");
+    fillSelect("g-cat", "＋ Ajouter…", cats, "");
     // origines (cumulables)
     const ors = Object.entries(FACETS.orig).filter(([c]) => !G.orig.has(c)).sort((a, b) => b[1] - a[1])
       .map(([c, n]) => [c, `${cName(c)} · ${fmtInt(n)}`]);
-    fillSelect("g-orig", "＋ Ajouter un pays d'origine…", ors, "");
+    fillSelect("g-orig", "＋ Ajouter…", ors, "");
     // simples
     const nots = Object.entries(FACETS.notif).filter(([c]) => c).sort((a, b) => b[1] - a[1]).map(([c, n]) => [c, `${cName(c)} · ${fmtInt(n)}`]);
     fillSelect("g-notif", "Tous les notifiants", nots, G.notif);
@@ -2042,11 +2076,15 @@ function renderFilterBar() {
       y1.innerHTML = `<option value="0">Fin</option>` + DATA.years.map(y => `<option value="${y}">${lab(y)}</option>`).join("");
     }
     y0.value = String(G.y0); y1.value = String(G.y1);
-    document.querySelectorAll("[data-preset]").forEach(b => {
-      const k = Number(b.dataset.preset);
-      const want = k === 0 ? [0, 0] : [DATA.maxYear - k + 1, 0];
-      b.classList.toggle("active", G.y0 === want[0] && G.y1 === want[1]);
-    });
+    const per = document.getElementById("g-per");
+    const presets = [["1", "Année en cours"], ["3", "3 dernières années"], ["5", "5 dernières années"], ["0", "Toute la période"]];
+    let cur = presets.find(([k]) => G.y1 === 0 && G.y0 === (k === "0" ? 0 : DATA.maxYear - Number(k) + 1));
+    per.innerHTML = presets.map(([k, l]) => `<option value="${k}" ${cur && cur[0] === k ? "selected" : ""}>Période : ${l}</option>`).join("") +
+      (cur ? "" : `<option value="custom" selected>Période : ${G.y0 || "début"} → ${G.y1 || DATA.maxYear}</option>`);
+    const nAdv = G.hz.size + G.cats.size + G.orig.size + (G.notif ? 1 : 0) + (G.cls ? 1 : 0) + (G.risk ? 1 : 0);
+    document.getElementById("adv-label").textContent = nAdv ? `Plus de filtres (${nAdv})` : "Plus de filtres";
+    document.getElementById("fb-advanced").classList.toggle("hidden", !(advOpen || nAdv) || currentTab === "biblio");
+    document.getElementById("adv-toggle").setAttribute("aria-expanded", String(advOpen || nAdv > 0));
 
     renderActiveBar();
   }
@@ -2061,7 +2099,7 @@ function renderActiveBar() {
   for (const s of G.scopes) P.push(pill("Scope", s === "X" ? "Hors scopes IFS" : `${s} · ${IFS_META[s].fr}`, "scope", s));
   if (G.q) P.push(pill("Recherche", G.q, "q", ""));
   if (currentTab !== "biblio") {
-    if (G.y0 || G.y1) P.push(pill("Période", `${G.y0 || "début"} → ${G.y1 || DATA.maxYear}`, "period", ""));
+    if ((G.y0 !== DEFAULT_Y0 || G.y1) && !(G.y1 === 0 && [0, DATA.maxYear, DATA.maxYear - 2, DATA.maxYear - 4].includes(G.y0))) P.push(pill("Période", `${G.y0 || "début"} → ${G.y1 || DATA.maxYear}`, "period", ""));
     for (const h of G.hz) P.push(pill("Danger", HZ_SHORT[h], "hz", h));
     for (const c of G.cats) P.push(pill("Produit", catFr(c), "cat", c));
     for (const c of G.orig) P.push(pill("Origine", cName(c), "orig", c));
@@ -2088,10 +2126,10 @@ function renderScopeGrid(counts) {
   const tile = (id, fr, en, note, extra) => {
     const on = G.scopes.has(id);
     const n = counts && counts[id] != null ? fmtInt(counts[id]) : (rasff ? "0" : "…");
-    return `<button type="button" class="scope-chip ${on ? "active" : ""} ${extra ? "extra" : ""}" data-act="scope" data-v="${id}" aria-pressed="${on}" title="${esc(en)}">
+    return `<button type="button" class="scope-chip ${on ? "active" : ""} ${extra ? "extra" : ""}" data-act="scope" data-v="${id}" aria-pressed="${on}" title="${esc(en + (note ? " — " + note : ""))}">
       <span class="scope-num">${extra ? "∅" : id}</span>
-      <span class="scope-name">${esc(fr)}${note ? `<span class="scope-note">${esc(note)}</span>` : ""}</span>
-      <span class="scope-n" title="Notifications RASFF correspondant à vos filtres">${n}</span>
+      <span class="scope-name">${esc(fr)}</span>
+      <span class="scope-n" title="Notifications RASFF (selon vos filtres)">${n}</span>
     </button>`;
   };
   grid.innerHTML = Object.entries(IFS_META).map(([id, m]) => tile(id, m.fr, m.en, SCOPE_NOTE[id], false)).join("") +
@@ -2169,6 +2207,8 @@ function onPeriodChange() {
   if (a && b && b < a) [a, b] = [b, a];
   G.y0 = a; G.y1 = b; refresh();
 }
+function onPeriodSel(v) { if (v !== "custom") setPreset(Number(v)); }
+function toggleAdv() { advOpen = !advOpen; renderFilterBar(); }
 function setPreset(k) { G.y0 = k === 0 ? 0 : DATA.maxYear - k + 1; G.y1 = 0; refresh(); }
 function toggleHzAll() { hzExpanded = !hzExpanded; renderFilterBar(); if (window.lucide) lucide.createIcons(); }
 
@@ -2204,6 +2244,7 @@ function readURL() {
   G.y1 = Number(p.get("y1")) || 0;
   G.q = (p.get("q") || "").slice(0, 200);
   document.getElementById("g-q").value = G.q;
+  advOpen = G.hz.size + G.cats.size + G.orig.size > 0 || !!(G.notif || G.cls || G.risk);
 }
 async function copyLink() {
   syncURL();
@@ -2384,11 +2425,7 @@ function renderKpis(rows, serious, seriousPct, hzSel, biblioRows, biblioMode, q)
       <div class="kpi-name">${topO ? esc(cName(topO[0])) : "—"}</div>
       <div class="kpi-sub">${topO ? `${fmtInt(topO[1])} notifications` : "Origine non renseignée"}</div>
     </div>
-    <div class="kpi blue">
-      <div class="kpi-top"><span>Datasets EFSA reliés</span><i data-lucide="book-open" style="width:15px;height:15px"></i></div>
-      <div class="kpi-value">${fmtInt(biblioRows.length)}</div>
-      <div class="kpi-sub">${!q ? `${fmtSize(totalBytes)} de données scientifiques` : biblioMode === "direct" ? `${biblioRows.length} correspondance(s) directe(s)` : biblioMode === "linked" ? "Références transversales liées aux dangers" : biblioMode === "empty" ? "Mode strict : 0 correspondance" : "Aucune correspondance directe"}</div>
-    </div>`;
+  `;
 }
 
 function renderHeat() {
@@ -2398,7 +2435,7 @@ function renderHeat() {
   const tot = new Array(HAZARDS.length).fill(0);
   for (const n of base) for (const h of n._hz) { grid[h][n._y] = (grid[h][n._y] || 0) + 1; tot[h]++; }
   let order = [...HAZARDS.keys()].filter(h => tot[h] > 0 || G.hz.has(h)).sort((a, b) => tot[b] - tot[a]);
-  order = order.filter((h, i) => i < 14 || G.hz.has(h));
+  order = order.filter((h, i) => i < 10 || G.hz.has(h));
   const inPeriod = y => (!G.y0 || y >= G.y0) && (!G.y1 || y <= G.y1);
   const hm = heatmap({
     aria: "Carte thermique du nombre de notifications par danger et par année",

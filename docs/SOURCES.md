@@ -21,11 +21,11 @@ leur produit/activité, de faire **leur propre analyse de risque** et de produir
 | Aspect | Détail |
 |---|---|
 | Portail public | RASFF Window — notifications publiques : alertes, notifications d'information, rejets aux frontières (pas de marques ni d'opérateurs : données commerciales exclues) |
-| API officielle | Portail développeur SANTE datalake (lien publié dans la configuration du RASFF Window) — inscription/clé requises |
-| Champs utiles visés | Date, type de notification, pays notifiant, catégorie de produit, danger (biologique/chimique/physique), pays d'origine, mesures |
-| Correspondence IFS | Les catégories de produits RASFF ne sont ni FoodEx2 ni les scopes IFS : une table de correspondance catégorie RASFF → scope(s) IFS reste à construire (produits combinés : décomposition par ingrédient) |
-| Statut d'exploration | Les endpoints publics devinés (`/api/public/…`) renvoient HTTP 400 sans paramètres officiels ; le portail impose un captcha. **Pas de scraping en v1** : connecteur à construire sur l'API officielle SANTE |
-| Usage conjoint visé | Statistiques propres par scope × danger × année, en regard des données d'occurrence EFSA (signaux faibles RASFF vs occurrence/monitoring) |
+| Connecteur existant | Déjà utilisé dans les dépôts Visitune `visipilot-veille-rappels` (`pipeline/connectors/rasff.py`) et `FOOD-SAFETY-HORIZON-SCAN` (`scrapers/eu_wide/rasff.py`) : POST sans authentification sur `https://webgate.ec.europa.eu/rasff-window/backend/public/notification/search/consolidated/en/` (en-têtes `Origin`/`Referer`/`X-Requested-With` requis). Réutilisé ici par `rasff_inventory.py` — aucune clé SANTE requise pour cet endpoint public |
+| Champs obtenus (liste) | Référence, date de validation, sujet (texte libre, contient souvent le danger), classification, décision de risque, pays notifiant, pays d'origine, catégorie de produit, type de produit. ⚠️ Les dangers ne sont pas dans l'endpoint liste : ils exigent un appel détail par notification (amélioration future) |
+| Correspondence IFS | Les catégories de produits RASFF ne sont ni FoodEx2 ni les scopes IFS : table `RASFF_CATEGORY_SCOPES` dans `rasff_inventory.py` (produits combinés : scope 7 ; aliments pour animaux → scope 11, approximation signalée) |
+| Statut | ✅ Connecteur intégré (v2) : `data/rasff_notifications.csv` + statistiques `data/rasff_by_scope.csv` |
+| Usage conjoint visé | Statistiques propres par scope × classification × année, en regard des données d'occurrence EFSA (signaux faibles RASFF vs occurrence/monitoring) |
 
 Hors périmètre public : iRASFF / réseau AAC-FF (coopération administrative entre
 autorités), non accessibles au public.
@@ -42,8 +42,10 @@ autorités), non accessibles au public.
 
 ## Feuille de route
 
-1. **v1 (actuel)** — inventaire EFSA/Zenodo structuré + couverture IFS.
-2. **v2** — connecteur RASFF sur API officielle SANTE + table de correspondance
-   catégories RASFF → scopes IFS + statistiques conjointes EFSA × RASFF.
+1. **v1** — inventaire EFSA/Zenodo structuré + couverture IFS.
+2. **v2 (actuel)** — connecteur RASFF (réutilisation des connecteurs Visitune
+   existants) + table de correspondance catégories RASFF → scopes IFS +
+   statistiques RASFF par scope. Reste à enrichir : dangers via l'endpoint
+   détail par notification.
 3. **v3** — structuration des datasets d'occurrence sous-jacents (SSD2/FoodEx2)
    pour analyses de risque reproductibles par scope.

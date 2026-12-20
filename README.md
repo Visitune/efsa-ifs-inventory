@@ -8,7 +8,7 @@ les CSV versionnés dans `data/` sont le produit ; les scripts servent à les r�
 **Publics visés** : industriels, consultants et auditeurs de l'agroalimentaire.
 **Usages** : identifier les données sous-jacentes pertinentes pour un produit ou un scope,
 faire sa propre analyse de risque, produire ses propres statistiques.
-L'analyse conjointe avec les données **RASFF** (alertes alimentaires UE) est prévue en v2.
+Les données sont produites conjointement avec les notifications **RASFF** (alertes alimentaires UE).
 Catalogue des sources explorées : [docs/SOURCES.md](docs/SOURCES.md).
 
 ## Données publiées (`data/`)
@@ -19,7 +19,9 @@ Catalogue des sources explorées : [docs/SOURCES.md](docs/SOURCES.md).
 | `data/files.csv` | 1 ligne / fichier : nom, taille, checksum, URL de téléchargement |
 | `data/ifs_coverage.csv` | Croisement scope IFS × domaine EFSA : nombre d'enregistrements, Go |
 | `data/summary.md` | Synthèse par domaine et par licence, dont les enregistrements **sans licence renseignée** |
-| `data/raw/` | Réponses JSON brutes Zenodo (non versionnées, régénérables) |
+| `data/rasff_notifications.csv` | Notifications RASFF (alertes UE) avec scope IFS déduit de la catégorie de produit |
+| `data/rasff_by_scope.csv` | Statistiques RASFF : notifications par scope × année × classification |
+| `data/raw/`, `data/rasff_raw/` | Réponses JSON brutes Zenodo / RASFF (non versionnées, régénérables) |
 
 Schéma complet des colonnes : [docs/DATA_DICTIONARY.md](docs/DATA_DICTIONARY.md).
 
@@ -30,6 +32,7 @@ Aucune dépendance externe (Python 3.9+, bibliothèque standard uniquement).
 ```bash
 python3 inventory.py --out data --from-year 2015 --to-year 2026 --email vous@exemple.eu
 # optionnel : export ZENODO_TOKEN=... pour des limites plus souples
+python3 rasff_inventory.py --out data --from-year 2015 --email vous@exemple.eu
 python3 -m unittest test_offline -v   # tests hors ligne
 ```
 
@@ -56,8 +59,9 @@ Correspondances scope → domaines EFSA et scope → groupes FoodEx2 : voir `ifs
   exclus de `ifs_coverage.csv`. Le pays déclarant est lui aussi déduit du titre.
 - Scope 11 (pet food) : couverture EFSA partielle (alimentation animale) — à traiter à part.
 - Scope 7 (combined products) : se décompose par ingrédient.
-- RASFF non encore intégré (connecteur sur l'API officielle SANTE à construire en v2,
-  voir [docs/SOURCES.md](docs/SOURCES.md)).
+- RASFF : le connecteur réutilise l'endpoint public RASFF Window déjà employé dans
+  les dépôts Visitune `visipilot-veille-rappels` et `FOOD-SAFETY-HORIZON-SCAN` ;
+  les dangers ne sont pas dans l'endpoint liste (appel détail par notification à venir).
 - Les enregistrements **sans licence** figurent dans `records.csv` et `summary.md` :
   ne pas les réutiliser commercialement sans vérification (licence par enregistrement).
 

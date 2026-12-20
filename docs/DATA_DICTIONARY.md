@@ -57,6 +57,37 @@ Un même enregistrement peut contribuer à plusieurs scopes (domaines transversa
 produits combinés). La correspondance scope → domaines est une hypothèse de départ
 non confirmée par l'EFSA ni l'IFS (voir `ifs_scopes.py`).
 
+## `rasff_notifications.csv` — 1 ligne par notification RASFF (généré par `rasff_inventory.py`)
+
+| Colonne | Description |
+|---|---|
+| `reference` | Référence publique (ex. `2026.11346`) |
+| `notif_id` | Identifiant interne RASFF Window (URL de détail) |
+| `date` | Date de validation EC (AAAA-MM-JJ) |
+| `year` | Année de la date de validation |
+| `subject` | Sujet libre (produit, danger souvent mentionné en texte) |
+| `classification` | Type : alert / information / border rejection… |
+| `risk_decision` | Décision de risque déclarée |
+| `notifying_country` | Code ISO du pays notifiant |
+| `origin_countries` | Codes ISO des pays d'origine, séparés par `;` |
+| `product_category` | Catégorie de produit RASFF (texte brut de l'API) |
+| `product_type` | food / feed / food contact materials… |
+| `ifs_scopes` | Scope(s) IFS déduit(s) de la catégorie (`;`-séparés ; vide = non mappé, ex. matériaux en contact) |
+| `url` | URL de la fiche RASFF Window |
+
+## `rasff_by_scope.csv` — statistiques RASFF par scope IFS
+
+| Colonne | Description |
+|---|---|
+| `ifs_scope`, `ifs_label_en` | Scope IFS Food v8 |
+| `year`, `classification` | Année et type de notification |
+| `n_notifications` | Nombre de notifications |
+
+Attention : les catégories RASFF « aliments pour animaux » sont rattachées au
+scope 11 (pet food) par approximation — l'alimentation animale dépasse le seul
+pet food. Les dangers ne figurent pas dans l'endpoint liste : les collecter
+exige un appel détail par notification (non implémenté).
+
 ## `summary.md`
 
 Synthèse lisible générée à chaque run : totaux par domaine et par licence, et liste

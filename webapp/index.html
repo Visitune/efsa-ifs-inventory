@@ -255,7 +255,22 @@
   .filters-grid { display: grid; gap: var(--s3); align-items: end; grid-template-columns: 1.6fr repeat(3, minmax(140px, 1fr)) auto; }
   .filters-grid.filters-haccp { grid-template-columns: 1.4fr minmax(170px, 230px) auto; }
   .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
-  .field label { font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--text-3); }
+  .field label { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--text-3); }
+  .lang-tag { display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px; border-radius: var(--r-full); background: var(--purple-l); color: var(--purple); font-size: 9.5px; font-weight: 800; letter-spacing: .06em; }
+  .search-lang-hint {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    margin-top: 10px; padding: 7px 11px; border-radius: var(--r-sm);
+    background: var(--overlay); border: 1px solid var(--border);
+    font-size: 12px; color: var(--text-2); line-height: 1.4;
+  }
+  .search-lang-hint.translated {
+    background: var(--purple-l); border-color: color-mix(in srgb, var(--purple) 40%, var(--border));
+    color: var(--text-1);
+  }
+  .search-lang-hint code {
+    font-family: var(--font-mono); font-size: 11px; padding: 1px 6px; border-radius: 5px;
+    background: var(--card-alt); color: var(--orange); font-weight: 700;
+  }
   .input-wrap { position: relative; display: flex; align-items: center; }
   .input-wrap .icon-left { position: absolute; left: 11px; color: var(--text-3); pointer-events: none; width: 16px; height: 16px; }
   input[type="text"], input[type="search"], select {
@@ -576,10 +591,10 @@
     <div class="card noprint">
       <div class="filters-grid filters-haccp">
         <div class="field">
-          <label for="haccp-q">Affiner par produit, matrice ou ingrédient (anglais recommandé)</label>
+          <label for="haccp-q"><span>Affiner par produit, danger ou origine</span><span class="lang-tag" title="Recherche bilingue Français &amp; Anglais">FR · EN</span></label>
           <div class="input-wrap">
             <i data-lucide="search" class="icon-left"></i>
-            <input type="search" id="haccp-q" placeholder="ex. chicken, salmon, raw milk, pistachio, cocoa, infant…" oninput="debouncedHaccp()">
+            <input type="search" id="haccp-q" placeholder="ex. poulet, lait cru, pistache, saumon, chicken, aflatoxin…" oninput="debouncedHaccp()">
           </div>
         </div>
         <div class="field">
@@ -603,6 +618,7 @@
           </button>
         </div>
       </div>
+      <div class="search-lang-hint" id="haccp-lang-hint"></div>
     </div>
 
     <div class="kpi-grid" id="haccp-kpis"></div>
@@ -666,10 +682,10 @@
     <div class="card">
       <div class="filters-grid">
         <div class="field">
-          <label for="rasff-q">Recherche dans les sujets RASFF</label>
+          <label for="rasff-q"><span>Recherche dans les alertes RASFF</span><span class="lang-tag" title="Recherche bilingue Français &amp; Anglais">FR · EN</span></label>
           <div class="input-wrap">
             <i data-lucide="search" class="icon-left"></i>
-            <input type="search" id="rasff-q" placeholder="ex. Salmonella, Listeria, aflatoxin, glass…" oninput="debouncedRasff()">
+            <input type="search" id="rasff-q" placeholder="ex. salmonelle, poulet, verre, pistache, Turquie, Listeria…" oninput="debouncedRasff()">
           </div>
         </div>
         <div class="field">
@@ -693,17 +709,18 @@
           </button>
         </div>
       </div>
+      <div class="search-lang-hint" id="rasff-lang-hint"></div>
 
       <div class="quick-chips" aria-label="Filtres rapides dangers">
         <span class="lbl">Filtres rapides</span>
-        <button class="qchip" onclick="setQuickRasff('Salmonella')">Salmonella</button>
-        <button class="qchip" onclick="setQuickRasff('Listeria')">Listeria</button>
-        <button class="qchip" onclick="setQuickRasff('aflatoxin')">Aflatoxines</button>
-        <button class="qchip" onclick="setQuickRasff('ochratoxin')">Ochratoxine A</button>
-        <button class="qchip" onclick="setQuickRasff('pesticide')">Pesticides</button>
-        <button class="qchip" onclick="setQuickRasff('mercury')">Mercure</button>
-        <button class="qchip" onclick="setQuickRasff('undeclared')">Allergènes</button>
-        <button class="qchip" onclick="setQuickRasff('foreign')">Corps étrangers</button>
+        <button class="qchip" data-term="Salmonella" onclick="setQuickRasff('Salmonella')">Salmonella</button>
+        <button class="qchip" data-term="Listeria" onclick="setQuickRasff('Listeria')">Listeria</button>
+        <button class="qchip" data-term="Aflatoxines" onclick="setQuickRasff('Aflatoxines')">Aflatoxines</button>
+        <button class="qchip" data-term="Ochratoxine" onclick="setQuickRasff('Ochratoxine')">Ochratoxine A</button>
+        <button class="qchip" data-term="Pesticides" onclick="setQuickRasff('Pesticides')">Pesticides</button>
+        <button class="qchip" data-term="Mercure" onclick="setQuickRasff('Mercure')">Mercure</button>
+        <button class="qchip" data-term="Allergènes" onclick="setQuickRasff('Allergènes')">Allergènes</button>
+        <button class="qchip" data-term="Corps étrangers" onclick="setQuickRasff('Corps étrangers')">Corps étrangers</button>
       </div>
 
       <div class="table-toolbar">
@@ -733,10 +750,10 @@
     <div class="card">
       <div class="filters-grid">
         <div class="field">
-          <label for="biblio-q">Recherche (titre, substance, pathogène, pays…)</label>
+          <label for="biblio-q"><span>Recherche EFSA (titre, substance, domaine, pays)</span><span class="lang-tag" title="Recherche bilingue Français &amp; Anglais">FR · EN</span></label>
           <div class="input-wrap">
             <i data-lucide="search" class="icon-left"></i>
-            <input type="search" id="biblio-q" placeholder="ex. OpenFoodTox, pesticide, PFAS, Listeria, lead, France…" oninput="debouncedBiblio()">
+            <input type="search" id="biblio-q" placeholder="ex. pesticides, plomb, volaille, antibiorésistance, OpenFoodTox, PFAS…" oninput="debouncedBiblio()">
           </div>
         </div>
         <div class="field">
@@ -768,6 +785,7 @@
           </button>
         </div>
       </div>
+      <div class="search-lang-hint" id="biblio-lang-hint"></div>
       <div class="table-toolbar">
         <div id="biblio-count">Chargement…</div>
       </div>
@@ -822,11 +840,11 @@
       </div>
       <div class="guide-step">
         <div class="guide-num">3</div>
-        <div><b>Explorez les Alertes RASFF</b><span>Filtrez par année, risque ou mot-clé (ou utilisez les puces rapides Salmonella, Listeria…). Cliquez sur une référence pour ouvrir la fiche officielle et exportez la sélection en CSV.</span></div>
+        <div><b>Explorez RASFF &amp; EFSA en Français ou en Anglais (FR · EN)</b><span>La recherche accepte le français (<em>poulet, lait cru, verre, plomb, pistache, Turquie…</em>) comme l'anglais : les termes agroalimentaires courants sont traduits automatiquement. Les bases officielles EFSA et RASFF étant publiées en anglais, utilisez le terme anglais pour une molécule chimique ou référence très spécifique.</span></div>
       </div>
       <div class="guide-step">
         <div class="guide-num">4</div>
-        <div><b>Consultez la Bibliographie EFSA</b><span>Recherchez les datasets scientifiques reliés à votre scope (occurrence, OpenFoodTox…), ouvrez les DOI et vérifiez la licence avant toute réutilisation.</span></div>
+        <div><b>Ouvrez les fiches officielles &amp; vérifiez les licences</b><span>Cliquez sur les références RASFF ou les DOI Zenodo/EFSA pour accéder aux preuves sources, exportez vos sélections en CSV et vérifiez la licence avant réutilisation.</span></div>
       </div>
     </div>
     <div class="guide-foot">
@@ -905,6 +923,404 @@ const fmtSize = b => {
   if (n >= 1e3) return Math.round(n / 1e3) + " Ko";
   return n + " o";
 };
+const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+function normSearch(s) {
+  return String(s ?? "")
+    .toLowerCase()
+    .replace(/œ/g, "oe")
+    .replace(/æ/g, "ae")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+}
+
+// ── Libellés FR des filtres RASFF & codes pays ISO ──
+const CLASS_LABELS_FR = {
+  "alert notification": "Alerte (alert notification)",
+  "border rejection notification": "Rejet aux frontières (border rejection)",
+  "information notification for attention": "Info pour attention (for attention)",
+  "information notification for follow-up": "Info pour suivi (for follow-up)",
+  "non-compliance notification": "Non-conformité (non-compliance)"
+};
+const RISK_LABELS_FR = {
+  "serious": "Grave (serious)",
+  "potentially serious": "Potentiellement grave (potentially serious)",
+  "potential risk": "Risque potentiel (potential risk)",
+  "not serious": "Non grave (not serious)",
+  "undecided": "Non tranché (undecided)",
+  "no risk": "Sans risque (no risk)"
+};
+const ISO_COUNTRY_FR = {
+  FR:"France", DE:"Allemagne", ES:"Espagne", IT:"Italie", NL:"Pays-Bas", BE:"Belgique",
+  PL:"Pologne", TR:"Turquie", IN:"Inde", CN:"Chine", US:"États-Unis", GB:"Royaume-Uni",
+  BR:"Brésil", EG:"Égypte", MA:"Maroc", TN:"Tunisie", DZ:"Algérie", UA:"Ukraine",
+  VN:"Vietnam", TH:"Thaïlande", AR:"Argentine", PK:"Pakistan", IR:"Iran", NG:"Nigeria",
+  PT:"Portugal", GR:"Grèce", AT:"Autriche", CH:"Suisse", DK:"Danemark", SE:"Suède",
+  NO:"Norvège", FI:"Finlande", IE:"Irlande", CZ:"Tchéquie", RO:"Roumanie", BG:"Bulgarie",
+  HU:"Hongrie", HR:"Croatie", SI:"Slovénie", SK:"Slovaquie", LT:"Lituanie", LV:"Lettonie",
+  EE:"Estonie", CY:"Chypre", MT:"Malte", LU:"Luxembourg", RU:"Russie", PE:"Pérou",
+  EC:"Équateur", MX:"Mexique", CL:"Chili", CO:"Colombie", CA:"Canada", JP:"Japon",
+  KR:"Corée du Sud", ID:"Indonésie", PH:"Philippines", LK:"Sri Lanka", ZA:"Afrique du Sud",
+  AU:"Australie", NZ:"Nouvelle-Zélande", SN:"Sénégal", MG:"Madagascar", CI:"Côte d'Ivoire",
+  EU:"Union européenne", UO:"Origine inconnue"
+};
+const isoTitle = code => (code || "").split(";").filter(Boolean).map(c => ISO_COUNTRY_FR[c] ? `${ISO_COUNTRY_FR[c]} (${c})` : c).join(", ");
+
+// ── Moteur de recherche bilingue FR ↔ EN (expressions + lexique agroalimentaire) ──
+const PHRASE_SYNONYMS = [
+  [/\blait\s+cru\b/g, "lait cru", "raw milk", "\\b(raw|unpasteuri[sz]ed)\\s+milk\\b|\\blait\\s+cru\\b"],
+  [/\bcorps\s+etrangers?\b/g, "corps étrangers", "foreign body, glass, metal, plastic…", "foreign\\s+bod|\\bglass\\b|metal\\s+fragment|plastic\\s+fragment|\\bwood\\b|\\bstone\\b|\\binsects?\\b|\\brodents?\\b"],
+  [/\boxydes?\s+(?:d\s+)?ethylene\b/g, "oxyde d'éthylène", "ethylene oxide, 2-chloroethanol", "ethylene\\s+oxide|2-chloroethanol"],
+  [/\bmetaux?\s+lourds?\b|\bmetal\s+lourd\b/g, "métaux lourds", "lead, cadmium, mercury, arsenic", "\\b(lead|cadmium|mercury|arsenic)\\b|heavy\\s+metal"],
+  [/\bnon[\s-]+declares?\b/g, "non déclaré", "undeclared", "\\bundeclared\\b"],
+  [/\bsans\s+gluten\b/g, "sans gluten", "gluten-free", "gluten[\\s-]+free"],
+  [/\bfruits?\s+de\s+mer\b/g, "fruits de mer", "seafood, crustaceans, bivalves", "\\b(seafood|crustaceans?|bivalves?|molluscs?|shellfish|shrimps?|prawns?|oysters?|mussels?)\\b"],
+  [/\bfruits?\s+a\s+coques?\b/g, "fruits à coque", "nuts, almond, hazelnut, pistachio…", "\\b(nuts?|almonds?|hazelnuts?|pistachios?|walnuts?|cashews?|pecans?)\\b"],
+  [/\bhuiles?\s+minerales?\b/g, "huiles minérales", "mineral oil, MOSH, MOAH", "mineral\\s+oil|\\bmosh\\b|\\bmoah\\b"],
+  [/\bcomplements?\s+alimentaires?\b/g, "compléments alimentaires", "food supplements", "\\bsupplements?\\b|\\bdietetic\\b"],
+  [/\baliments?\s+(?:pour\s+)?animaux\b|\balimentation\s+animale\b/g, "alimentation animale", "pet food, feed", "pet\\s+food|\\bfeeds?\\b"],
+  [/\bcontact\s+alimentaire\b|\bmateriaux?\s+au\s+contact\b/g, "contact alimentaire", "food contact materials", "food\\s+contact|\\bmigration\\b"],
+  [/\bgrippe\s+aviaire\b|\binfluenza\s+aviaire\b/g, "grippe aviaire", "avian influenza", "avian\\s+influenza"],
+  [/\bpeste\s+porcine\b/g, "peste porcine", "swine fever (ASF)", "swine\\s+fever|\\basf\\b"],
+  [/\bviandes?\s+hachees?\b/g, "viande hachée", "minced meat", "minced\\s+meat"],
+  [/\bsaumons?\s+fumes?\b/g, "saumon fumé", "smoked salmon", "smoked.*\\bsalmon\\b|\\bsalmon\\b.*smoked"],
+  [/\bpoissons?\s+fumes?\b/g, "poisson fumé", "smoked fish", "smoked.*\\bfish\\b|\\bfish\\b.*smoked"],
+  [/\bhuiles?\s+(?:d\s+)?olives?\b/g, "huile d'olive", "olive oil", "olive\\s+oil"],
+  [/\bhuiles?\s+de\s+palme\b/g, "huile de palme", "palm oil", "palm\\s+oil"],
+  [/\bbeurre\s+de\s+cacahuetes?\b|\bpates?\s+(?:d\s+)?arachides?\b/g, "beurre de cacahuète", "peanut butter", "peanut\\s+butter"],
+  [/\bproduits?\s+laitiers?\b/g, "produits laitiers", "milk, dairy, cheese…", "\\b(milk|dairy|cheeses?|butter|yogurts?|yoghurts?)\\b"],
+  [/\bfruits?\s+et\s+legumes?\b/g, "fruits et légumes", "fruits & vegetables", "\\bfruits?\\b.*\\bvegetables?\\b"],
+  [/\bpays[\s-]+bas\b/g, "Pays-Bas", "Netherlands (NL)", "\\bnetherlands\\b|\\bdutch\\b|\\biso:nl\\b"],
+  [/\broyaume[\s-]+uni\b|\bgrande[\s-]+bretagne\b/g, "Royaume-Uni", "United Kingdom (GB)", "united\\s+kingdom|\\bbritain\\b|\\biso:gb\\b"],
+  [/\betats[\s-]+unis\b/g, "États-Unis", "United States (US)", "united\\s+states|\\busa\\b|\\biso:us\\b"],
+  [/\brepublique\s+tcheque\b/g, "République tchèque", "Czech Republic (CZ)", "\\bczech\\b|\\biso:cz\\b"],
+  [/\bnouvelle[\s-]+zelande\b/g, "Nouvelle-Zélande", "New Zealand (NZ)", "new\\s+zealand|\\biso:nz\\b"],
+  [/\bafrique\s+du\s+sud\b/g, "Afrique du Sud", "South Africa (ZA)", "south\\s+africa|\\biso:za\\b"],
+  [/\bcoree\s+du\s+sud\b/g, "Corée du Sud", "South Korea (KR)", "\\bkorea\\b|\\biso:kr\\b"]
+];
+
+function makeTokenMap(defs) {
+  const m = new Map();
+  for (const [keys, hint, pat, isFr = true] of defs) {
+    for (const k of keys.split("|")) m.set(k, { hint, pat, isFr });
+  }
+  return m;
+}
+const TOKEN_SYNONYMS = makeTokenMap([
+  // Pathogènes & dangers biologiques
+  ["salmonelle|salmonelles|salmonellose", "salmonella", "\\bsalmonella\\b"],
+  ["listeriose", "listeria", "\\blisteria\\b"],
+  ["staphylocoque|staphylocoques", "staphylococcus", "staphylococc"],
+  ["botulisme|botulique", "botulinum / clostridium", "botulin|clostridium"],
+  ["moisissure|moisissures|moisi|moisis", "mould / mold", "\\bmoulds?\\b|\\bmolds?\\b"],
+  ["levure|levures", "yeast", "\\byeasts?\\b"],
+  ["hepatite", "hepatitis", "hepatitis"],
+  ["parasite|parasites", "parasite, anisakis, trichinella", "parasit|anisakis|trichinella"],
+  ["trichine|trichines", "trichinella", "trichinella"],
+  ["antibioresistance", "antimicrobial resistance (AMR)", "antimicrobial\\s+resistance|\\bamr\\b"],
+  ["zoonose|zoonoses", "zoonoses", "zoonos|zoonotic"],
+  ["bacterie|bacteries", "bacteria", "bacteri|salmonella|listeria|campylobacter|escherichia"],
+  ["coliforme|coliformes|eceh|ehce", "E. coli / STEC", "\\bcoli\\b|escherichia|\\bstec\\b|shiga"],
+  // Dangers chimiques, mycotoxines, résidus & additifs
+  ["aflatoxine|aflatoxines", "aflatoxin", "aflatoxin"],
+  ["ochratoxine|ochratoxines|ota", "ochratoxin", "ochratoxin"],
+  ["mycotoxine|mycotoxines", "mycotoxin, aflatoxin, ochratoxin…", "mycotoxin|aflatoxin|ochratoxin|patulin|deoxynivalenol|fumonisin|zearalenon"],
+  ["patuline", "patulin", "patulin"],
+  ["fumonisine|fumonisines", "fumonisin", "fumonisin"],
+  ["zearalenone", "zearalenone", "zearalenon"],
+  ["vomitoxine", "deoxynivalenol (DON)", "deoxynivalenol"],
+  ["pesticide|pesticides|phytosanitaire|phytosanitaires", "pesticides, MRL…", "pesticid|chlorpyrifos|acetamiprid|ethylene\\s+oxide|fipronil|\\bmrls?\\b"],
+  ["lmr", "MRL (maximum residue limit)", "\\bmrls?\\b|maximum\\s+residue"],
+  ["residu|residus", "residues", "residu"],
+  ["plomb", "lead (Pb)", "\\blead\\b"],
+  ["mercure", "mercury (Hg)", "mercur"],
+  ["etain", "tin (Sn)", "\\btin\\b"],
+  ["cuivre", "copper (Cu)", "\\bcopper\\b"],
+  ["alcaloide|alcaloides", "alkaloids, pyrrolizidine, tropane", "alkaloid|pyrrolizidine|tropane|atropine|scopolamine"],
+  ["dioxine|dioxines", "dioxin", "dioxin"],
+  ["hap", "PAH / benzo(a)pyrene", "polycyclic|benzo\\(a\\)pyrene|\\bpahs?\\b"],
+  ["colorant|colorants", "colours, Sudan, E171…", "\\bcolours?\\b|colorant|\\bsudan\\b|\\bdyes?\\b|titanium\\s+dioxide"],
+  ["soudan", "Sudan dye", "\\bsudan\\b"],
+  ["sulfite|sulfites|so2", "sulphites / sulfites", "sulphite|sulfite"],
+  ["additif|additifs", "food additives", "additiv"],
+  ["arome|aromes", "flavourings", "flavour|flavor"],
+  ["veterinaire|veterinaires", "veterinary medicinal residues", "veterinar|\\bvmpr\\b"],
+  ["antibiotique|antibiotiques", "antibiotics / antimicrobials", "antibiotic|antimicrobial|chloramphenicol|nitrofuran|sulfonamide|tetracycline"],
+  ["emballage|emballages", "packaging / food contact", "food\\s+contact|packaging|migration"],
+  ["irradie|irradies|irradiation|ionisation", "irradiation", "irradiat"],
+  ["ogm", "GMO", "\\bgmos?\\b|genetically\\s+modified"],
+  ["contaminant|contaminants", "contaminants", "contaminant"],
+  ["chimique|chimiques", "chemical", "chemical|chimique"],
+  ["consommation", "consumption (EU Menu)", "consumption|dietary|consommation"],
+  ["toxicologie|toxine|toxines", "toxicology / toxins", "openfoodtox|toxic|toxin"],
+  // Allergènes & corps étrangers
+  ["allergene|allergenes", "allergen / undeclared", "allergen|undeclared"],
+  ["arachide|arachides|cacahuete|cacahuetes", "peanut / groundnut", "peanut|groundnut"],
+  ["soja", "soy / soya", "\\bsoya?\\b|soybean"],
+  ["moutarde", "mustard", "mustard"],
+  ["celeri", "celery", "celery"],
+  ["sesame", "sesame", "sesame", false],
+  ["ble|bles", "wheat", "\\b(wheat|ble)\\b"],
+  ["orge", "barley", "\\bbarley\\b"],
+  ["avoine", "oats", "\\boats?\\b"],
+  ["seigle", "rye", "\\brye\\b"],
+  ["noisette|noisettes", "hazelnut", "hazelnut"],
+  ["amande|amandes", "almond", "almond"],
+  ["pistache|pistaches", "pistachio", "pistachio"],
+  ["noix", "walnut / nuts", "\\b(walnuts?|nuts?|cashews?|pecans?|brazil\\s+nuts?)\\b"],
+  ["cajou", "cashew", "cashew"],
+  ["verre", "glass", "\\bglass\\b"],
+  ["metal|metaux|metallique|metalliques", "metal", "\\bmetals?\\b|metallic"],
+  ["plastique|plastiques", "plastic", "\\bplastics?\\b"],
+  ["bois", "wood", "\\bwood(en)?\\b"],
+  ["pierre|pierres|caillou|cailloux", "stone", "\\bstones?\\b"],
+  ["insecte|insectes", "insect", "\\binsects?\\b"],
+  ["rongeur|rongeurs|souris", "rodent", "\\brodents?\\b|\\bmice\\b|\\bmouse\\b"],
+  // Matrices alimentaires & ingrédients
+  ["__the_tea__", "tea", "\\btea\\b"],
+  ["poulet|poulets", "chicken, poultry", "\\b(chicken|poultry)\\b"],
+  ["volaille|volailles", "poultry, chicken, turkey, duck", "\\b(poultry|chicken|turkeys?|ducks?)\\b"],
+  ["dinde|dindes", "turkey (poultry)", "\\bturkeys?\\b"],
+  ["canard|canards", "duck", "\\bducks?\\b"],
+  ["viande|viandes", "meat, beef, pork, poultry", "\\b(meats?|beef|pork|poultry|veal|lamb)\\b"],
+  ["boeuf|bovin|bovins|bovine", "beef, bovine", "\\b(beef|bovine|cattle)\\b"],
+  ["veau", "veal / calf", "\\b(veal|calf|calves)\\b"],
+  ["porc|porcs|porcin|porcins|porcine", "pork, swine, pig", "\\b(pork|swine|pigs?|porcine)\\b"],
+  ["charcuterie|saucisse|saucisses|saucisson|jambon", "sausage, salami, ham, meat products", "\\b(sausages?|salami|ham)\\b|meat\\s+products"],
+  ["agneau|mouton|ovin|ovins", "lamb, sheep, ovine", "\\b(lamb|sheep|ovine|mutton)\\b"],
+  ["poisson|poissons|peche", "fish, fishery, seafood", "\\b(fish|fishery|seafood|tuna|salmon)\\b"],
+  ["saumon|saumons", "salmon", "\\bsalmon\\b"],
+  ["thon|thons", "tuna", "\\btuna\\b"],
+  ["espadon", "swordfish", "\\bswordfish\\b"],
+  ["cabillaud|morue", "cod", "\\bcod\\b"],
+  ["maquereau|maquereaux", "mackerel", "\\bmackerel\\b"],
+  ["sardine|sardines", "sardine", "\\bsardines?\\b"],
+  ["anchois", "anchovy", "\\banchov(y|ies)\\b"],
+  ["truite|truites", "trout", "\\btrout\\b"],
+  ["crevette|crevettes", "shrimp, prawn", "\\b(shrimps?|prawns?)\\b"],
+  ["crustace|crustaces|crabe|homard", "crustaceans, shrimp, crab", "\\b(crustaceans?|crabs?|lobsters?|shrimps?|prawns?)\\b"],
+  ["moule|moules", "mussels", "\\bmussels?\\b"],
+  ["huitre|huitres", "oysters", "\\boysters?\\b"],
+  ["coquillage|coquillages|bivalve|bivalves|mollusque|mollusques", "bivalves, molluscs, shellfish", "\\b(bivalves?|molluscs?|shellfish|mussels?|oysters?|clams?|scallops?)\\b"],
+  ["calamar|encornet|poulpe|seiche|cephalopode|cephalopodes", "cephalopods, squid, octopus", "\\b(cephalopods?|squids?|octopus|cuttlefish)\\b"],
+  ["escargot|escargots", "gastropods / snails", "\\b(gastropods?|snails?)\\b"],
+  ["oeuf|oeufs|ovoproduit|ovoproduits", "egg", "\\beggs?\\b"],
+  ["lait|laitier|laitiers|laitiere", "milk, dairy", "\\b(milk|dairy)\\b"],
+  ["fromage|fromages", "cheese", "\\bcheeses?\\b"],
+  ["beurre", "butter", "\\bbutter\\b"],
+  ["yaourt|yaourts|yogourt", "yogurt / yoghurt", "\\b(yogurts?|yoghurts?)\\b"],
+  ["creme", "cream", "\\bcream\\b"],
+  ["glace|glaces", "ice cream / ices", "ice\\s+cream|\\bices\\b"],
+  ["nourrisson|nourrissons|infantile|bebe|bebes", "infant, baby", "\\b(infants?|baby|babies)\\b"],
+  ["legume|legumes", "vegetables", "\\bvegetables?\\b"],
+  ["figue|figues", "figs", "\\bfigs?\\b"],
+  ["raisin|raisins", "grapes, raisins", "\\b(grapes?|raisins?)\\b"],
+  ["abricot|abricots", "apricots", "\\bapricots?\\b"],
+  ["datte|dattes", "dates", "\\bdates\\b"],
+  ["fraise|fraises", "strawberries", "\\bstrawberr(y|ies)\\b"],
+  ["framboise|framboises", "raspberries", "\\braspberr(y|ies)\\b"],
+  ["baie|baies", "berries", "\\bberr(y|ies)\\b"],
+  ["pomme|pommes", "apples", "\\bapples?\\b"],
+  ["poire|poires", "pears", "\\bpears?\\b"],
+  ["citron|citrons|agrumes", "lemon, citrus", "\\b(lemons?|citrus)\\b"],
+  ["poivron|poivrons|piment|piments|poivre", "peppers, chilli", "\\b(peppers?|chill?i|paprika)\\b"],
+  ["tomate|tomates", "tomatoes", "\\btomato(es)?\\b"],
+  ["epinard|epinards", "spinach", "\\bspinach\\b"],
+  ["salade|laitue", "lettuce, salad", "\\b(lettuce|salad)\\b"],
+  ["champignon|champignons", "mushrooms", "\\bmushrooms?\\b"],
+  ["ail", "garlic", "\\bgarlic\\b"],
+  ["oignon|oignons", "onions", "\\bonions?\\b"],
+  ["haricot|haricots|feve|feves", "beans", "\\bbeans?\\b"],
+  ["pois|lentille|lentilles", "peas, chickpeas, lentils", "\\b(peas?|chickpeas?|lentils?)\\b"],
+  ["epice|epices", "spices", "\\bspices?\\b"],
+  ["herbe|herbes", "herbs", "\\bherbs?\\b"],
+  ["curcuma", "turmeric", "\\bturmeric\\b"],
+  ["cannelle", "cinnamon", "\\bcinnamon\\b"],
+  ["muscade", "nutmeg", "\\bnutmeg\\b"],
+  ["gingembre", "ginger", "\\bginger\\b"],
+  ["origan", "oregano", "\\boregano\\b"],
+  ["graine|graines", "seeds", "\\bseeds?\\b"],
+  ["tournesol", "sunflower", "\\bsunflower\\b"],
+  ["riz", "rice", "\\b(rice|riz)\\b"],
+  ["mais", "maize / corn", "\\b(maize|corn)\\b"],
+  ["cereale|cereales", "cereals, grain", "\\b(cereals?|grains?)\\b"],
+  ["farine|farines", "flour", "\\bflours?\\b"],
+  ["boulangerie|patisserie", "bakery, pastry", "\\b(bakery|pastry|breads?)\\b"],
+  ["pain|pains", "bread", "\\bbreads?\\b"],
+  ["biscuit|biscuits|gateau|gateaux", "biscuits, cakes, cookies", "\\b(biscuits?|cookies?|cakes?|wafers?)\\b"],
+  ["pate|pates|nouille|nouilles", "pasta, noodles", "\\b(pasta|noodles?)\\b"],
+  ["chocolat|chocolats", "chocolate, cocoa", "\\b(chocolate|cocoa)\\b"],
+  ["cacao", "cocoa", "\\bcocoa\\b"],
+  ["confiserie|confiseries|bonbon|bonbons", "confectionery, candy", "\\b(confectionery|cand(y|ies)|sweets?)\\b"],
+  ["sucre", "sugar", "\\bsugar\\b"],
+  ["miel", "honey", "\\bhoney\\b"],
+  ["cafe", "coffee", "\\bcoffee\\b"],
+  ["huile|huiles", "oil", "\\boils?\\b"],
+  ["palme", "palm", "\\bpalm\\b"],
+  ["graisse|graisses", "fats", "\\bfats?\\b"],
+  ["boisson|boissons", "beverages, drinks", "\\b(beverages?|drinks?)\\b"],
+  ["jus", "juice", "\\bjuices?\\b"],
+  ["eau|eaux", "water", "\\bwaters?\\b"],
+  ["vin|vins", "wine", "\\bwines?\\b"],
+  ["alcool|alcoolise|alcoolisees", "alcohol", "\\balcohol(ic)?\\b"],
+  ["sauce|sauces|soupe|soupes|bouillon", "sauces, soups, condiments", "\\b(sauces?|soups?|broths?|condiments?)\\b"],
+  ["complement|complements", "supplements", "\\bsupplements?\\b"],
+  ["sel", "salt", "\\bsalt\\b"],
+  ["gelatine", "gelatin", "\\bgelatin(e)?\\b"],
+  ["surgele|surgeles|congele|congeles", "frozen", "\\bfrozen\\b"],
+  ["frais|fraiche|refrigere", "fresh, chilled", "\\b(fresh|chilled)\\b"],
+  ["seche|seches|secs|sec", "dried", "\\bdried\\b|\\bdry\\b"],
+  ["fume|fumes|fumee", "smoked", "\\bsmoked\\b"],
+  ["bio", "organic", "\\borganic\\b"],
+  // Pays (FR → EN + code ISO RASFF)
+  ["allemagne", "Germany (DE)", "\\bgermany\\b|\\bgerman\\b|\\biso:de\\b"],
+  ["espagne", "Spain (ES)", "\\bspain\\b|\\bspanish\\b|\\biso:es\\b"],
+  ["italie", "Italy (IT)", "\\bitaly\\b|\\bitalian\\b|\\biso:it\\b"],
+  ["pologne", "Poland (PL)", "\\bpoland\\b|\\bpolish\\b|\\biso:pl\\b"],
+  ["belgique", "Belgium (BE)", "\\bbelgium\\b|\\bbelgian\\b|\\biso:be\\b"],
+  ["turquie", "Türkiye / TR", "\\b(turkiye|turkey|turquie)\\b|\\biso:tr\\b"],
+  ["inde", "India (IN)", "\\bindia\\b|\\bindian\\b|\\biso:in\\b"],
+  ["chine", "China (CN)", "\\bchina\\b|\\bchinese\\b|\\biso:cn\\b"],
+  ["bresil", "Brazil (BR)", "\\bbrazil\\b|\\biso:br\\b"],
+  ["egypte", "Egypt (EG)", "\\begypt\\b|\\biso:eg\\b"],
+  ["maroc", "Morocco (MA)", "\\bmorocco\\b|\\biso:ma\\b"],
+  ["tunisie", "Tunisia (TN)", "\\btunisia\\b|\\biso:tn\\b"],
+  ["algerie", "Algeria (DZ)", "\\balgeria\\b|\\biso:dz\\b"],
+  ["thailande", "Thailand (TH)", "\\bthailand\\b|\\biso:th\\b"],
+  ["argentine", "Argentina (AR)", "\\bargentina\\b|\\biso:ar\\b"],
+  ["grece", "Greece (GR)", "\\bgreece\\b|\\biso:gr\\b"],
+  ["autriche", "Austria (AT)", "\\baustria\\b|\\biso:at\\b"],
+  ["suisse", "Switzerland (CH)", "\\bswitzerland\\b|\\biso:ch\\b"],
+  ["danemark", "Denmark (DK)", "\\bdenmark\\b|\\biso:dk\\b"],
+  ["suede", "Sweden (SE)", "\\bsweden\\b|\\biso:se\\b"],
+  ["norvege", "Norway (NO)", "\\bnorway\\b|\\biso:no\\b"],
+  ["finlande", "Finland (FI)", "\\bfinland\\b|\\biso:fi\\b"],
+  ["irlande", "Ireland (IE)", "\\bireland\\b|\\biso:ie\\b"],
+  ["tchequie", "Czech Republic (CZ)", "\\bczech\\b|\\biso:cz\\b"],
+  ["roumanie", "Romania (RO)", "\\bromania\\b|\\biso:ro\\b"],
+  ["bulgarie", "Bulgaria (BG)", "\\bbulgaria\\b|\\biso:bg\\b"],
+  ["hongrie", "Hungary (HU)", "\\bhungary\\b|\\biso:hu\\b"],
+  ["croatie", "Croatia (HR)", "\\bcroatia\\b|\\biso:hr\\b"],
+  ["slovenie", "Slovenia (SI)", "\\bslovenia\\b|\\biso:si\\b"],
+  ["slovaquie", "Slovakia (SK)", "\\bslovak(ia|ian)?\\b|\\biso:sk\\b"],
+  ["lituanie", "Lithuania (LT)", "\\blithuania\\b|\\biso:lt\\b"],
+  ["lettonie", "Latvia (LV)", "\\blatvia\\b|\\biso:lv\\b"],
+  ["estonie", "Estonia (EE)", "\\bestonia\\b|\\biso:ee\\b"],
+  ["chypre", "Cyprus (CY)", "\\bcyprus\\b|\\biso:cy\\b"],
+  ["malte", "Malta (MT)", "\\bmalta\\b|\\biso:mt\\b"],
+  ["russie", "Russia (RU)", "\\brussia\\b|\\biso:ru\\b"],
+  ["perou", "Peru (PE)", "\\bperu\\b|\\biso:pe\\b"],
+  ["equateur", "Ecuador (EC)", "\\becuador\\b|\\biso:ec\\b"],
+  ["mexique", "Mexico (MX)", "\\bmexico\\b|\\biso:mx\\b"],
+  ["chili", "Chile (CL)", "\\bchile\\b|\\biso:cl\\b"],
+  ["colombie", "Colombia (CO)", "\\bcolombia\\b|\\biso:co\\b"],
+  ["japon", "Japan (JP)", "\\bjapan\\b|\\biso:jp\\b"],
+  ["indonesie", "Indonesia (ID)", "\\bindonesia\\b|\\biso:id\\b"],
+  ["senegal", "Senegal (SN)", "\\bsenegal\\b|\\biso:sn\\b"],
+  // Pays identiques FR/EN ou anglais → enrichis avec iso:xx sans afficher de badge de traduction
+  ["france", "France (FR)", "\\bfrance\\b|\\bfrench\\b|\\biso:fr\\b", false],
+  ["poland", "Poland (PL)", "\\bpoland\\b|\\biso:pl\\b", false],
+  ["germany", "Germany (DE)", "\\bgermany\\b|\\biso:de\\b", false],
+  ["spain", "Spain (ES)", "\\bspain\\b|\\biso:es\\b", false],
+  ["italy", "Italy (IT)", "\\bitaly\\b|\\biso:it\\b", false],
+  ["netherlands", "Netherlands (NL)", "\\bnetherlands\\b|\\biso:nl\\b", false],
+  ["belgium", "Belgium (BE)", "\\bbelgium\\b|\\biso:be\\b", false],
+  ["china", "China (CN)", "\\bchina\\b|\\biso:cn\\b", false],
+  ["india", "India (IN)", "\\bindia\\b|\\biso:in\\b", false],
+  ["brazil", "Brazil (BR)", "\\bbrazil\\b|\\biso:br\\b", false],
+  ["egypt", "Egypt (EG)", "\\begypt\\b|\\biso:eg\\b", false],
+  ["morocco", "Morocco (MA)", "\\bmorocco\\b|\\biso:ma\\b", false],
+  ["ukraine", "Ukraine (UA)", "\\bukraine\\b|\\biso:ua\\b", false],
+  ["vietnam", "Vietnam (VN)", "\\bviet\\s*nam\\b|\\biso:vn\\b", false],
+  ["pakistan", "Pakistan (PK)", "\\bpakistan\\b|\\biso:pk\\b", false],
+  ["iran", "Iran (IR)", "\\biran\\b|\\biso:ir\\b", false],
+  ["nigeria", "Nigeria (NG)", "\\bnigeria\\b|\\biso:ng\\b", false],
+  ["portugal", "Portugal (PT)", "\\bportugal\\b|\\biso:pt\\b", false],
+  ["canada", "Canada (CA)", "\\bcanada\\b|\\biso:ca\\b", false],
+  ["usa", "USA (US)", "\\busa\\b|united\\s+states|\\biso:us\\b", false],
+  ["turkiye", "Türkiye (TR)", "\\b(turkiye|turkey)\\b|\\biso:tr\\b", false]
+]);
+
+const STOP_WORDS = new Set([
+  "de","du","des","d","l","le","la","les","un","une","dans","sur","sous","au","aux",
+  "en","et","ou","pour","avec","chez","vers","par","in","on","of","from","with","and","the","for","to"
+]);
+
+function parseBilingualQuery(rawInput) {
+  const trimmed = String(rawInput ?? "").trim();
+  if (!trimmed) return { raw: "", active: false, matchers: [], translations: [] };
+
+  // Détecter les codes ISO-2 tapés en MAJUSCULES (ex. FR, TR, PL, MA) avant passage en minuscules
+  const isoExplicit = new Set();
+  const restRawTokens = [];
+  for (const tok of trimmed.split(/\s+/)) {
+    if (/^[A-Z]{2}$/.test(tok) && ISO_COUNTRY_FR[tok]) isoExplicit.add(tok);
+    else restRawTokens.push(tok);
+  }
+
+  const matchers = [];
+  const translations = [];
+  for (const code of isoExplicit) {
+    matchers.push(new RegExp(`\\biso:${code.toLowerCase()}\\b|\\b${escRe(normSearch(ISO_COUNTRY_FR[code]))}\\b`, "i"));
+    translations.push({ from: code, to: `${ISO_COUNTRY_FR[code]} (${code})` });
+  }
+
+  // Préserver « thé / thés » accentué avant suppression des accents (attention: \b en JS ignore « é »)
+  let work = restRawTokens.join(" ").replace(/(^|[\s,;'"(])th[éÉ]s?(?=$|[\s,;'"().!?])/g, "$1__the_tea__");
+  work = normSearch(work).replace(/['’`]/g, " ");
+
+  for (const [re, labelFr, hintEn, pat] of PHRASE_SYNONYMS) {
+    if (re.test(work)) {
+      re.lastIndex = 0;
+      work = work.replace(re, " ");
+      matchers.push(new RegExp(pat, "i"));
+      translations.push({ from: labelFr, to: hintEn });
+    }
+  }
+
+  const rawTokens = work.split(/[\s,;]+/).filter(Boolean);
+  const meaningful = rawTokens.filter(t => !STOP_WORDS.has(t));
+  const tokens = meaningful.length ? meaningful : rawTokens;
+
+  for (const tok of tokens) {
+    const syn = TOKEN_SYNONYMS.get(tok);
+    if (syn) {
+      matchers.push(new RegExp(syn.pat, "i"));
+      if (syn.isFr) translations.push({ from: tok === "__the_tea__" ? "thé" : tok, to: syn.hint });
+    } else if (tok.length <= 2) {
+      matchers.push(new RegExp(`\\b${escRe(tok)}\\b`, "i"));
+    } else {
+      matchers.push(new RegExp(escRe(tok), "i"));
+    }
+  }
+
+  return { raw: trimmed, active: matchers.length > 0, matchers, translations };
+}
+
+function matchesQuery(parsed, searchText) {
+  if (!parsed.active) return true;
+  for (let i = 0; i < parsed.matchers.length; i++) {
+    if (!parsed.matchers[i].test(searchText)) return false;
+  }
+  return true;
+}
+
+const DEFAULT_LANG_NOTICE =
+  `<span><strong>Recherche bilingue FR / EN :</strong> aliments, dangers et pays courants sont traduits automatiquement. Les bases officielles EFSA &amp; RASFF étant rédigées en anglais, utilisez l'anglais pour une molécule chimique ou référence très spécifique.</span>`;
+
+function renderLangHint(elId, parsed) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  if (parsed && parsed.translations.length) {
+    el.classList.add("translated");
+    const chips = parsed.translations
+      .map(t => `<span>« ${esc(t.from)} » → <code>${esc(t.to)}</code></span>`)
+      .join(" &nbsp;·&nbsp; ");
+    el.innerHTML = `<strong>Traduction FR → EN appliquée :</strong> ${chips}`;
+  } else {
+    el.classList.remove("translated");
+    el.innerHTML = DEFAULT_LANG_NOTICE;
+  }
+}
 function debounce(fn, ms = 180) {
   let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); };
 }
@@ -988,6 +1404,9 @@ async function loadCSV(path) {
 async function init() {
   renderScopeGrid();
   populateScopeSelects();
+  renderLangHint("haccp-lang-hint", null);
+  renderLangHint("rasff-lang-hint", null);
+  renderLangHint("biblio-lang-hint", null);
   if (window.lucide) lucide.createIcons();
 
   try {
@@ -997,6 +1416,9 @@ async function init() {
     ]);
     for (const c of coverage) {
       (domainScopes[c.domain] ||= new Set()).add(c.ifs_scope);
+    }
+    for (const r of records) {
+      r._search = normSearch(`${r.title} ${r.domain} ${DOMAIN_LABELS[r.domain] || ""} ${r.reporting_country} ${r.doi} ${r.licence}`);
     }
     const domains = [...new Set(records.map(r => r.domain))].sort();
     const dsel = document.getElementById("biblio-domain");
@@ -1028,6 +1450,11 @@ async function ensureRasff() {
     for (const n of rasff) {
       n._scopes = n.ifs_scopes ? n.ifs_scopes.split(";") : [];
       n._subjectLow = (n.subject || "").toLowerCase();
+      const isoTags = [
+        ...(n.origin_countries || "").split(";").filter(Boolean),
+        ...(n.notifying_country ? [n.notifying_country] : [])
+      ].map(c => "iso:" + c.toLowerCase()).join(" ");
+      n._search = normSearch(`${n.subject} ${n.product_category} ${n.reference} ${n.classification} ${n.risk_decision}`) + " " + isoTags;
     }
     const years = [...new Set(rasff.map(r => r.year).filter(Boolean))].sort().reverse();
     const ysel = document.getElementById("rasff-year");
@@ -1035,11 +1462,11 @@ async function ensureRasff() {
 
     const classes = [...new Set(rasff.map(r => r.classification).filter(Boolean))].sort();
     const csel = document.getElementById("rasff-class");
-    for (const c of classes) csel.add(new Option(c, c));
+    for (const c of classes) csel.add(new Option(CLASS_LABELS_FR[c.toLowerCase()] || c, c));
 
     const risks = [...new Set(rasff.map(r => r.risk_decision).filter(Boolean))].sort();
     const rsel = document.getElementById("rasff-risk");
-    for (const rk of risks) rsel.add(new Option(rk, rk));
+    for (const rk of risks) rsel.add(new Option(RISK_LABELS_FR[rk.toLowerCase()] || rk, rk));
 
     renderRasff();
     return rasff;
@@ -1142,19 +1569,22 @@ function detectHazards(rows) {
 function renderHaccp() {
   if (!records.length) return;
   const scope = currentScope;
-  const q = document.getElementById("haccp-q").value.trim().toLowerCase();
+  const qRaw = document.getElementById("haccp-q").value.trim();
+  const parsedQ = parseBilingualQuery(qRaw);
+  renderLangHint("haccp-lang-hint", parsedQ);
+  const q = qRaw;
   const yearFrom = Number(document.getElementById("haccp-year-from").value || 0);
   const meta = scope ? IFS_META[scope] : null;
 
   const rasffRows = (rasff || []).filter(n =>
     (!scope || n._scopes.includes(scope)) &&
     (!yearFrom || Number(n.year) >= yearFrom) &&
-    (!q || n._subjectLow.includes(q) || (n.product_category || "").toLowerCase().includes(q))
+    matchesQuery(parsedQ, n._search)
   );
 
   const biblioRows = records.filter(r =>
     recordMatchesScope(r, scope) &&
-    (!q || (r.title + " " + r.domain).toLowerCase().includes(q))
+    matchesQuery(parsedQ, r._search)
   ).sort((a, b) => (b.published || "").localeCompare(a.published || ""));
 
   const seriousCount = rasffRows.filter(n => (n.risk_decision || "").toLowerCase() === "serious").length;
@@ -1189,7 +1619,7 @@ function renderHaccp() {
   if (!rasff) {
     barsEl.innerHTML = `<div class="empty-state">Chargement des 34 044 alertes RASFF…</div>`;
   } else if (!hazards.length) {
-    barsEl.innerHTML = `<div class="empty-state"><h4>Aucun danger identifié sur ce filtre</h4>Essayez un mot-clé anglais plus large.</div>`;
+    barsEl.innerHTML = `<div class="empty-state"><h4>Aucun danger identifié sur ce filtre</h4>Essayez un terme plus général (FR ou EN) ou élargissez la période.</div>`;
   } else {
     const maxN = hazards[0].n || 1;
     const badgeMap = { bio: "badge-danger", chem: "badge-warning", alg: "badge-indigo", phys: "badge-info" };
@@ -1234,7 +1664,7 @@ function renderHaccp() {
     <div style="margin-bottom:12px;">
       <div style="font-family:var(--font-mono);font-size:10px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Pays d'origine les plus notifiés</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        ${topOrig.length ? topOrig.map(([k, v]) => `<span class="badge badge-neutral">${esc(k)} · ${v}</span>`).join("") : `<span style="color:var(--text-3);font-size:13px;">—</span>`}
+        ${topOrig.length ? topOrig.map(([k, v]) => `<span class="badge badge-neutral" title="${esc(isoTitle(k))}">${esc(ISO_COUNTRY_FR[k] ? `${ISO_COUNTRY_FR[k]} (${k})` : k)} · ${v}</span>`).join("") : `<span style="color:var(--text-3);font-size:13px;">—</span>`}
       </div>
     </div>
     <div>
@@ -1258,7 +1688,7 @@ function renderHaccp() {
     </tr>
   `).join("") || `<tr><td colspan="5" class="empty-state">Aucun enregistrement EFSA sur ce filtre.</td></tr>`;
 
-  buildMarkdownReport({ scope, meta, q, yearFrom, rasffRows, seriousCount, seriousPct, hazards, topOrig, topCats, byYear, biblioRows, topBiblio });
+  buildMarkdownReport({ scope, meta, q, parsedQ, yearFrom, rasffRows, seriousCount, seriousPct, hazards, topOrig, topCats, byYear, biblioRows, topBiblio });
   if (window.lucide) lucide.createIcons();
 }
 
@@ -1271,13 +1701,18 @@ function buildMarkdownReport(ctx) {
   L.push(`# Revue documentaire & analyse des dangers HACCP`, "");
   L.push(`- **Date** : ${today}`);
   L.push(`- **Périmètre IFS Food v8** : ${scopeTitle}`);
-  if (ctx.q) L.push(`- **Filtre produit / ingrédient** : « ${ctx.q} »`);
+  if (ctx.q) {
+    const tr = ctx.parsedQ && ctx.parsedQ.translations.length
+      ? ` (correspondance EN : ${ctx.parsedQ.translations.map(t => `${t.from} → ${t.to}`).join(", ")})`
+      : "";
+    L.push(`- **Filtre produit / danger / origine** : « ${ctx.q} »${tr}`);
+  }
   L.push(`- **Fenêtre RASFF** : ${ctx.yearFrom ? `Depuis ${ctx.yearFrom}` : "Historique complet (2016–2026)"}`);
   L.push(`- **Sources** : EFSA Knowledge Junction (Zenodo) & RASFF Window (DG SANTE) — Visitune/efsa-ifs-inventory`, "");
   L.push(`## 1. Synthèse des signaux sanitaires RASFF`, "");
   L.push(`- **Total notifications** : **${ctx.rasffRows.length}**`);
   L.push(`- **Décisions « Serious risk »** : **${ctx.seriousCount}** (${ctx.seriousPct}%)`);
-  L.push(`- **Pays d'origine principaux** : ${ctx.topOrig.map(([k, v]) => `${k} (${v})`).join(", ") || "n/a"}`);
+  L.push(`- **Pays d'origine principaux** : ${ctx.topOrig.map(([k, v]) => `${ISO_COUNTRY_FR[k] ? `${ISO_COUNTRY_FR[k]} (${k})` : k} : ${v}`).join(", ") || "n/a"}`);
   L.push(`- **Catégories RASFF** : ${ctx.topCats.map(([k, v]) => `${k} (${v})`).join(", ") || "n/a"}`, "");
   L.push(`## 2. Identification des dangers (Biologiques / Chimiques / Allergènes / Physiques)`, "");
   if (ctx.hazards.length) {
@@ -1315,9 +1750,10 @@ function loadMoreRasff() { rasffLimit += 100; renderRasff(); }
 
 function setQuickRasff(term) {
   const inp = document.getElementById("rasff-q");
-  inp.value = inp.value.toLowerCase() === term.toLowerCase() ? "" : term;
+  inp.value = normSearch(inp.value.trim()) === normSearch(term) ? "" : term;
+  const curNorm = normSearch(inp.value.trim());
   document.querySelectorAll(".qchip").forEach(c => {
-    c.classList.toggle("active", inp.value && c.textContent.toLowerCase().includes(inp.value.toLowerCase().slice(0, 5)));
+    c.classList.toggle("active", Boolean(curNorm) && normSearch(c.dataset.term || c.textContent) === curNorm);
   });
   resetAndRenderRasff();
 }
@@ -1333,7 +1769,9 @@ function resetRasffFilters() {
 
 function renderRasff() {
   if (!rasff) return;
-  const q = document.getElementById("rasff-q").value.trim().toLowerCase();
+  const qRaw = document.getElementById("rasff-q").value.trim();
+  const parsedQ = parseBilingualQuery(qRaw);
+  renderLangHint("rasff-lang-hint", parsedQ);
   const year = document.getElementById("rasff-year").value;
   const cls = document.getElementById("rasff-class").value;
   const risk = document.getElementById("rasff-risk").value;
@@ -1343,7 +1781,7 @@ function renderRasff() {
     (!year || n.year === year) &&
     (!cls || n.classification === cls) &&
     (!risk || n.risk_decision === risk) &&
-    (!q || n._subjectLow.includes(q) || (n.product_category || "").toLowerCase().includes(q) || (n.origin_countries || "").toLowerCase().includes(q))
+    matchesQuery(parsedQ, n._search)
   );
 
   const serious = lastRasffFiltered.filter(n => (n.risk_decision || "").toLowerCase() === "serious").length;
@@ -1364,10 +1802,10 @@ function renderRasff() {
         <div class="td-title">${esc(n.subject)}</div>
         <div class="td-sub">${esc(n.product_category)}${n.ifs_scopes ? ` · Scope(s) ${esc(n.ifs_scopes)}` : ""}</div>
       </td>
-      <td data-label="Risque">${riskBadge(n.risk_decision)}<div class="td-sub">${esc(n.classification)}</div></td>
+      <td data-label="Risque">${riskBadge(n.risk_decision)}<div class="td-sub">${esc(CLASS_LABELS_FR[(n.classification || "").toLowerCase()] || n.classification)}</div></td>
       <td data-label="Origine → Notifiant" style="white-space:nowrap;">
-        <span class="badge badge-neutral">${esc(n.origin_countries || "?")}</span>
-        <span style="color:var(--text-3)">→ ${esc(n.notifying_country || "?")}</span>
+        <span class="badge badge-neutral" title="${esc(isoTitle(n.origin_countries))}">${esc(n.origin_countries || "?")}</span>
+        <span style="color:var(--text-3)" title="${esc(isoTitle(n.notifying_country))}">→ ${esc(n.notifying_country || "?")}</span>
       </td>
       <td data-label="Fiche CE" style="white-space:nowrap;">
         <a class="btn btn-secondary btn-sm" href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.reference)} ↗</a>
@@ -1399,7 +1837,9 @@ function resetBiblioFilters() {
 
 function renderBiblio() {
   if (!records.length) return;
-  const q = document.getElementById("biblio-q").value.trim().toLowerCase();
+  const qRaw = document.getElementById("biblio-q").value.trim();
+  const parsedQ = parseBilingualQuery(qRaw);
+  renderLangHint("biblio-lang-hint", parsedQ);
   const domain = document.getElementById("biblio-domain").value;
   const lic = document.getElementById("biblio-lic").value;
   const sort = document.getElementById("biblio-sort").value;
@@ -1408,7 +1848,7 @@ function renderBiblio() {
     recordMatchesScope(r, currentScope) &&
     (!domain || r.domain === domain) &&
     (!lic || (lic === "ok" ? Boolean(r.licence) : !r.licence)) &&
-    (!q || (r.title + " " + r.domain + " " + r.reporting_country + " " + r.doi).toLowerCase().includes(q))
+    matchesQuery(parsedQ, r._search)
   );
 
   lastBiblioFiltered.sort((a, b) => {

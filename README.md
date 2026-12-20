@@ -73,8 +73,12 @@ les CSV du dépôt directement dans le navigateur :
 
 - **Sélecteur global des 11 scopes IFS Food v8** synchronisant les trois onglets (desktop : grille ;
   mobile : liste déroulante compacte).
-- **Bibliographie EFSA** : recherche de datasets par scope IFS, domaine, mot-clé, licence.
-- **Alertes RASFF** : filtrage par scope, année, classification, risque, mot-clé (sujet).
+- **Recherche bilingue FR / EN** sur les 3 modules : dictionnaire agroalimentaire intégré
+  (matrices, pathogènes, mycotoxines, contaminants, allergènes, corps étrangers, pays et codes ISO)
+  avec bandeau indiquant en direct la traduction FR → EN appliquée et rappel de l'usage de l'anglais
+  pour les molécules très spécifiques (les bases sources EFSA & RASFF étant publiées en anglais).
+- **Bibliographie EFSA** : recherche de datasets par scope IFS, domaine, mot-clé FR/EN, licence.
+- **Alertes RASFF** : filtrage par scope, année, classification et niveau de risque (libellés FR/EN), mot-clé FR/EN.
 - **Analyse de risque HACCP** : pour un scope donné, rapport Markdown télécopiable/téléchargeable
   croisant signaux RASFF (dangers détectés par mots-clés, répartitions), bibliographie EFSA
   associée (DOI, licences) et limites d'usage - en appui à l'identification des dangers du

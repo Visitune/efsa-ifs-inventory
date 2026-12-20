@@ -77,7 +77,12 @@ les CSV du dépôt directement dans le navigateur :
   (matrices, pathogènes, mycotoxines, contaminants, allergènes, corps étrangers, pays et codes ISO)
   avec bandeau indiquant en direct la traduction FR → EN appliquée et rappel de l'usage de l'anglais
   pour les molécules très spécifiques (les bases sources EFSA & RASFF étant publiées en anglais).
-- **Bibliographie EFSA** : recherche de datasets par scope IFS, domaine, mot-clé FR/EN, licence.
+- **Bibliographie EFSA** : recherche de datasets par scope IFS, domaine, mot-clé FR/EN, licence,
+  année de publication, type de ressource, accès Zenodo, présence de fichiers et danger détecté
+  dans le titre, avec tri par pertinence (titre direct d'abord) et badge indiquant la raison du
+  match sur chaque ligne. Le mode de recherche est réglable : « Auto » (direct, sinon dangers liés,
+  sinon périmètre), « Direct + dangers liés » ou « Direct strict » (aucun repli, résultat vide
+  explicite). Même sélecteur de mode sur la Synthèse HACCP, qui indique « 8 affichées sur N ».
   Dans l'application, les enregistrements du domaine `other` (exclus de `ifs_coverage.csv`) sont
   rattachés aux scopes par mots-clés du titre (hypothèse indicative, sans modifier les CSV).
   Si la recherche ne trouve aucun titre EFSA direct (ex. ingrédient « pistache »), l'application

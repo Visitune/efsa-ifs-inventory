@@ -253,7 +253,8 @@
 
   /* ── Filtres ── */
   .filters-grid { display: grid; gap: var(--s3); align-items: end; grid-template-columns: 1.6fr repeat(3, minmax(140px, 1fr)) auto; }
-  .filters-grid.filters-haccp { grid-template-columns: 1.4fr minmax(170px, 230px) auto; }
+  .filters-grid.filters-haccp { grid-template-columns: 1.4fr minmax(160px, 215px) minmax(170px, 225px) auto; }
+  .filters-grid.filters-biblio-extra { grid-template-columns: repeat(3, minmax(150px, 1fr)); margin-top: var(--s3); }
   .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
   .field label { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--text-3); }
   .lang-tag { display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px; border-radius: var(--r-full); background: var(--purple-l); color: var(--purple); font-size: 9.5px; font-weight: 800; letter-spacing: .06em; }
@@ -606,6 +607,14 @@
             <option value="2025">Récent (≥ 2025)</option>
           </select>
         </div>
+        <div class="field">
+          <label for="haccp-efsa-mode-sel">Recherche EFSA</label>
+          <select id="haccp-efsa-mode-sel" onchange="renderHaccp()">
+            <option value="auto" selected>Auto (direct → liés → périmètre)</option>
+            <option value="linked">Direct + dangers liés</option>
+            <option value="direct">Direct strict uniquement</option>
+          </select>
+        </div>
         <div class="actions-row" style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn btn-primary" onclick="downloadReport()">
             <i data-lucide="download" style="width:16px;height:16px"></i> Exporter le dossier (.md)
@@ -656,6 +665,7 @@
         </button>
       </div>
       <div class="search-lang-hint" id="haccp-efsa-mode" style="margin-bottom:12px;"></div>
+      <div id="haccp-efsa-shown" style="font-size:12px;color:var(--text-2);margin-bottom:10px;"></div>
       <div class="table-wrap">
         <table>
           <thead><tr><th>Année</th><th>Dataset / Publication EFSA</th><th>Domaine</th><th>Licence</th><th>Accès DOI</th></tr></thead>
@@ -772,6 +782,7 @@
         <div class="field hide-mobile">
           <label for="biblio-sort">Trier par</label>
           <select id="biblio-sort" onchange="resetAndRenderBiblio()">
+            <option value="relevance" selected>Pertinence</option>
             <option value="date">Plus récents</option>
             <option value="size">Volume (Go)</option>
             <option value="title">Titre (A → Z)</option>
@@ -784,6 +795,59 @@
           <button class="btn btn-secondary btn-sm" onclick="exportBiblioCSV()" title="Exporter en CSV">
             <i data-lucide="file-spreadsheet" style="width:15px;height:15px"></i> CSV
           </button>
+        </div>
+      </div>
+      <div class="filters-grid filters-biblio-extra">
+        <div class="field">
+          <label for="biblio-mode">Mode de recherche EFSA</label>
+          <select id="biblio-mode" onchange="resetAndRenderBiblio()">
+            <option value="auto" selected>Auto (direct → liés → périmètre)</option>
+            <option value="linked">Direct + dangers liés</option>
+            <option value="direct">Direct strict uniquement</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="biblio-year">Publié depuis</label>
+          <select id="biblio-year" onchange="resetAndRenderBiblio()"><option value="">Toutes les années</option></select>
+        </div>
+        <div class="field">
+          <label for="biblio-type">Type de ressource</label>
+          <select id="biblio-type" onchange="resetAndRenderBiblio()"><option value="">Tous</option></select>
+        </div>
+        <div class="field">
+          <label for="biblio-access">Accès Zenodo</label>
+          <select id="biblio-access" onchange="resetAndRenderBiblio()">
+            <option value="">Tous</option>
+            <option value="open">Ouvert (open)</option>
+            <option value="restricted">Restreint (restricted)</option>
+            <option value="embargoed">Embargo (embargoed)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="biblio-files">Fichiers</label>
+          <select id="biblio-files" onchange="resetAndRenderBiblio()">
+            <option value="">Tous</option>
+            <option value="files">Avec fichiers</option>
+            <option value="empty">Sans fichier</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="biblio-hazard">Danger dans le titre</label>
+          <select id="biblio-hazard" onchange="resetAndRenderBiblio()">
+            <option value="">Tous</option>
+            <option value="aflatoxin">Aflatoxines</option>
+            <option value="mycotoxin">Mycotoxines</option>
+            <option value="heavy_metals">Métaux lourds</option>
+            <option value="pesticides">Pesticides</option>
+            <option value="veterinary">Résidus vétérinaires / AMR</option>
+            <option value="bio">Pathogènes</option>
+            <option value="pfas_dioxin">PFAS / dioxines</option>
+            <option value="processing">Contaminants de procédé</option>
+            <option value="alkaloids">Alcaloïdes</option>
+            <option value="histamine">Histamine</option>
+            <option value="allergens">Allergènes</option>
+            <option value="additives">Additifs</option>
+          </select>
         </div>
       </div>
       <div class="search-lang-hint" id="biblio-lang-hint"></div>
@@ -842,7 +906,7 @@
       </div>
       <div class="guide-step">
         <div class="guide-num">3</div>
-        <div><b>Explorez RASFF &amp; EFSA en Français ou en Anglais (FR · EN)</b><span>La recherche accepte le français (<em>poulet, lait cru, verre, plomb, pistache, Turquie…</em>) comme l'anglais : les termes agroalimentaires courants sont traduits automatiquement. Les bases officielles EFSA et RASFF étant publiées en anglais, utilisez le terme anglais pour une molécule chimique ou référence très spécifique.</span></div>
+        <div><b>Explorez RASFF &amp; EFSA en Français ou en Anglais (FR · EN)</b><span>La recherche accepte le français (<em>poulet, lait cru, verre, plomb, pistache, Turquie…</em>) comme l'anglais : les termes agroalimentaires courants sont traduits automatiquement. Pour EFSA, choisissez le mode <em>Auto</em>, <em>Direct + dangers liés</em> ou <em>Direct strict</em>, puis affinez par année, type, accès, fichiers et danger dans le titre ; chaque ligne indique la raison du match et le tri « Pertinence » classe les titres directs d’abord. Les bases officielles étant en anglais, utilisez le terme anglais pour une molécule très spécifique.</span></div>
       </div>
       <div class="guide-step">
         <div class="guide-num">4</div>
@@ -1431,6 +1495,48 @@ function queryHazardKeys(q) {
   return [...keys];
 }
 
+const HAZARD_LABELS_FR = {
+  aflatoxin: "aflatoxines", mycotoxin: "mycotoxines", heavy_metals: "métaux lourds",
+  pesticides: "pesticides", veterinary: "résidus vétérinaires / AMR", bio: "pathogènes",
+  pfas_dioxin: "PFAS / dioxines", processing: "contaminants de procédé",
+  alkaloids: "alcaloïdes", histamine: "histamine", allergens: "allergènes", additives: "additifs"
+};
+
+function hazardLabelsFor(r, onlyKeys) {
+  const keys = onlyKeys && onlyKeys.length
+    ? onlyKeys.filter(k => r._hazardKeys && r._hazardKeys.has(k))
+    : [...(r._hazardKeys || [])];
+  return keys.map(k => HAZARD_LABELS_FR[k] || k);
+}
+
+function efsaRelevance(r, parsedQ, linkedHazards) {
+  let score = 0;
+  const titleLow = normSearch(r.title || "");
+  if (parsedQ && parsedQ.active) {
+    for (const m of parsedQ.matchers) {
+      if (m.test(titleLow)) score += 3;
+      else if (m.test(r._search || "")) score += 1;
+    }
+    score += parsedQ.matchers.length * 0.01;
+  }
+  if (linkedHazards && linkedHazards.length && r._hazardKeys) {
+    score += 2 * linkedHazards.filter(k => r._hazardKeys.has(k)).length;
+  }
+  if (r.domain === "openfoodtox") score += 0.5;
+  return score;
+}
+
+function efsaReasonBadge(r, mode, linkedHazards) {
+  if (mode === "direct") return `<span class="badge badge-success" title="Le titre/domaine/pays correspond directement à la recherche">Correspondance directe</span>`;
+  if (mode === "linked") {
+    const labels = hazardLabelsFor(r, linkedHazards).slice(0, 3).join(", ");
+    return `<span class="badge badge-indigo" title="Aucun titre direct : référence du périmètre liée aux dangers associés à la recherche">Lié aux dangers${labels ? " : " + esc(labels) : ""}</span>`;
+  }
+  if (mode === "fallback") return `<span class="badge badge-warning" title="Aucune correspondance directe ni danger lié : références du périmètre affichées comme appui">Repli périmètre</span>`;
+  const labels = hazardLabelsFor(r, []).slice(0, 3).join(", ");
+  return labels ? `<span class="badge badge-neutral" title="Danger(s) détecté(s) dans le titre">Danger titre : ${esc(labels)}</span>` : "";
+}
+
 function recordMatchesScope(r, scope) {
   if (!scope) return true;
   if (r._scopes) return r._scopes.has(String(scope));
@@ -1540,6 +1646,17 @@ async function init() {
     const domains = [...new Set(records.map(r => r.domain))].sort();
     const dsel = document.getElementById("biblio-domain");
     for (const d of domains) dsel.add(new Option(DOMAIN_LABELS[d] || d, d));
+    const ysel = document.getElementById("biblio-year");
+    if (ysel && ysel.options.length <= 1) {
+      const years = [...new Set(records.map(r => (r.published || "").slice(0, 4)).filter(y => /^\d{4}$/.test(y)))].sort().reverse();
+      for (const y of years) ysel.add(new Option(`≥ ${y}`, y));
+    }
+    const tsel = document.getElementById("biblio-type");
+    if (tsel && tsel.options.length <= 1) {
+      const typeCounts = {};
+      for (const r of records) if (r.resource_type) typeCounts[r.resource_type] = (typeCounts[r.resource_type] || 0) + 1;
+      for (const t of Object.keys(typeCounts).sort()) tsel.add(new Option(`${t} (${typeCounts[t]})`, t));
+    }
 
     document.getElementById("status-text").textContent = `${records.length} EFSA · RASFF…`;
     updateCounters();
@@ -1694,6 +1811,7 @@ function renderHaccp() {
   );
 
   const scopeRecords = records.filter(r => recordMatchesScope(r, scope));
+  const efsaModeSel = document.getElementById("haccp-efsa-mode-sel") ? document.getElementById("haccp-efsa-mode-sel").value : "auto";
   let biblioRows, biblioMode = "scope", linkedHazards = [];
   if (!q) {
     biblioRows = scopeRecords;
@@ -1707,12 +1825,15 @@ function renderHaccp() {
       const linked = linkedHazards.length
         ? scopeRecords.filter(r => linkedHazards.some(k => r._hazardKeys.has(k)))
         : [];
-      if (linked.length) {
+      if (linked.length && efsaModeSel !== "direct") {
         biblioRows = linked;
         biblioMode = "linked";
-      } else {
+      } else if (efsaModeSel === "auto" && !linked.length) {
         biblioRows = scopeRecords;
         biblioMode = "fallback";
+      } else {
+        biblioRows = [];
+        biblioMode = "empty";
       }
     }
   }
@@ -1731,18 +1852,16 @@ function renderHaccp() {
       }
     } else {
       efsaModeEl.style.display = "";
-      const hazardLabels = linkedHazards.map(k => ({
-        aflatoxin: "aflatoxines", mycotoxin: "mycotoxines", heavy_metals: "métaux lourds",
-        pesticides: "pesticides", veterinary: "résidus vétérinaires / AMR", bio: "pathogènes",
-        pfas_dioxin: "PFAS / dioxines", processing: "contaminants de procédé",
-        alkaloids: "alcaloïdes", histamine: "histamine", allergens: "allergènes", additives: "additifs"
-      }[k] || k)).join(", ");
+      const hazardLabels = linkedHazards.map(k => HAZARD_LABELS_FR[k] || k).join(", ");
       if (biblioMode === "direct") {
         efsaModeEl.classList.remove("translated");
         efsaModeEl.innerHTML = `<strong>Filtre EFSA :</strong> ${biblioRows.length.toLocaleString("fr-FR")} dataset(s) du périmètre dont le titre/domaine/pays correspond à « ${esc(q)} ».`;
       } else if (biblioMode === "linked") {
         efsaModeEl.classList.add("translated");
         efsaModeEl.innerHTML = `<strong>Aucun titre EFSA ne contient directement « ${esc(q)} » :</strong> affichage de ${biblioRows.length.toLocaleString("fr-FR")} référence(s) transversale(s) du périmètre liées aux dangers associés (${esc(hazardLabels)}).`;
+      } else if (biblioMode === "empty") {
+        efsaModeEl.classList.remove("translated");
+        efsaModeEl.innerHTML = `<strong>Mode strict :</strong> aucun dataset EFSA ne correspond à « ${esc(q)} » sur ce périmètre (${scopeRecords.length.toLocaleString("fr-FR")} références au total). Passez en mode « Auto » pour voir les références liées au périmètre.`;
       } else {
         efsaModeEl.classList.remove("translated");
         efsaModeEl.innerHTML = `<strong>Aucun dataset EFSA ne correspond à « ${esc(q)} » sur ce périmètre :</strong> affichage des ${biblioRows.length.toLocaleString("fr-FR")} références clés du périmètre (non filtrées) comme appui documentaire.`;
@@ -1760,7 +1879,9 @@ function renderHaccp() {
       ? `${biblioRows.length} correspondance(s) directe(s) · ${fmtSize(totalBytes)}`
       : biblioMode === "linked"
         ? `Réf. transversales liées aux dangers · ${fmtSize(totalBytes)}`
-        : `Aucune correspondance directe · ${fmtSize(totalBytes)} du périmètre`;
+        : biblioMode === "empty"
+          ? `Mode strict : 0 correspondance directe`
+          : `Aucune correspondance directe · ${fmtSize(totalBytes)} du périmètre`;
 
   document.getElementById("haccp-kpis").innerHTML = `
     <div class="kpi">
@@ -1846,17 +1967,25 @@ function renderHaccp() {
   `;
 
   const topBiblio = [...biblioRows]
-    .sort((a, b) => (a.domain === "openfoodtox" ? -1 : 0) || Number(b.size_bytes) - Number(a.size_bytes))
+    .sort((a, b) => q
+      ? (efsaRelevance(b, parsedQ, linkedHazards) - efsaRelevance(a, parsedQ, linkedHazards)) ||
+        (a.domain === "openfoodtox" ? -1 : 0) - (b.domain === "openfoodtox" ? -1 : 0) ||
+        Number(b.size_bytes) - Number(a.size_bytes)
+      : (a.domain === "openfoodtox" ? -1 : 0) - (b.domain === "openfoodtox" ? -1 : 0) || Number(b.size_bytes) - Number(a.size_bytes))
     .slice(0, 8);
-  document.getElementById("haccp-efsa-top").innerHTML = topBiblio.map(r => `
+  const shownEl = document.getElementById("haccp-efsa-shown");
+  if (shownEl) shownEl.textContent = biblioRows.length
+    ? `${topBiblio.length} référence(s) affichée(s) sur ${biblioRows.length.toLocaleString("fr-FR")} correspondent au filtre — voir « Toute la bibliographie » pour la liste complète.`
+    : "";
+  document.getElementById("haccp-efsa-top").innerHTML = topBiblio.length ? topBiblio.map(r => `
     <tr>
       <td data-label="Année" style="white-space:nowrap;font-weight:600;">${esc((r.published || "").slice(0, 4))}</td>
-      <td data-label="Dataset / Publication"><div class="td-title">${esc(r.title)}</div></td>
+      <td data-label="Dataset / Publication"><div class="td-title">${esc(r.title)}</div>${efsaReasonBadge(r, biblioMode, linkedHazards) ? `<div style="margin-top:5px;">${efsaReasonBadge(r, biblioMode, linkedHazards)}</div>` : ""}</td>
       <td data-label="Domaine"><span class="badge badge-info">${esc(DOMAIN_LABELS[r.domain] || r.domain)}</span></td>
       <td data-label="Licence">${licenceBadge(r.licence)}</td>
       <td data-label="DOI" style="white-space:nowrap;">${r.doi ? `<a href="https://doi.org/${esc(r.doi)}" target="_blank" rel="noopener">${esc(r.doi)} ↗</a>` : "—"}</td>
     </tr>
-  `).join("") || `<tr><td colspan="5" class="empty-state">Aucun enregistrement EFSA sur ce filtre.</td></tr>`;
+  `).join("") : `<tr><td colspan="5" class="empty-state">Aucun enregistrement EFSA sur ce filtre.</td></tr>`;
 
   buildMarkdownReport({ scope, meta, q, parsedQ, yearFrom, rasffRows, seriousCount, seriousPct, hazards, topOrig, topCats, byYear, biblioRows, topBiblio, biblioMode, linkedHazards });
   if (window.lucide) lucide.createIcons();
@@ -1896,6 +2025,8 @@ function buildMarkdownReport(ctx) {
   L.push("", `## 3. Bibliographie scientifique & bases d'occurrence EFSA (${ctx.biblioRows.length} enregistrements)`, "");
   if (ctx.q && ctx.biblioMode === "linked") {
     L.push(`_Aucun titre EFSA ne contient directement « ${ctx.q} » : ${ctx.biblioRows.length} références transversales du périmètre liées aux dangers associés (${ctx.linkedHazards.join(", ")}) sont incluses comme appui documentaire._`, "");
+  } else if (ctx.q && ctx.biblioMode === "empty") {
+    L.push(`_Mode strict : aucun dataset EFSA ne correspond directement à « ${ctx.q} » sur ce périmètre._`, "");
   } else if (ctx.q && ctx.biblioMode === "fallback") {
     L.push(`_Aucun dataset EFSA ne correspond à « ${ctx.q} » sur ce périmètre : les ${ctx.biblioRows.length} références clés du périmètre sont incluses (non filtrées) comme appui documentaire._`, "");
   }
@@ -2007,7 +2138,13 @@ function resetBiblioFilters() {
   document.getElementById("biblio-q").value = "";
   document.getElementById("biblio-domain").value = "";
   document.getElementById("biblio-lic").value = "";
-  document.getElementById("biblio-sort").value = "date";
+  document.getElementById("biblio-mode").value = "auto";
+  document.getElementById("biblio-year").value = "";
+  document.getElementById("biblio-type").value = "";
+  document.getElementById("biblio-access").value = "";
+  document.getElementById("biblio-files").value = "";
+  document.getElementById("biblio-hazard").value = "";
+  document.getElementById("biblio-sort").value = "relevance";
   resetAndRenderBiblio();
 }
 
@@ -2019,11 +2156,22 @@ function renderBiblio() {
   const domain = document.getElementById("biblio-domain").value;
   const lic = document.getElementById("biblio-lic").value;
   const sort = document.getElementById("biblio-sort").value;
+  const modeSel = document.getElementById("biblio-mode") ? document.getElementById("biblio-mode").value : "auto";
+  const yearFrom = document.getElementById("biblio-year") ? Number(document.getElementById("biblio-year").value || 0) : 0;
+  const resType = document.getElementById("biblio-type") ? document.getElementById("biblio-type").value : "";
+  const access = document.getElementById("biblio-access") ? document.getElementById("biblio-access").value : "";
+  const filesSel = document.getElementById("biblio-files") ? document.getElementById("biblio-files").value : "";
+  const hazardSel = document.getElementById("biblio-hazard") ? document.getElementById("biblio-hazard").value : "";
 
   const scopeRecords = records.filter(r => recordMatchesScope(r, currentScope));
   const baseFilter = r =>
     (!domain || r.domain === domain) &&
-    (!lic || (lic === "ok" ? Boolean(r.licence) : !r.licence));
+    (!lic || (lic === "ok" ? Boolean(r.licence) : !r.licence)) &&
+    (!yearFrom || Number((r.published || "").slice(0, 4)) >= yearFrom) &&
+    (!resType || r.resource_type === resType) &&
+    (!access || r.access_right === access) &&
+    (!filesSel || (filesSel === "files" ? Number(r.n_files || 0) > 0 : Number(r.n_files || 0) === 0)) &&
+    (!hazardSel || (r._hazardKeys && r._hazardKeys.has(hazardSel)));
   let biblioMode = "scope", linkedHazards = [];
   if (!qRaw) {
     lastBiblioFiltered = scopeRecords.filter(baseFilter);
@@ -2034,16 +2182,20 @@ function renderBiblio() {
       biblioMode = "direct";
     } else {
       linkedHazards = queryHazardKeys(qRaw);
+      if (hazardSel && !linkedHazards.includes(hazardSel)) linkedHazards = [...linkedHazards, hazardSel];
       const scopedBase = scopeRecords.filter(baseFilter);
       const linked = linkedHazards.length
         ? scopedBase.filter(r => linkedHazards.some(k => r._hazardKeys.has(k)))
         : [];
-      if (linked.length) {
+      if (linked.length && modeSel !== "direct") {
         lastBiblioFiltered = linked;
         biblioMode = "linked";
-      } else {
+      } else if (modeSel === "auto" && !linked.length) {
         lastBiblioFiltered = scopedBase;
         biblioMode = "fallback";
+      } else {
+        lastBiblioFiltered = [];
+        biblioMode = "empty";
       }
     }
   }
@@ -2056,14 +2208,11 @@ function renderBiblio() {
     } else {
       biblioNote.style.display = "";
       biblioNote.classList.toggle("translated", biblioMode === "linked");
-      const hazardLabels = linkedHazards.map(k => ({
-        aflatoxin: "aflatoxines", mycotoxin: "mycotoxines", heavy_metals: "métaux lourds",
-        pesticides: "pesticides", veterinary: "résidus vétérinaires / AMR", bio: "pathogènes",
-        pfas_dioxin: "PFAS / dioxines", processing: "contaminants de procédé",
-        alkaloids: "alcaloïdes", histamine: "histamine", allergens: "allergènes", additives: "additifs"
-      }[k] || k)).join(", ");
+      const hazardLabels = linkedHazards.map(k => HAZARD_LABELS_FR[k] || k).join(", ");
       if (biblioMode === "linked") {
         biblioNote.innerHTML = `<strong>Aucun titre EFSA ne contient directement « ${esc(qRaw)} » :</strong> affichage de ${lastBiblioFiltered.length.toLocaleString("fr-FR")} référence(s) transversale(s) du périmètre liées aux dangers associés (${esc(hazardLabels)}).`;
+      } else if (biblioMode === "empty") {
+        biblioNote.innerHTML = `<strong>Mode strict :</strong> aucun dataset EFSA ne correspond directement à « ${esc(qRaw)} » avec les filtres actifs (scope, domaine, année, type, accès, danger). Élargissez les filtres ou passez en mode « Direct + dangers liés » / « Auto ».`;
       } else {
         biblioNote.innerHTML = `<strong>Aucun dataset EFSA ne correspond à « ${esc(qRaw)} » sur ce périmètre :</strong> affichage des ${lastBiblioFiltered.length.toLocaleString("fr-FR")} références correspondant aux autres filtres (recherche texte ignorée).`;
       }
@@ -2071,6 +2220,10 @@ function renderBiblio() {
   }
 
   lastBiblioFiltered.sort((a, b) => {
+    if (sort === "relevance") {
+      return (efsaRelevance(b, parsedQ, linkedHazards) - efsaRelevance(a, parsedQ, linkedHazards)) ||
+        (b.published || "").localeCompare(a.published || "");
+    }
     if (sort === "size") return Number(b.size_bytes || 0) - Number(a.size_bytes || 0);
     if (sort === "title") return (a.title || "").localeCompare(b.title || "");
     return (b.published || "").localeCompare(a.published || "");
@@ -2086,7 +2239,8 @@ function renderBiblio() {
       <td data-label="Publication" style="white-space:nowrap;font-weight:600;color:var(--text-2);">${esc(r.published || "—")}</td>
       <td data-label="Titre">
         <div class="td-title">${esc(r.title)}</div>
-        <div class="td-sub">${r.reporting_country ? `Pays : ${esc(r.reporting_country)} · ` : ""}${esc(r.n_files)} fichier(s) · ${esc(r.resource_type)}</div>
+        <div class="td-sub">${r.reporting_country ? `Pays : ${esc(r.reporting_country)} · ` : ""}${esc(r.n_files)} fichier(s) · ${esc(r.resource_type)} · ${esc(r.access_right || "accès non renseigné")}</div>
+        ${efsaReasonBadge(r, biblioMode, linkedHazards) ? `<div style="margin-top:5px;">${efsaReasonBadge(r, biblioMode, linkedHazards)}</div>` : ""}
       </td>
       <td data-label="Domaine"><span class="badge badge-indigo">${esc(DOMAIN_LABELS[r.domain] || r.domain)}</span></td>
       <td data-label="Licence">${licenceBadge(r.licence)}</td>

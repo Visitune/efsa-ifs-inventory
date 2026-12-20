@@ -1,140 +1,862 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>EFSA × RASFF — Bibliographie &amp; analyse de risque HACCP par scope IFS Food v8</title>
+<title>EFSA × RASFF — Intelligence &amp; Analyse de Risque HACCP (IFS Food v8)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
 <style>
-  :root { --bg:#f6f7f9; --card:#fff; --ink:#1c2430; --muted:#5b6a7a; --accent:#0b6e4f; --accent2:#14509e; --line:#d9dee6; --warn:#8a5a00; }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--ink); }
-  header { background:linear-gradient(120deg,#0b3d2c,#0b6e4f 55%,#14509e); color:#fff; padding:26px 20px 20px; }
-  header h1 { margin:0 0 6px; font-size:24px; }
-  header p { margin:0; opacity:.92; max-width:900px; }
-  .wrap { max-width:1180px; margin:0 auto; padding:18px 16px 40px; }
-  .tabs { display:flex; gap:8px; flex-wrap:wrap; margin:6px 0 14px; }
-  .tabs button { border:1px solid var(--line); background:var(--card); padding:9px 14px; border-radius:8px; cursor:pointer; font-size:15px; }
-  .tabs button.active { background:var(--accent); color:#fff; border-color:var(--accent); }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:16px; }
-  .filters { display:flex; flex-wrap:wrap; gap:10px; align-items:end; }
-  label { display:flex; flex-direction:column; gap:4px; font-size:13px; color:var(--muted); }
-  select, input[type="text"], input[type="number"] { padding:8px; border:1px solid var(--line); border-radius:8px; font-size:14px; max-width:320px; }
-  button.primary { background:var(--accent2); color:#fff; border:0; padding:9px 16px; border-radius:8px; cursor:pointer; font-size:15px; }
-  button.secondary { background:#eef2f7; color:var(--ink); border:1px solid var(--line); padding:9px 14px; border-radius:8px; cursor:pointer; font-size:14px; }
-  .count { color:var(--muted); margin:10px 0 4px; }
-  .scroll { overflow:auto; max-height:520px; border:1px solid var(--line); border-radius:8px; }
-  table { border-collapse:collapse; width:100%; font-size:13.5px; }
-  th, td { padding:7px 9px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
-  th { position:sticky; top:0; background:#eef2f7; }
-  a { color:var(--accent2); }
-  .hidden { display:none; }
-  pre.report { white-space:pre-wrap; background:#fbfcfe; border:1px solid var(--line); border-radius:8px; padding:14px; font-size:13px; max-height:640px; overflow:auto; }
-  .warn { background:#fff8e6; border:1px solid #ecd28a; color:var(--warn); border-radius:8px; padding:10px 12px; font-size:14px; margin-bottom:14px; }
-  .stats { display:flex; gap:10px; flex-wrap:wrap; margin:10px 0; }
-  .stat { background:#eef6f2; border:1px solid #bfe3d3; border-radius:8px; padding:8px 12px; }
-  .stat b { display:block; font-size:18px; }
-  footer { color:var(--muted); font-size:13px; }
-  @media print { header, .tabs, .filters, footer, .noprint { display:none; } body { background:#fff; } }
+  :root {
+    /* ── Brand & Accent (Food Safety Emerald + Indigo) ── */
+    --primary:    #0F172A;
+    --accent:     #0D9488;
+    --accent-l:   #CCFBF1;
+    --accent-d:   #0F766E;
+    --indigo:     #4F46E5;
+    --indigo-l:   #EEF2FF;
+
+    /* ── Semantic ── */
+    --success:    #16A34A;
+    --success-l:  #DCFCE7;
+    --warning:    #D97706;
+    --warning-l:  #FEF3C7;
+    --danger:     #DC2626;
+    --danger-l:   #FEE2E2;
+    --info:       #0284C7;
+    --info-l:     #E0F2FE;
+
+    /* ── Neutrals ── */
+    --text-1:     #0F172A;
+    --text-2:     #475569;
+    --text-3:     #64748B;
+    --border:     #E2E8F0;
+    --bg:         #F8FAFC;
+    --card:       #FFFFFF;
+    --card-alt:   #F1F5F9;
+    --overlay:    rgba(15, 23, 42, 0.04);
+
+    /* ── Spacing ── */
+    --s1: 4px;  --s2: 8px;  --s3: 12px;  --s4: 16px;
+    --s5: 20px; --s6: 24px; --s8: 32px;  --s10: 40px;
+
+    /* ── Radius & Shadows ── */
+    --r-sm: 6px; --r-md: 10px; --r-lg: 16px; --r-xl: 22px; --r-full: 9999px;
+    --shadow-sm: 0 1px 3px rgba(15,23,42,.06), 0 1px 2px rgba(15,23,42,.04);
+    --shadow-md: 0 6px 20px rgba(15,23,42,.08), 0 2px 6px rgba(15,23,42,.04);
+    --shadow-lg: 0 20px 40px rgba(15,23,42,.12), 0 8px 16px rgba(15,23,42,.06);
+
+    /* ── Typography ── */
+    --font-display: 'Outfit', system-ui, sans-serif;
+    --font-body:    'Inter', system-ui, sans-serif;
+  }
+
+  [data-theme="dark"] {
+    --primary:    #F8FAFC;
+    --accent:     #14B8A6;
+    --accent-l:   rgba(20, 184, 166, 0.16);
+    --accent-d:   #2DD4BF;
+    --indigo:     #818CF8;
+    --indigo-l:   rgba(129, 140, 248, 0.16);
+    --success-l:  rgba(22, 163, 74, 0.18);
+    --warning-l:  rgba(217, 119, 6, 0.18);
+    --danger-l:   rgba(220, 38, 38, 0.18);
+    --info-l:     rgba(2, 132, 199, 0.18);
+    --text-1:     #F1F5F9;
+    --text-2:     #CBD5E1;
+    --text-3:     #94A3B8;
+    --border:     #1E293B;
+    --bg:         #0B1120;
+    --card:       #131C31;
+    --card-alt:   #1E293B;
+    --overlay:    rgba(255, 255, 255, 0.05);
+    --shadow-sm:  0 1px 3px rgba(0,0,0,.3);
+    --shadow-md:  0 8px 24px rgba(0,0,0,.4);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--font-body);
+    font-size: 14.5px;
+    line-height: 1.55;
+    color: var(--text-1);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; }
+  a { color: var(--accent); text-decoration: none; font-weight: 500; }
+  a:hover { text-decoration: underline; }
+
+  /* ── Top Navbar ── */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(255,255,255,0.86);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+  }
+  [data-theme="dark"] .topbar { background: rgba(11,17,32,0.86); }
+  .topbar-inner {
+    max-width: 1340px; margin: 0 auto; padding: 12px var(--s6);
+    display: flex; align-items: center; justify-content: space-between; gap: var(--s4);
+    flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: var(--s3); }
+  .brand-logo {
+    width: 40px; height: 40px; border-radius: var(--r-md);
+    background: linear-gradient(135deg, #0D9488, #2563EB);
+    color: #fff; display: flex; align-items: center; justify-content: center;
+    box-shadow: var(--shadow-sm); flex-shrink: 0;
+  }
+  .brand-title { font-family: var(--font-display); font-size: 18px; font-weight: 800; color: var(--text-1); line-height: 1.1; }
+  .brand-sub { font-size: 12px; color: var(--text-3); font-weight: 500; }
+
+  .topbar-actions { display: flex; align-items: center; gap: var(--s2); }
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 12px; border-radius: var(--r-full);
+    background: var(--card-alt); border: 1px solid var(--border);
+    font-size: 12px; font-weight: 600; color: var(--text-2);
+  }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); }
+  .status-dot.loading { background: var(--warning); animation: pulse 1.2s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+
+  /* ── Container ── */
+  .container { max-width: 1340px; width: 100%; margin: 0 auto; padding: var(--s6); flex: 1; }
+
+  /* ── Hero / Scope Picker Banner ── */
+  .scope-hero {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--r-xl);
+    padding: var(--s6);
+    box-shadow: var(--shadow-sm);
+    margin-bottom: var(--s6);
+  }
+  .scope-hero-head {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: var(--s4); flex-wrap: wrap; margin-bottom: var(--s4);
+  }
+  .scope-hero h1 { font-size: clamp(20px, 2.4vw, 26px); margin-bottom: 4px; }
+  .scope-hero p { color: var(--text-2); font-size: 14px; max-width: 780px; }
+
+  .scope-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+    gap: var(--s2);
+  }
+  .scope-chip {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; border-radius: var(--r-md);
+    border: 1.5px solid var(--border);
+    background: var(--card); color: var(--text-1);
+    cursor: pointer; text-align: left;
+    transition: all 0.16s ease;
+    font-family: var(--font-body);
+  }
+  .scope-chip:hover {
+    border-color: var(--accent);
+    background: var(--overlay);
+    transform: translateY(-1px);
+  }
+  .scope-chip.active {
+    border-color: var(--accent);
+    background: var(--accent-l);
+    box-shadow: 0 0 0 2px rgba(13,148,136,0.15);
+  }
+  .scope-num {
+    width: 28px; height: 28px; border-radius: var(--r-sm);
+    background: var(--card-alt); color: var(--text-2);
+    font-family: var(--font-display); font-weight: 800; font-size: 13px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .scope-chip.active .scope-num { background: var(--accent); color: #fff; }
+  .scope-meta { min-width: 0; flex: 1; }
+  .scope-name {
+    font-size: 12.5px; font-weight: 600; line-height: 1.25;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .scope-chip.active .scope-name { color: var(--accent-d); }
+  [data-theme="dark"] .scope-chip.active .scope-name { color: var(--text-1); }
+
+  /* ── Navigation Tabs ── */
+  .nav-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: var(--s4); flex-wrap: wrap; margin-bottom: var(--s5);
+  }
+  .tabs {
+    display: inline-flex; gap: 6px; padding: 5px;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--r-lg); box-shadow: var(--shadow-sm);
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 16px; border-radius: var(--r-md);
+    border: none; background: transparent; color: var(--text-2);
+    font-family: var(--font-body); font-size: 14px; font-weight: 600;
+    cursor: pointer; transition: all 0.16s ease; min-height: 42px;
+  }
+  .tab-btn:hover { color: var(--text-1); background: var(--overlay); }
+  .tab-btn.active {
+    background: var(--accent); color: #fff;
+    box-shadow: var(--shadow-sm);
+  }
+  .tab-count {
+    padding: 2px 8px; border-radius: var(--r-full);
+    font-size: 11.5px; font-weight: 700;
+    background: var(--card-alt); color: var(--text-2);
+  }
+  .tab-btn.active .tab-count { background: rgba(255,255,255,0.22); color: #fff; }
+
+  /* ── Buttons ── */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    padding: 9px 15px; border-radius: var(--r-md); min-height: 40px;
+    font-family: var(--font-body); font-size: 13.5px; font-weight: 600;
+    border: 1px solid transparent; cursor: pointer; transition: all 0.15s ease;
+    white-space: nowrap; text-decoration: none;
+  }
+  .btn:focus-visible, .scope-chip:focus-visible, .tab-btn:focus-visible, input:focus-visible, select:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-d); transform: translateY(-1px); box-shadow: var(--shadow-sm); text-decoration: none; }
+  .btn-secondary { background: var(--card); color: var(--text-1); border-color: var(--border); }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); background: var(--overlay); text-decoration: none; }
+  .btn-ghost { background: transparent; color: var(--text-2); }
+  .btn-ghost:hover { background: var(--overlay); color: var(--text-1); }
+  .btn-sm { padding: 6px 11px; font-size: 12.5px; min-height: 32px; }
+  .btn-icon { width: 40px; padding: 0; }
+
+  /* ── Cards & Grids ── */
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--r-lg); padding: var(--s5);
+    box-shadow: var(--shadow-sm); margin-bottom: var(--s5);
+  }
+  .card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: var(--s3); flex-wrap: wrap; margin-bottom: var(--s4);
+  }
+  .card-title { display: flex; align-items: center; gap: 8px; font-size: 17px; }
+
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: var(--s4); margin-bottom: var(--s5);
+  }
+  .kpi {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--r-lg); padding: var(--s5);
+    box-shadow: var(--shadow-sm); position: relative; overflow: hidden;
+    border-left: 4px solid var(--accent);
+  }
+  .kpi.indigo { border-left-color: var(--indigo); }
+  .kpi.danger { border-left-color: var(--danger); }
+  .kpi.warning { border-left-color: var(--warning); }
+  .kpi-top { display: flex; align-items: center; justify-content: space-between; color: var(--text-3); font-size: 12.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+  .kpi-value { font-family: var(--font-display); font-size: 30px; font-weight: 800; color: var(--text-1); margin-top: 6px; line-height: 1.05; }
+  .kpi-sub { font-size: 12.5px; color: var(--text-3); margin-top: 6px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1.25fr 1fr; gap: var(--s5); }
+  @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  /* ── Filters Bar ── */
+  .filters-grid {
+    display: grid;
+    grid-template-columns: 2fr repeat(3, minmax(150px, 1fr)) auto;
+    gap: var(--s3); align-items: end;
+  }
+  @media (max-width: 1024px) {
+    .filters-grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 600px) {
+    .filters-grid { grid-template-columns: 1fr; }
+  }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-size: 12px; font-weight: 600; color: var(--text-2); }
+  .input-wrap { position: relative; display: flex; align-items: center; }
+  .input-wrap .icon-left { position: absolute; left: 12px; color: var(--text-3); pointer-events: none; width: 16px; height: 16px; }
+  input[type="text"], input[type="search"], select {
+    width: 100%; min-height: 40px; padding: 8px 12px;
+    border: 1.5px solid var(--border); border-radius: var(--r-md);
+    background: var(--card); color: var(--text-1);
+    font-family: var(--font-body); font-size: 13.5px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .input-wrap input { padding-left: 36px; }
+  input:focus, select:focus {
+    outline: none; border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.14);
+  }
+
+  .quick-chips { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: var(--s3); }
+  .quick-chips span.lbl { font-size: 12px; color: var(--text-3); font-weight: 600; margin-right: 4px; }
+  .qchip {
+    padding: 4px 11px; border-radius: var(--r-full);
+    border: 1px solid var(--border); background: var(--card-alt);
+    color: var(--text-2); font-size: 12px; font-weight: 600;
+    cursor: pointer; transition: all 0.14s;
+  }
+  .qchip:hover { border-color: var(--accent); color: var(--accent); }
+  .qchip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  /* ── Badges ── */
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 9px; border-radius: var(--r-full);
+    font-size: 11.5px; font-weight: 700; letter-spacing: .02em;
+    white-space: nowrap;
+  }
+  .badge-success { background: var(--success-l); color: var(--success); }
+  .badge-warning { background: var(--warning-l); color: var(--warning); }
+  .badge-danger  { background: var(--danger-l);  color: var(--danger); }
+  .badge-info    { background: var(--info-l);    color: var(--info); }
+  .badge-indigo  { background: var(--indigo-l);  color: var(--indigo); }
+  .badge-neutral { background: var(--card-alt);  color: var(--text-2); }
+
+  /* ── Tables ── */
+  .table-toolbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: var(--s3); flex-wrap: wrap; margin: var(--s3) 0;
+    font-size: 13px; color: var(--text-2);
+  }
+  .table-wrap {
+    overflow-x: auto; border: 1px solid var(--border);
+    border-radius: var(--r-lg); background: var(--card);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  thead { background: var(--card-alt); }
+  th {
+    padding: 11px 14px; text-align: left; font-size: 11.5px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .05em; color: var(--text-2);
+    border-bottom: 1px solid var(--border); white-space: nowrap;
+  }
+  th.sortable { cursor: pointer; user-select: none; }
+  th.sortable:hover { color: var(--accent); }
+  td { padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr { transition: background 0.12s; }
+  tbody tr:hover { background: var(--overlay); }
+  .td-title { font-weight: 600; color: var(--text-1); max-width: 460px; line-height: 1.4; }
+  .td-sub { font-size: 12px; color: var(--text-3); margin-top: 3px; }
+
+  /* ── Visual Bars (Hazards & Trends) ── */
+  .bar-list { display: flex; flex-direction: column; gap: 10px; }
+  .bar-row { display: flex; flex-direction: column; gap: 4px; }
+  .bar-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; }
+  .bar-track { height: 8px; background: var(--card-alt); border-radius: var(--r-full); overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: var(--r-full); background: var(--accent); transition: width 0.35s ease; }
+  .bar-fill.bio { background: #DC2626; }
+  .bar-fill.chem { background: #D97706; }
+  .bar-fill.alg { background: #7C3AED; }
+  .bar-fill.phys { background: #0284C7; }
+
+  .year-chart {
+    display: flex; align-items: flex-end; gap: 8px;
+    height: 150px; padding: 16px 8px 4px;
+    border-bottom: 1px solid var(--border);
+  }
+  .year-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 26px; height: 100%; justify-content: flex-end; }
+  .year-bar {
+    width: 100%; max-width: 34px; border-radius: 6px 6px 0 0;
+    background: linear-gradient(180deg, var(--accent), var(--indigo));
+    min-height: 4px; transition: height 0.35s ease;
+  }
+  .year-val { font-size: 11px; font-weight: 700; color: var(--text-2); }
+  .year-lbl { font-size: 11px; color: var(--text-3); font-weight: 600; }
+
+  /* ── Callout & Empty State ── */
+  .callout {
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 12px 16px; border-radius: var(--r-md);
+    font-size: 13px; border-left: 4px solid var(--warning);
+    background: var(--warning-l); color: var(--text-1);
+    margin-bottom: var(--s5);
+  }
+  .callout svg { flex-shrink: 0; color: var(--warning); margin-top: 2px; }
+  .empty-state {
+    text-align: center; padding: var(--s10) var(--s4); color: var(--text-3);
+  }
+  .empty-state h4 { color: var(--text-1); margin: 8px 0 4px; font-size: 16px; }
+
+  /* ── Markdown Report Preview ── */
+  pre.report {
+    white-space: pre-wrap; word-break: break-word;
+    background: var(--card-alt); color: var(--text-1);
+    border: 1px solid var(--border); border-radius: var(--r-md);
+    padding: var(--s5); font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 12.8px; line-height: 1.6; max-height: 620px; overflow: auto;
+  }
+
+  /* ── Toast ── */
+  .toast {
+    position: fixed; bottom: 22px; right: 22px; z-index: 100;
+    display: flex; align-items: center; gap: 10px;
+    background: var(--primary); color: var(--bg);
+    padding: 12px 18px; border-radius: var(--r-md);
+    box-shadow: var(--shadow-lg); font-size: 13.5px; font-weight: 600;
+    transform: translateY(20px); opacity: 0; pointer-events: none;
+    transition: all 0.22s ease;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  .hidden { display: none !important; }
+
+  footer {
+    border-top: 1px solid var(--border);
+    background: var(--card);
+    padding: var(--s5) var(--s6);
+    font-size: 12.5px; color: var(--text-3);
+  }
+  .footer-inner {
+    max-width: 1340px; margin: 0 auto;
+    display: flex; justify-content: space-between; gap: var(--s4); flex-wrap: wrap;
+  }
+
+  @media print {
+    .topbar, .scope-hero, .nav-bar, .noprint, footer, .callout { display: none !important; }
+    body, .card { background: #fff !important; color: #000 !important; box-shadow: none !important; border-color: #ccc !important; }
+    .container { max-width: 100%; padding: 0; }
+    pre.report { max-height: none; overflow: visible; background: #fff; }
+  }
 </style>
 </head>
 <body>
-<header>
-  <h1>EFSA × RASFF — Bibliographie &amp; analyse de risque HACCP</h1>
-  <p>Appui documentaire pour industriels, consultants et auditeurs : identifier les données
-     EFSA et les alertes RASFF sous-jacentes aux 11 product scopes IFS Food v8, et produire
-     une synthèse d'analyse de risque utilisable dans un dossier HACCP.</p>
+
+<!-- ── Top Navigation ── -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true"><i data-lucide="shield-check"></i></div>
+      <div>
+        <div class="brand-title">EFSA × RASFF Risk Intelligence</div>
+        <div class="brand-sub">Appui bibliographique &amp; analyse des dangers HACCP — 11 scopes IFS Food v8</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <div class="status-pill" id="data-status" aria-live="polite">
+        <span class="status-dot loading" id="status-dot"></span>
+        <span id="status-text">Chargement EFSA…</span>
+      </div>
+      <a class="btn btn-secondary btn-sm" href="https://github.com/Visitune/efsa-ifs-inventory" target="_blank" rel="noopener" title="Dépôt source des données CSV">
+        <i data-lucide="database" style="width:15px;height:15px"></i> Données GitHub
+      </a>
+      <button class="btn btn-secondary btn-icon" id="theme-toggle" onclick="toggleTheme()" aria-label="Basculer le thème clair ou sombre" title="Mode clair / sombre">
+        <i data-lucide="moon" style="width:17px;height:17px"></i>
+      </button>
+    </div>
+  </div>
 </header>
-<div class="wrap">
-  <div class="warn noprint"><strong>Avertissement :</strong> outil d'aide à l'identification des dangers et à la
-    recherche documentaire. Les correspondances scope/catégories et la détection de dangers par mots-clés sont des
-    hypothèses de travail — l'analyse de risque HACCP reste de la responsabilité de l'équipe HACCP de l'entreprise.</div>
 
-  <nav class="tabs noprint">
-    <button id="tab-biblio" class="active" onclick="showTab('biblio')">📚 Bibliographie EFSA</button>
-    <button id="tab-rasff" onclick="showTab('rasff')">🚨 Alertes RASFF</button>
-    <button id="tab-haccp" onclick="showTab('haccp')">🛡️ Analyse de risque HACCP</button>
-  </nav>
-
-  <!-- ===== BIBLIOGRAPHIE ===== -->
-  <section id="panel-biblio">
-    <div class="card">
-      <div class="filters">
-        <label>Scope IFS Food v8
-          <select id="biblio-scope"><option value="">Tous les scopes</option></select></label>
-        <label>Domaine EFSA
-          <select id="biblio-domain"><option value="">Tous les domaines</option></select></label>
-        <label>Recherche (titre)
-          <input type="text" id="biblio-q" placeholder="ex. pesticide, Salmonella, lead…"></label>
-        <label><input type="checkbox" id="biblio-licenced"> Licence renseignée uniquement</label>
-        <button class="primary" onclick="renderBiblio()">Rechercher</button>
+<main class="container">
+  <!-- ── Global IFS Product Scope Selector ── -->
+  <section class="scope-hero" aria-labelledby="scope-heading">
+    <div class="scope-hero-head">
+      <div>
+        <h1 id="scope-heading">1. Choisissez votre Product Scope IFS Food v8</h1>
+        <p>Le scope sélectionné synchronise automatiquement l'analyse de risque HACCP, la bibliographie scientifique EFSA (Knowledge Junction) et l'historique des alertes sanitaires européennes RASFF.</p>
       </div>
-      <p class="count" id="biblio-count">Chargement des données EFSA…</p>
-      <div class="scroll"><table>
-        <thead><tr><th>Année</th><th>Titre</th><th>Domaine</th><th>Pays</th><th>Licence</th><th>DOI</th><th>Taille</th></tr></thead>
-        <tbody id="biblio-body"></tbody>
-      </table></div>
+      <button class="btn btn-ghost btn-sm" id="clear-scope-btn" onclick="selectScope('')" title="Afficher l'ensemble des 11 scopes">
+        <i data-lucide="layers" style="width:15px;height:15px"></i> Tous les scopes (vue globale)
+      </button>
+    </div>
+    <div class="scope-grid" id="scope-grid" role="radiogroup" aria-label="Product scopes IFS Food v8"></div>
+  </section>
+
+  <!-- ── Methodological Disclaimer ── -->
+  <div class="callout" role="note">
+    <i data-lucide="alert-triangle" style="width:18px;height:18px"></i>
+    <div>
+      <strong>Cadre méthodologique HACCP :</strong> cet outil facilite l'identification documentaire des dangers (Codex Alimentarius / IFS Food v8 chap. 2.2). Les rattachements scopes ↔ catégories et l'extraction par mots-clés sont indicatifs : la cotation du risque et la détermination des PRP / oPRP / CCP relèvent de l'équipe HACCP du site.
+    </div>
+  </div>
+
+  <!-- ── Main Workspace Tabs ── -->
+  <div class="nav-bar noprint">
+    <nav class="tabs" role="tablist" aria-label="Modules de l'application">
+      <button class="tab-btn active" id="tab-haccp" role="tab" aria-selected="true" onclick="showTab('haccp')">
+        <i data-lucide="clipboard-check" style="width:17px;height:17px"></i>
+        Synthèse &amp; Dangers HACCP
+      </button>
+      <button class="tab-btn" id="tab-rasff" role="tab" aria-selected="false" onclick="showTab('rasff')">
+        <i data-lucide="siren" style="width:17px;height:17px"></i>
+        Alertes RASFF
+        <span class="tab-count" id="badge-rasff">…</span>
+      </button>
+      <button class="tab-btn" id="tab-biblio" role="tab" aria-selected="false" onclick="showTab('biblio')">
+        <i data-lucide="book-open" style="width:17px;height:17px"></i>
+        Bibliographie EFSA
+        <span class="tab-count" id="badge-biblio">…</span>
+      </button>
+    </nav>
+    <div id="active-scope-banner" style="font-size:13px;font-weight:600;color:var(--text-2);"></div>
+  </div>
+
+  <!-- =====================================================================
+       PANEL 1 : SYNTHESE & ANALYSE DE RISQUE HACCP
+       ===================================================================== -->
+  <section id="panel-haccp" role="tabpanel" aria-labelledby="tab-haccp">
+    <div class="card noprint">
+      <div class="filters-grid" style="grid-template-columns: 1.4fr 1.6fr 1fr auto;">
+        <div class="field">
+          <label for="haccp-scope">Périmètre IFS analysé</label>
+          <select id="haccp-scope" onchange="selectScope(this.value)"></select>
+        </div>
+        <div class="field">
+          <label for="haccp-q">Affiner par produit, matrice ou ingrédient (anglais recommandé)</label>
+          <div class="input-wrap">
+            <i data-lucide="search" class="icon-left"></i>
+            <input type="search" id="haccp-q" placeholder="ex. chicken, salmon, raw milk, pistachio, cocoa, infant…" oninput="debouncedHaccp()">
+          </div>
+        </div>
+        <div class="field">
+          <label for="haccp-year-from">Période RASFF</label>
+          <select id="haccp-year-from" onchange="renderHaccp()">
+            <option value="0">Tout l'historique (2016–2026)</option>
+            <option value="2022">5 dernières années (≥ 2022)</option>
+            <option value="2024" selected>3 dernières années (≥ 2024)</option>
+            <option value="2025">Récent (≥ 2025)</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="downloadReport()">
+            <i data-lucide="download" style="width:16px;height:16px"></i> Export Dossier (.md)
+          </button>
+          <button class="btn btn-secondary" onclick="copyReport()" title="Copier le rapport Markdown">
+            <i data-lucide="copy" style="width:16px;height:16px"></i> Copier
+          </button>
+          <button class="btn btn-secondary" onclick="window.print()" title="Imprimer ou enregistrer en PDF">
+            <i data-lucide="printer" style="width:16px;height:16px"></i> PDF
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI Row -->
+    <div class="kpi-grid" id="haccp-kpis"></div>
+
+    <!-- Visual Dashboard : Hazards + Yearly Trend / Origins -->
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title"><i data-lucide="biohazard" style="width:19px;height:19px;color:var(--danger)"></i> Profil des dangers détectés dans les alertes RASFF</h2>
+          <span class="badge badge-neutral" id="hazard-cat-summary">4 familles HACCP</span>
+        </div>
+        <div id="haccp-hazards-bars" class="bar-list"></div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:var(--s5);">
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-header">
+            <h3 class="card-title" style="font-size:15.5px;"><i data-lucide="trending-up" style="width:18px;height:18px;color:var(--accent)"></i> Dynamique annuelle des notifications</h3>
+          </div>
+          <div id="haccp-year-chart" class="year-chart"></div>
+        </div>
+
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-header">
+            <h3 class="card-title" style="font-size:15.5px;"><i data-lucide="globe" style="width:18px;height:18px;color:var(--indigo)"></i> Principaux pays d'origine &amp; catégories RASFF</h3>
+          </div>
+          <div id="haccp-origins"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Key EFSA References for this Scope -->
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title"><i data-lucide="library" style="width:19px;height:19px;color:var(--accent)"></i> Références &amp; bases de données EFSA clés pour ce périmètre</h2>
+        <button class="btn btn-secondary btn-sm noprint" onclick="showTab('biblio')">
+          Explorer toute la bibliographie <i data-lucide="arrow-right" style="width:14px;height:14px"></i>
+        </button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Année</th><th>Dataset / Publication EFSA</th><th>Domaine</th><th>Licence</th><th>Accès DOI</th></tr></thead>
+          <tbody id="haccp-efsa-top"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Collapsible Markdown Preview -->
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title"><i data-lucide="file-text" style="width:19px;height:19px;color:var(--text-2)"></i> Rapport structuré prêt à intégrer (Markdown / PDF)</h2>
+        <div style="display:flex;gap:8px;" class="noprint">
+          <button class="btn btn-secondary btn-sm" onclick="copyReport()"><i data-lucide="copy" style="width:14px;height:14px"></i> Copier le texte</button>
+          <button class="btn btn-primary btn-sm" onclick="downloadReport()"><i data-lucide="download" style="width:14px;height:14px"></i> Télécharger .md</button>
+        </div>
+      </div>
+      <pre class="report" id="haccp-report">Chargement des données en cours…</pre>
     </div>
   </section>
 
-  <!-- ===== RASFF ===== -->
-  <section id="panel-rasff" class="hidden">
+  <!-- =====================================================================
+       PANEL 2 : EXPLORATEUR RASFF
+       ===================================================================== -->
+  <section id="panel-rasff" class="hidden" role="tabpanel" aria-labelledby="tab-rasff">
     <div class="card">
-      <div class="filters">
-        <label>Scope IFS Food v8
-          <select id="rasff-scope"><option value="">Tous les scopes</option></select></label>
-        <label>Année
-          <select id="rasff-year"><option value="">Toutes</option></select></label>
-        <label>Classification
-          <select id="rasff-class"><option value="">Toutes</option></select></label>
-        <label>Mot-clé (sujet)
-          <input type="text" id="rasff-q" placeholder="ex. Salmonella, aflatoxin…"></label>
-        <button class="primary" onclick="renderRasff()">Filtrer</button>
+      <div class="filters-grid">
+        <div class="field">
+          <label for="rasff-q">Recherche dans les sujets RASFF (danger, produit, pays…)</label>
+          <div class="input-wrap">
+            <i data-lucide="search" class="icon-left"></i>
+            <input type="search" id="rasff-q" placeholder="ex. Salmonella, Listeria, aflatoxin, chlorpyrifos, glass…" oninput="debouncedRasff()">
+          </div>
+        </div>
+        <div class="field">
+          <label for="rasff-year">Année</label>
+          <select id="rasff-year" onchange="resetAndRenderRasff()"><option value="">Toutes les années</option></select>
+        </div>
+        <div class="field">
+          <label for="rasff-class">Classification</label>
+          <select id="rasff-class" onchange="resetAndRenderRasff()"><option value="">Toutes</option></select>
+        </div>
+        <div class="field">
+          <label for="rasff-risk">Niveau de risque</label>
+          <select id="rasff-risk" onchange="resetAndRenderRasff()"><option value="">Tous niveaux</option></select>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-secondary" onclick="resetRasffFilters()" title="Réinitialiser les filtres">
+            <i data-lucide="rotate-ccw" style="width:15px;height:15px"></i> Reset
+          </button>
+          <button class="btn btn-secondary" onclick="exportRasffCSV()" title="Exporter la sélection en CSV">
+            <i data-lucide="file-spreadsheet" style="width:15px;height:15px"></i> CSV
+          </button>
+        </div>
       </div>
-      <div class="stats" id="rasff-stats"></div>
-      <p class="count" id="rasff-count"></p>
-      <div class="scroll"><table>
-        <thead><tr><th>Date</th><th>Sujet</th><th>Classification</th><th>Risque</th><th>Catégorie RASFF</th><th>Origine</th><th>Réf.</th></tr></thead>
-        <tbody id="rasff-body"></tbody>
-      </table></div>
-      <p class="count">Affichage limité aux 100 premiers résultats — affinez les filtres.</p>
+
+      <div class="quick-chips" aria-label="Filtres rapides par danger">
+        <span class="lbl">Filtres rapides :</span>
+        <button class="qchip" onclick="setQuickRasff('Salmonella')">Salmonella</button>
+        <button class="qchip" onclick="setQuickRasff('Listeria')">Listeria</button>
+        <button class="qchip" onclick="setQuickRasff('aflatoxin')">Aflatoxines</button>
+        <button class="qchip" onclick="setQuickRasff('ochratoxin')">Ochratoxine A</button>
+        <button class="qchip" onclick="setQuickRasff('pesticide')">Pesticides</button>
+        <button class="qchip" onclick="setQuickRasff('mercury')">Mercure / Métaux</button>
+        <button class="qchip" onclick="setQuickRasff('undeclared')">Allergènes non déclarés</button>
+        <button class="qchip" onclick="setQuickRasff('foreign')">Corps étrangers</button>
+      </div>
+
+      <div class="table-toolbar">
+        <div id="rasff-count">Chargement des notifications RASFF…</div>
+        <div id="rasff-mini-stats" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Sujet &amp; Produit</th>
+              <th>Risque &amp; Type</th>
+              <th>Origine → Notifiant</th>
+              <th>Fiche CE</th>
+            </tr>
+          </thead>
+          <tbody id="rasff-body"></tbody>
+        </table>
+      </div>
+      <div style="text-align:center;margin-top:var(--s4);" id="rasff-more-wrap" class="hidden">
+        <button class="btn btn-secondary" onclick="loadMoreRasff()">Afficher 100 notifications supplémentaires</button>
+      </div>
     </div>
   </section>
 
-  <!-- ===== HACCP ===== -->
-  <section id="panel-haccp" class="hidden">
+  <!-- =====================================================================
+       PANEL 3 : BIBLIOGRAPHIE EFSA
+       ===================================================================== -->
+  <section id="panel-biblio" class="hidden" role="tabpanel" aria-labelledby="tab-biblio">
     <div class="card">
-      <p>Sélectionnez un scope (et, optionnellement, un mot-clé produit/danger) : l'application croise
-         les alertes RASFF du scope avec les datasets EFSA associés et génère un rapport Markdown
-         structuré pour alimenter votre analyse de danger HACCP.</p>
-      <div class="filters">
-        <label>Scope IFS Food v8
-          <select id="haccp-scope"></select></label>
-        <label>Mot-clé optionnel
-          <input type="text" id="haccp-q" placeholder="ex. chicken, milk, sesame…"></label>
-        <button class="primary" onclick="generateHaccp()">Générer l'analyse</button>
+      <div class="filters-grid">
+        <div class="field">
+          <label for="biblio-q">Recherche (titre, substance, pathogène, pays…)</label>
+          <div class="input-wrap">
+            <i data-lucide="search" class="icon-left"></i>
+            <input type="search" id="biblio-q" placeholder="ex. OpenFoodTox, pesticide, PFAS, Listeria, lead, France…" oninput="debouncedBiblio()">
+          </div>
+        </div>
+        <div class="field">
+          <label for="biblio-domain">Domaine EFSA</label>
+          <select id="biblio-domain" onchange="resetAndRenderBiblio()"><option value="">Tous les domaines</option></select>
+        </div>
+        <div class="field">
+          <label for="biblio-lic">Statut licence</label>
+          <select id="biblio-lic" onchange="resetAndRenderBiblio()">
+            <option value="">Toutes licences</option>
+            <option value="ok">Avec licence ouverte (CC-BY…)</option>
+            <option value="missing">Sans licence renseignée</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="biblio-sort">Trier par</label>
+          <select id="biblio-sort" onchange="resetAndRenderBiblio()">
+            <option value="date">Plus récents d'abord</option>
+            <option value="size">Taille des données (Go)</option>
+            <option value="title">Titre (A → Z)</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-secondary" onclick="resetBiblioFilters()">
+            <i data-lucide="rotate-ccw" style="width:15px;height:15px"></i> Reset
+          </button>
+          <button class="btn btn-secondary" onclick="exportBiblioCSV()">
+            <i data-lucide="file-spreadsheet" style="width:15px;height:15px"></i> CSV
+          </button>
+        </div>
       </div>
-    </div>
-    <div class="card hidden" id="haccp-result">
-      <div class="filters noprint" style="margin-bottom:10px;">
-        <button class="secondary" onclick="downloadReport()">⬇ Télécharger (.md)</button>
-        <button class="secondary" onclick="copyReport()">📋 Copier</button>
-        <button class="secondary" onclick="window.print()">🖨️ Imprimer / PDF</button>
+
+      <div class="table-toolbar">
+        <div id="biblio-count">Chargement…</div>
       </div>
-      <pre class="report" id="haccp-report"></pre>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Publication</th>
+              <th>Titre de l'enregistrement Zenodo / EFSA</th>
+              <th>Domaine</th>
+              <th>Licence</th>
+              <th>Volume</th>
+              <th>DOI</th>
+            </tr>
+          </thead>
+          <tbody id="biblio-body"></tbody>
+        </table>
+      </div>
+      <div style="text-align:center;margin-top:var(--s4);" id="biblio-more-wrap" class="hidden">
+        <button class="btn btn-secondary" onclick="loadMoreBiblio()">Afficher 100 enregistrements supplémentaires</button>
+      </div>
     </div>
   </section>
+</main>
 
-  <footer>
-    <p>Sources : EFSA Knowledge Junction (Zenodo, cf. colonne licence de chaque enregistrement) et RASFF Window
-       (Commission européenne). Données versionnées dans le dépôt
-       <a href="https://github.com/Visitune/efsa-ifs-inventory">Visitune/efsa-ifs-inventory</a> —
-       voir <code>docs/DATA_DICTIONARY.md</code> et <code>docs/SOURCES.md</code>.</p>
-  </footer>
-</div>
+<footer>
+  <div class="footer-inner">
+    <div>
+      <strong>EFSA × RASFF Risk Intelligence</strong> — Données issues de <em>EFSA Knowledge Junction</em> (Zenodo) et <em>RASFF Window</em> (DG SANTE). Vérifiez la licence individuelle de chaque dataset avant réutilisation commerciale.
+    </div>
+    <div>
+      Code &amp; CSV ouverts sur <a href="https://github.com/Visitune/efsa-ifs-inventory" target="_blank" rel="noopener">GitHub (Visitune/efsa-ifs-inventory)</a>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 "use strict";
-// ---------- CSV parser (RFC 4180 basique) ----------
+
+// ── Métadonnées Scopes IFS Food v8 (FR + EN officiel Annexe 3 + icônes Lucide) ──
+const IFS_META = {
+  "1":  { fr: "Viandes rouges/blanches, volaille", en: "Red and white meat, poultry and meat products", icon: "beef" },
+  "2":  { fr: "Poissons & produits de la pêche",   en: "Fish and fish products", icon: "fish" },
+  "3":  { fr: "Œufs & ovoproduits",                en: "Egg and egg products", icon: "egg" },
+  "4":  { fr: "Produits laitiers",                 en: "Dairy products", icon: "milk" },
+  "5":  { fr: "Fruits & légumes",                  en: "Fruit and vegetables", icon: "apple" },
+  "6":  { fr: "Céréales, boulangerie, confiserie", en: "Grain products, cereals, industrial bakery and pastry, confectionary, snacks", icon: "wheat" },
+  "7":  { fr: "Produits combinés (plats préparés)",en: "Combined products", icon: "utensils" },
+  "8":  { fr: "Boissons",                          en: "Beverages", icon: "cup-soda" },
+  "9":  { fr: "Huiles & graisses",                 en: "Oils and fats", icon: "droplet" },
+  "10": { fr: "Produits secs, ingrédients, compl.",en: "Dry goods, other ingredients and supplements", icon: "package" },
+  "11": { fr: "Aliments animaux de compagnie",     en: "Pet food", icon: "paw-print" }
+};
+
+const DOMAIN_LABELS = {
+  pesticides: "Pesticides",
+  contaminants: "Contaminants chimiques",
+  zoonoses_amr_tiac: "Zoonoses, AMR & TIAC",
+  vmpr: "Résidus méd. vétérinaires",
+  additives_flavourings: "Additifs & arômes",
+  openfoodtox: "OpenFoodTox (Toxicologie)",
+  consumption: "Consommation (EU Menu)",
+  legal_limits: "Limites réglementaires",
+  catalogues_tools: "Catalogues & outils (FoodEx2)",
+  other: "Autres publications EFSA"
+};
+
+// ── Dangers HACCP (mots-clés sur sujets RASFF) ──
+const HAZARDS = [
+  ["Salmonella spp.", "Biologique", "bio", /salmonella/],
+  ["Listeria monocytogenes", "Biologique", "bio", /listeria/],
+  ["Escherichia coli / STEC", "Biologique", "bio", /e\.?\s*coli|escherichia|shiga|verotox|stec/],
+  ["Campylobacter spp.", "Biologique", "bio", /campylobacter/],
+  ["Norovirus / Virus entériques", "Biologique", "bio", /norovirus|hepatitis|rotavirus/],
+  ["Bacillus cereus & toxines", "Biologique", "bio", /bacillus|cereulide|cerulide/],
+  ["Clostridium / Staphylocoques", "Biologique", "bio", /clostridium|botulin|staphylococcus/],
+  ["Moisissures / Parasites (Anisakis…)", "Biologique", "bio", /anisakis|trichinella|parasite|mould|mold/],
+  ["Aflatoxines", "Chimique", "chem", /aflatoxin/],
+  ["Ochratoxine A & autres mycotoxines", "Chimique", "chem", /ochratoxin|mycotoxin|patulin|deoxynivalenol|fumonisin|zearalenon/],
+  ["Résidus de pesticides (chlorpyrifos, EtO…)", "Chimique", "chem", /pesticide|chlorpyrifos|acetamiprid|ethylene oxide|2-chloroethanol|fipronil|dimethoate|prochloraz|tricyclazole/],
+  ["Métaux lourds ( Mercure, Cadmium, Plomb, Arsenic )", "Chimique", "chem", /\blead\b|cadmium|mercury|arsenic/],
+  ["Alcaloïdes pyrrolizidiniques / tropaniques", "Chimique", "chem", /pyrrolizidine|tropane|atropine|scopolamine/],
+  ["3-MCPD, esters glycidyliques, MOSH/MOAH, HAP", "Chimique", "chem", /3-mcpd|glycidyl|mineral oil|mosh|moah|benzo\(a\)pyrene|polycyclic/],
+  ["Histamine & amines biogènes", "Chimique", "chem", /histamine/],
+  ["Additifs non autorisés / colorants / SO2", "Chimique", "chem", /sulphite|sulfite|colour|colorant|sudan|titanium dioxide|e\s?\d{3}/],
+  ["PFAS / Dioxines / PCB", "Chimique", "chem", /pfas|perfluor|dioxin|pcb/],
+  ["Allergènes non déclarés", "Allergène", "alg", /undeclared|allergen|too high content of sulphite/],
+  ["Corps étrangers (verre, métal, plastique, rongeurs…)", "Physique", "phys", /foreign bod|glass|metal fragment|plastic fragment|wood|stone|insect|rodent/]
+];
+
+// ── État applicatif ──
+let records = [], coverage = [], rasff = null, rasffLoading = null;
+let domainScopes = {};
+let currentScope = "1"; // Défaut sur Scope 1 pour offrir un dashboard riche immédiatement
+let currentTab = "haccp";
+let rasffLimit = 100, biblioLimit = 100;
+let lastRasffFiltered = [], lastBiblioFiltered = [];
+let reportText = "";
+
+// ── Utilitaires ──
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtSize = b => {
+  const n = Number(b || 0);
+  if (n >= 1e9) return (n / 1e9).toFixed(2) + " Go";
+  if (n >= 1e6) return (n / 1e6).toFixed(1) + " Mo";
+  if (n >= 1e3) return Math.round(n / 1e3) + " Ko";
+  return n + " o";
+};
+function debounce(fn, ms = 180) {
+  let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); };
+}
+const debouncedRasff = debounce(() => resetAndRenderRasff());
+const debouncedBiblio = debounce(() => resetAndRenderBiblio());
+const debouncedHaccp = debounce(() => renderHaccp(), 220);
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+// ── Thème Clair / Sombre ──
+function initTheme() {
+  const saved = localStorage.getItem("efsa_theme") ||
+    (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  document.documentElement.setAttribute("data-theme", saved);
+}
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute("data-theme");
+  const next = cur === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  localStorage.setItem("efsa_theme", next);
+  const btn = document.getElementById("theme-toggle");
+  btn.innerHTML = `<i data-lucide="${next === "dark" ? "sun" : "moon"}" style="width:17px;height:17px"></i>`;
+  if (window.lucide) lucide.createIcons();
+}
+initTheme();
+
+// ── Parseur CSV RFC 4180 ──
 function parseCSV(text) {
   const rows = []; let row = [], field = "", inQ = false;
   for (let i = 0; i < text.length; i++) {
@@ -148,238 +870,537 @@ function parseCSV(text) {
     else if (c !== '\r') field += c;
   }
   if (field || row.length) { row.push(field); rows.push(row); }
-  const head = rows.shift();
-  return rows.filter(r => r.length > 1).map(r => Object.fromEntries(head.map((h, i) => [h, r[i] || ""])));
+  const head = rows.shift() || [];
+  return rows.filter(r => r.length > 1).map(r => {
+    const obj = {};
+    for (let i = 0; i < head.length; i++) obj[head[i]] = r[i] || "";
+    return obj;
+  });
 }
 async function loadCSV(path) {
   const resp = await fetch(path);
-  if (!resp.ok) throw new Error(path + " : HTTP " + resp.status);
+  if (!resp.ok) throw new Error(path + " (HTTP " + resp.status + ")");
   return parseCSV(await resp.text());
 }
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const fmtGo = b => (Number(b) / 1e9).toFixed(2) + " Go";
 
-// ---------- Etat ----------
-let records = [], coverage = [], rasff = null;
-let scopeLabels = {}, domainScopes = {}; // domaine -> Set(scopes), derive de ifs_coverage.csv
-let reportText = "";
+// ── Initialisation ──
+async function init() {
+  renderScopeGrid();
+  populateScopeSelect();
+  if (window.lucide) lucide.createIcons();
+
+  try {
+    [records, coverage] = await Promise.all([
+      loadCSV("../data/records.csv"),
+      loadCSV("../data/ifs_coverage.csv")
+    ]);
+    for (const c of coverage) {
+      (domainScopes[c.domain] ||= new Set()).add(c.ifs_scope);
+    }
+    const domains = [...new Set(records.map(r => r.domain))].sort();
+    const dsel = document.getElementById("biblio-domain");
+    for (const d of domains) dsel.add(new Option(DOMAIN_LABELS[d] ? `${DOMAIN_LABELS[d]} (${d})` : d, d));
+
+    document.getElementById("status-text").textContent = `${records.length} EFSA · chargement RASFF…`;
+    updateCounters();
+    renderBiblio();
+
+    // Charge RASFF immédiatement en tâche de fond pour alimenter le dashboard HACCP
+    await ensureRasff();
+    document.getElementById("status-dot").classList.remove("loading");
+    document.getElementById("status-text").textContent =
+      `${records.length.toLocaleString("fr-FR")} EFSA · ${rasff.length.toLocaleString("fr-FR")} RASFF`;
+    updateCounters();
+    renderHaccp();
+  } catch (e) {
+    document.getElementById("status-text").textContent = "Erreur de chargement";
+    document.getElementById("haccp-report").textContent = "Impossible de charger les CSV : " + e.message;
+  }
+}
+
+async function ensureRasff() {
+  if (rasff) return rasff;
+  if (rasffLoading) return rasffLoading;
+  rasffLoading = (async () => {
+    rasff = await loadCSV("../data/rasff_notifications.csv");
+    for (const n of rasff) {
+      n._scopes = n.ifs_scopes ? n.ifs_scopes.split(";") : [];
+      n._subjectLow = (n.subject || "").toLowerCase();
+    }
+    const years = [...new Set(rasff.map(r => r.year).filter(Boolean))].sort().reverse();
+    const ysel = document.getElementById("rasff-year");
+    for (const y of years) ysel.add(new Option(y, y));
+
+    const classes = [...new Set(rasff.map(r => r.classification).filter(Boolean))].sort();
+    const csel = document.getElementById("rasff-class");
+    for (const c of classes) csel.add(new Option(c, c));
+
+    const risks = [...new Set(rasff.map(r => r.risk_decision).filter(Boolean))].sort();
+    const rsel = document.getElementById("rasff-risk");
+    for (const rk of risks) rsel.add(new Option(rk, rk));
+
+    renderRasff();
+    return rasff;
+  })();
+  return rasffLoading;
+}
+
+// ── Sélecteur global de Scope ──
+function renderScopeGrid() {
+  const grid = document.getElementById("scope-grid");
+  grid.innerHTML = Object.entries(IFS_META).map(([id, m]) => `
+    <button type="button" class="scope-chip ${currentScope === id ? "active" : ""}"
+            data-scope="${id}" onclick="selectScope('${id}')" title="${esc(m.en)}">
+      <span class="scope-num">${id}</span>
+      <span class="scope-meta">
+        <span class="scope-name">${esc(m.fr)}</span>
+      </span>
+    </button>
+  `).join("");
+}
+
+function populateScopeSelect() {
+  const sel = document.getElementById("haccp-scope");
+  sel.innerHTML = `<option value="">Tous les scopes IFS (1 → 11)</option>` +
+    Object.entries(IFS_META).map(([id, m]) =>
+      `<option value="${id}" ${currentScope === id ? "selected" : ""}>Scope ${id} — ${esc(m.fr)} (${esc(m.en)})</option>`
+    ).join("");
+}
+
+function selectScope(id) {
+  currentScope = id;
+  document.querySelectorAll(".scope-chip").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.scope === id);
+  });
+  document.getElementById("haccp-scope").value = id;
+  document.getElementById("clear-scope-btn").style.opacity = id ? "1" : "0.45";
+
+  const banner = document.getElementById("active-scope-banner");
+  if (id && IFS_META[id]) {
+    banner.innerHTML = `Périmètre actif : <span class="badge badge-indigo">Scope ${id} — ${esc(IFS_META[id].fr)}</span>`;
+  } else {
+    banner.innerHTML = `Périmètre actif : <span class="badge badge-neutral">Tous les 11 scopes IFS</span>`;
+  }
+  updateCounters();
+  if (currentTab === "haccp") renderHaccp();
+  if (currentTab === "rasff") resetAndRenderRasff();
+  if (currentTab === "biblio") resetAndRenderBiblio();
+}
 
 function showTab(name) {
-  for (const t of ["biblio", "rasff", "haccp"]) {
+  currentTab = name;
+  for (const t of ["haccp", "rasff", "biblio"]) {
     document.getElementById("panel-" + t).classList.toggle("hidden", t !== name);
-    document.getElementById("tab-" + t).classList.toggle("active", t === name);
+    const btn = document.getElementById("tab-" + t);
+    btn.classList.toggle("active", t === name);
+    btn.setAttribute("aria-selected", t === name ? "true" : "false");
   }
-  if (name !== "biblio") ensureRasff();
+  if (name === "haccp") renderHaccp();
+  if (name === "rasff") { ensureRasff().then(() => renderRasff()); }
+  if (name === "biblio") renderBiblio();
 }
 
-async function init() {
-  try {
-    [records, coverage] = await Promise.all([loadCSV("../data/records.csv"), loadCSV("../data/ifs_coverage.csv")]);
-  } catch (e) {
-    document.getElementById("biblio-count").textContent = "Erreur de chargement des données : " + e.message;
-    return;
+function recordMatchesScope(r, scope) {
+  if (!scope) return true;
+  const set = domainScopes[r.domain];
+  return set ? set.has(scope) : false;
+}
+
+function updateCounters() {
+  const nBib = records.filter(r => recordMatchesScope(r, currentScope)).length;
+  document.getElementById("badge-biblio").textContent = nBib.toLocaleString("fr-FR");
+  if (rasff) {
+    const nRas = currentScope ? rasff.filter(n => n._scopes.includes(currentScope)).length : rasff.length;
+    document.getElementById("badge-rasff").textContent = nRas.toLocaleString("fr-FR");
   }
-  for (const c of coverage) {
-    scopeLabels[c.ifs_scope] = c.ifs_label_en;
-    (domainScopes[c.domain] ||= new Set()).add(c.ifs_scope);
-  }
-  const scopesSorted = Object.keys(scopeLabels).sort((a, b) => a - b);
-  for (const id of ["biblio-scope", "rasff-scope"]) {
-    const sel = document.getElementById(id);
-    for (const s of scopesSorted) sel.add(new Option(s + " — " + scopeLabels[s], s));
-  }
-  const hsel = document.getElementById("haccp-scope");
-  for (const s of scopesSorted) hsel.add(new Option(s + " — " + scopeLabels[s], s));
-  const domains = [...new Set(records.map(r => r.domain))].sort();
-  const dsel = document.getElementById("biblio-domain");
-  for (const d of domains) dsel.add(new Option(d, d));
-  renderBiblio();
 }
 
-function recordScopes(r) { return domainScopes[r.domain] || new Set(); }
-
-function renderBiblio() {
-  const scope = document.getElementById("biblio-scope").value;
-  const domain = document.getElementById("biblio-domain").value;
-  const q = document.getElementById("biblio-q").value.trim().toLowerCase();
-  const licencedOnly = document.getElementById("biblio-licenced").checked;
-  const rows = records.filter(r =>
-    (!scope || recordScopes(r).has(scope)) &&
-    (!domain || r.domain === domain) &&
-    (!licencedOnly || r.licence) &&
-    (!q || (r.title + " " + r.domain + " " + r.reporting_country).toLowerCase().includes(q)));
-  document.getElementById("biblio-count").textContent =
-    rows.length + " enregistrement(s) sur " + records.length + " — " +
-    fmtGo(rows.reduce((s, r) => s + Number(r.size_bytes || 0), 0)) + " de données sous-jacentes.";
-  document.getElementById("biblio-body").innerHTML = rows.slice(0, 200).map(r =>
-    `<tr><td>${esc((r.published || "").slice(0, 4))}</td><td>${esc(r.title)}</td><td>${esc(r.domain)}</td>
-     <td>${esc(r.reporting_country)}</td><td>${esc(r.licence || "⚠️ aucune")}</td>
-     <td>${r.doi ? `<a href="https://doi.org/${esc(r.doi)}" target="_blank" rel="noopener">${esc(r.doi)}</a>` : ""}</td>
-     <td>${fmtGo(r.size_bytes)}</td></tr>`).join("");
-}
-
-// ---------- RASFF ----------
-async function ensureRasff() {
-  if (rasff) return;
-  document.getElementById("rasff-count").textContent = "Chargement des alertes RASFF (34 000 notifications)…";
-  try {
-    rasff = await loadCSV("../data/rasff_notifications.csv");
-  } catch (e) {
-    document.getElementById("rasff-count").textContent = "Erreur de chargement RASFF : " + e.message;
-    return;
-  }
-  const years = [...new Set(rasff.map(r => r.year))].sort().reverse();
-  const ysel = document.getElementById("rasff-year");
-  for (const y of years) if (y) ysel.add(new Option(y, y));
-  const classes = [...new Set(rasff.map(r => r.classification))].sort();
-  const csel = document.getElementById("rasff-class");
-  for (const c of classes) if (c) csel.add(new Option(c, c));
-  renderRasff();
-}
-
-function filterRasff(scope, year, classification, q) {
-  return (rasff || []).filter(n =>
-    (!scope || (n.ifs_scopes || "").split(";").includes(scope)) &&
-    (!year || n.year === year) &&
-    (!classification || n.classification === classification) &&
-    (!q || n.subject.toLowerCase().includes(q)));
-}
-
-function renderRasff() {
-  if (!rasff) return;
-  const scope = document.getElementById("rasff-scope").value;
-  const year = document.getElementById("rasff-year").value;
-  const classification = document.getElementById("rasff-class").value;
-  const q = document.getElementById("rasff-q").value.trim().toLowerCase();
-  const rows = filterRasff(scope, year, classification, q);
-  const byClass = {};
-  for (const n of rows) byClass[n.classification] = (byClass[n.classification] || 0) + 1;
-  document.getElementById("rasff-stats").innerHTML =
-    `<div class="stat"><b>${rows.length}</b>notifications</div>` +
-    Object.entries(byClass).map(([k, v]) => `<div class="stat"><b>${v}</b>${esc(k)}</div>`).join("");
-  document.getElementById("rasff-count").textContent = rows.length + " résultat(s).";
-  document.getElementById("rasff-body").innerHTML = rows.slice(0, 100).map(n =>
-    `<tr><td>${esc(n.date)}</td><td>${esc(n.subject)}</td><td>${esc(n.classification)}</td>
-     <td>${esc(n.risk_decision)}</td><td>${esc(n.product_category)}</td><td>${esc(n.origin_countries)}</td>
-     <td><a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.reference)}</a></td></tr>`).join("");
-}
-
-// ---------- Dangers (mots-cles sur les sujets RASFF) ----------
-const HAZARDS = [
-  // biologiques
-  ["Salmonella", "Biologique", /salmonella/], ["Listeria monocytogenes", "Biologique", /listeria/],
-  ["Campylobacter", "Biologique", /campylobacter/], ["E. coli (dont STEC)", "Biologique", /e\.?\s*coli|escherichia|shiga|verotox|stec/],
-  ["Norovirus", "Biologique", /norovirus/], ["Hépatite A/E", "Biologique", /hepatitis|hépatite/],
-  ["Staphylococcus aureus / toxines", "Biologique", /staphylococcus/], ["Bacillus cereus", "Biologique", /bacillus/],
-  ["Clostridium", "Biologique", /clostridium|botulin/], ["Yersinia", "Biologique", /yersinia/],
-  ["Vibrio", "Biologique", /vibrio/], ["Anisakis / parasites", "Biologique", /anisakis|trichinella|parasite/],
-  ["Brucella / tuberculose", "Biologique", /brucella|mycobacterium|tuberculosis/],
-  // chimiques
-  ["Aflatoxines", "Chimique", /aflatoxin/], ["Ochratoxine / mycotoxines", "Chimique", /ochratoxin|mycotoxin|patulin/],
-  ["Plomb", "Chimique", /\blead\b|plomb/], ["Cadmium", "Chimique", /cadmium/],
-  ["Mercure", "Chimique", /mercury|mercure/], ["Dioxines / PCB", "Chimique", /dioxin|pcb/],
-  ["Éthylène oxyde / 2-chloroéthanol", "Chimique", /ethylene oxide|éthylène oxyde|2-chloroethanol/],
-  ["Pesticides", "Chimique", /pesticide|insecticide|chlorpyrifos|fipronil/],
-  ["Histamine", "Chimique", /histamine/], ["Benzopyrène / HAP", "Chimique", /benzo|polycyclic|hap\b/],
-  ["3-MCPD / huiles minérales", "Chimique", /3-mcpd|mineral oil|huile minérale|mosh|moah/],
-  ["PFAS", "Chimique", /pfas|perfluor/], ["Nitrites / nitrates", "Chimique", /nitrite|nitrate/],
-  // allergènes (mention explicite)
-  ["Allergènes (mention)", "Allergène", /allerg|undeclared.*(milk|peanut|soy|sesame|egg)|peanut|sesame|arachide|sésame/],
-  // physiques
-  ["Corps étrangers", "Physique", /foreign bod|corps étranger|glass|verre|metal|métal|plastic|plastique|insect/],
-];
-function detectHazards(subjects) {
+// ── Détection des dangers ──
+function detectHazards(rows) {
   const found = new Map();
-  for (const s of subjects) {
-    const low = s.toLowerCase();
-    for (const [name, cat, re] of HAZARDS) {
+  for (const r of rows) {
+    const low = r._subjectLow || (r.subject || "").toLowerCase();
+    for (const [name, cat, cls, re] of HAZARDS) {
       if (re.test(low)) {
-        const cur = found.get(name) || { name, cat, n: 0, examples: [] };
+        let cur = found.get(name);
+        if (!cur) { cur = { name, cat, cls, n: 0, serious: 0, examples: [] }; found.set(name, cur); }
         cur.n++;
-        if (cur.examples.length < 2) cur.examples.push(s);
-        found.set(name, cur);
+        if ((r.risk_decision || "").toLowerCase() === "serious") cur.serious++;
+        if (cur.examples.length < 2) cur.examples.push(`${r.subject} (${r.reference})`);
       }
     }
   }
   return [...found.values()].sort((a, b) => b.n - a.n);
 }
 
-// ---------- Rapport HACCP ----------
-async function generateHaccp() {
-  await ensureRasff();
-  const scope = document.getElementById("haccp-scope").value;
+// =====================================================================
+// MODULE 1 : DASHBOARD & RAPPORT HACCP
+// =====================================================================
+function renderHaccp() {
+  if (!records.length) return;
+  const scope = currentScope;
   const q = document.getElementById("haccp-q").value.trim().toLowerCase();
-  const label = scopeLabels[scope] || scope;
-  const rasffRows = filterRasff(scope, "", "", q);
-  const hazards = detectHazards(rasffRows.map(n => n.subject));
-  const byClass = {}, byCat = {}, byOrigin = {}, byYear = {};
+  const yearFrom = Number(document.getElementById("haccp-year-from").value || 0);
+  const meta = scope ? IFS_META[scope] : null;
+
+  const rasffRows = (rasff || []).filter(n =>
+    (!scope || n._scopes.includes(scope)) &&
+    (!yearFrom || Number(n.year) >= yearFrom) &&
+    (!q || n._subjectLow.includes(q) || (n.product_category || "").toLowerCase().includes(q))
+  );
+
+  const biblioRows = records.filter(r =>
+    recordMatchesScope(r, scope) &&
+    (!q || (r.title + " " + r.domain).toLowerCase().includes(q))
+  ).sort((a, b) => (b.published || "").localeCompare(a.published || ""));
+
+  const seriousCount = rasffRows.filter(n => (n.risk_decision || "").toLowerCase() === "serious").length;
+  const seriousPct = rasffRows.length ? Math.round((seriousCount / rasffRows.length) * 100) : 0;
+  const hazards = detectHazards(rasffRows);
+  const totalBytes = biblioRows.reduce((s, r) => s + Number(r.size_bytes || 0), 0);
+
+  // 1. KPIs
+  document.getElementById("haccp-kpis").innerHTML = `
+    <div class="kpi">
+      <div class="kpi-top"><span>Notifications RASFF</span><i data-lucide="siren" style="width:16px;height:16px"></i></div>
+      <div class="kpi-value">${rasff ? rasffRows.length.toLocaleString("fr-FR") : "…"}</div>
+      <div class="kpi-sub">${yearFrom ? `Depuis ${yearFrom}` : "2016–2026"}${q ? ` · filtre « ${esc(q)} »` : ""}</div>
+    </div>
+    <div class="kpi danger">
+      <div class="kpi-top"><span>Décisions « Serious Risk »</span><i data-lucide="flame" style="width:16px;height:16px"></i></div>
+      <div class="kpi-value">${rasff ? seriousCount.toLocaleString("fr-FR") : "…"}</div>
+      <div class="kpi-sub">${seriousPct}% des notifications du périmètre</div>
+    </div>
+    <div class="kpi warning">
+      <div class="kpi-top"><span>Familles de dangers</span><i data-lucide="biohazard" style="width:16px;height:16px"></i></div>
+      <div class="kpi-value">${hazards.length}</div>
+      <div class="kpi-sub">${hazards[0] ? `1er signal : ${esc(hazards[0].name)}` : "Aucun signal détecté"}</div>
+    </div>
+    <div class="kpi indigo">
+      <div class="kpi-top"><span>Datasets EFSA reliés</span><i data-lucide="book-open" style="width:16px;height:16px"></i></div>
+      <div class="kpi-value">${biblioRows.length.toLocaleString("fr-FR")}</div>
+      <div class="kpi-sub">${fmtSize(totalBytes)} de données scientifiques</div>
+    </div>
+  `;
+
+  // 2. Barres de dangers
+  const barsEl = document.getElementById("haccp-hazards-bars");
+  if (!rasff) {
+    barsEl.innerHTML = `<div class="empty-state">Chargement des 34 044 alertes RASFF…</div>`;
+  } else if (!hazards.length) {
+    barsEl.innerHTML = `<div class="empty-state"><h4>Aucun danger identifié sur ce filtre</h4>Essayez un mot-clé anglais plus large (ex. <em>milk, meat, nut, spice</em>).</div>`;
+  } else {
+    const maxN = hazards[0].n || 1;
+    const badgeMap = { bio: "badge-danger", chem: "badge-warning", alg: "badge-indigo", phys: "badge-info" };
+    barsEl.innerHTML = hazards.slice(0, 10).map(h => `
+      <div class="bar-row">
+        <div class="bar-head">
+          <span style="font-weight:600;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span class="badge ${badgeMap[h.cls]}">${esc(h.cat)}</span>
+            ${esc(h.name)}
+          </span>
+          <span style="font-size:12.5px;color:var(--text-2);white-space:nowrap;">
+            <strong>${h.n}</strong> cas ${h.serious ? `<span style="color:var(--danger)">(${h.serious} serious)</span>` : ""}
+          </span>
+        </div>
+        <div class="bar-track"><div class="bar-fill ${h.cls}" style="width:${Math.max(3, Math.round((h.n / maxN) * 100))}%"></div></div>
+      </div>
+    `).join("");
+  }
+
+  // 3. Courbe annuelle
+  const byYear = {};
+  for (const n of rasffRows) if (n.year) byYear[n.year] = (byYear[n.year] || 0) + 1;
+  const yearsSorted = Object.keys(byYear).sort().slice(-8);
+  const maxY = Math.max(1, ...yearsSorted.map(y => byYear[y]));
+  document.getElementById("haccp-year-chart").innerHTML = yearsSorted.length
+    ? yearsSorted.map(y => {
+        const h = Math.max(6, Math.round((byYear[y] / maxY) * 105));
+        return `<div class="year-col" title="${y} : ${byYear[y]} notifications">
+          <span class="year-val">${byYear[y]}</span>
+          <div class="year-bar" style="height:${h}px"></div>
+          <span class="year-lbl">${y.slice(2)}'</span>
+        </div>`;
+      }).join("")
+    : `<div class="empty-state" style="width:100%;padding:20px;">Aucune donnée temporelle</div>`;
+
+  // 4. Origines & Catégories
+  const byOrigin = {}, byCat = {};
   for (const n of rasffRows) {
-    byClass[n.classification] = (byClass[n.classification] || 0) + 1;
-    byCat[n.product_category] = (byCat[n.product_category] || 0) + 1;
-    byYear[n.year] = (byYear[n.year] || 0) + 1;
+    if (n.product_category) byCat[n.product_category] = (byCat[n.product_category] || 0) + 1;
     for (const o of (n.origin_countries || "").split(";").filter(Boolean)) byOrigin[o] = (byOrigin[o] || 0) + 1;
   }
-  const top = (obj, n) => Object.entries(obj).sort((a, b) => b[1] - a[1]).slice(0, n)
-    .map(([k, v]) => `- ${k} : ${v}`).join("\n") || "- (aucun)";
+  const topOrig = Object.entries(byOrigin).sort((a, b) => b[1] - a[1]).slice(0, 7);
+  const topCats = Object.entries(byCat).sort((a, b) => b[1] - a[1]).slice(0, 4);
+  document.getElementById("haccp-origins").innerHTML = `
+    <div style="margin-bottom:12px;">
+      <div style="font-size:12px;font-weight:700;color:var(--text-3);text-transform:uppercase;margin-bottom:6px;">Pays d'origine les plus notifiés</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        ${topOrig.length ? topOrig.map(([k, v]) => `<span class="badge badge-neutral"><strong>${esc(k)}</strong> · ${v}</span>`).join("") : `<span style="color:var(--text-3);font-size:13px;">—</span>`}
+      </div>
+    </div>
+    <div>
+      <div style="font-size:12px;font-weight:700;color:var(--text-3);text-transform:uppercase;margin-bottom:6px;">Catégories RASFF couvertes</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        ${topCats.length ? topCats.map(([k, v]) => `<span class="badge badge-indigo">${esc(k)} (${v})</span>`).join("") : `<span style="color:var(--text-3);font-size:13px;">—</span>`}
+      </div>
+    </div>
+  `;
 
-  const biblio = records.filter(r => recordScopes(r).has(scope))
-    .sort((a, b) => Number(b.size_bytes) - Number(a.size_bytes));
-  const byDomain = {};
-  for (const r of biblio) byDomain[r.domain] = (byDomain[r.domain] || 0) + 1;
+  // 5. Top EFSA Table
+  const topBiblio = [...biblioRows]
+    .sort((a, b) => (a.domain === "openfoodtox" ? -1 : 0) || Number(b.size_bytes) - Number(a.size_bytes))
+    .slice(0, 8);
+  document.getElementById("haccp-efsa-top").innerHTML = topBiblio.map(r => `
+    <tr>
+      <td style="white-space:nowrap;font-weight:600;">${esc((r.published || "").slice(0, 4))}</td>
+      <td><div class="td-title">${esc(r.title)}</div></td>
+      <td><span class="badge badge-info">${esc(DOMAIN_LABELS[r.domain] || r.domain)}</span></td>
+      <td>${licenceBadge(r.licence)}</td>
+      <td style="white-space:nowrap;">${r.doi ? `<a href="https://doi.org/${esc(r.doi)}" target="_blank" rel="noopener">${esc(r.doi)} ↗</a>` : "—"}</td>
+    </tr>
+  `).join("") || `<tr><td colspan="5" class="empty-state">Aucun enregistrement EFSA sur ce filtre.</td></tr>`;
 
+  // 6. Texte Markdown complet pour le dossier HACCP
+  buildMarkdownReport({ scope, meta, q, yearFrom, rasffRows, seriousCount, seriousPct, hazards, topOrig, topCats, byYear, biblioRows, topBiblio });
+  if (window.lucide) lucide.createIcons();
+}
+
+function buildMarkdownReport(ctx) {
   const today = new Date().toISOString().slice(0, 10);
+  const scopeTitle = ctx.meta
+    ? `Scope IFS Food v8 n°${ctx.scope} — ${ctx.meta.fr} (${ctx.meta.en})`
+    : `Ensemble des 11 Product Scopes IFS Food v8`;
   const L = [];
-  L.push(`# Analyse de risque HACCP — appui documentaire (scope IFS ${scope})`, "");
-  L.push(`Généré le ${today} depuis le dépôt Visitune/efsa-ifs-inventory (données EFSA/Zenodo + RASFF).`);
-  L.push(`Scope IFS Food v8 n°${scope} : ${label}${q ? ` — mot-clé : « ${q} »` : ""}`, "");
-  L.push(`## 1. Signaux RASFF sur le périmètre`, "");
-  L.push(`${rasffRows.length} notification(s) RASFF rattachées au scope (correspondance catégorie → scope : hypothèse de travail).`, "");
-  L.push(`### Répartition par classification`, top(byClass, 6), "");
-  L.push(`### Répartition par année (social/validation)`, top(byYear, 12), "");
-  L.push(`### Catégories RASFF principales`, top(byCat, 8), "");
-  L.push(`### Pays d'origine les plus cités`, top(byOrigin, 8), "");
-  L.push(`## 2. Dangers détectés (mots-clés dans les sujets RASFF — à valider par l'équipe HACCP)`, "");
-  if (hazards.length) {
-    L.push(`| Catégorie | Danger | Occurrences | Exemple de sujet RASFF |`, `|---|---|---:|---|`);
-    for (const h of hazards) L.push(`| ${h.cat} | ${h.name} | ${h.n} | ${esc(h.examples[0] || "").replace(/\|/g, "/")} |`);
-  } else L.push(`Aucun danger détecté par mots-clés sur le périmètre — ne pas conclure à l'absence de danger.`);
-  L.push("", `## 3. Bibliographie / données EFSA sous-jacentes (${biblio.length} enregistrements)`, "");
-  L.push(`Répartition par domaine :`, top(byDomain, 12), "");
-  L.push(`### Plus gros datasets (à consulter via DOI)`);
-  for (const r of biblio.slice(0, 15))
-    L.push(`- ${r.title} — DOI ${r.doi || "?"} — licence ${r.licence || "⚠️ non renseignée"} — ${fmtGo(r.size_bytes)}`);
-  L.push("", `## 4. Utilisation dans le dossier HACCP — limites`, "",
-    `- Ce rapport est un **appui à l'identification des dangers** (étape d'analyse des dangers du`
-    `  plan HACCP) : il ne détermine ni les CCP/oPRP ni les PRP, qui relèvent de l'arbre de décision`
-    `  et de l'expertise de l'équipe HACCP.`,
-    `- La détection de dangers par mots-clés sur les sujets RASFF est indicative (sujets en anglais,`,
-    `  formulations variables) : vérifier chaque danger dans la fiche RASFF liée (référence) et dans les`,
-    `  datasets EFSA cités (données d'occurrence quantitatives via les fichiers Zenodo).`,
-    `- Vérifier la **licence** de chaque enregistrement avant toute réutilisation commerciale.`,
-    `- Correspondances scope ↔ catégories/domaines : hypothèses documentées dans le dépôt`,
-    `  (ifs_scopes.py, rasff_inventory.py), non confirmées par l'EFSA ni l'IFS.`, "",
-    `## 5. Traçabilité des sources`, "",
-    `- EFSA Knowledge Junction (Zenodo) : data/records.csv, data/ifs_coverage.csv`,
-    `- RASFF Window (CE) : data/rasff_notifications.csv, data/rasff_by_scope.csv`,
-    `- Dépôt : https://github.com/Visitune/efsa-ifs-inventory`, "");
+  L.push(`# Revue Documentaire & Analyse des Dangers HACCP`, "");
+  L.push(`- **Date de génération** : ${today}`);
+  L.push(`- **Périmètre IFS Food v8** : ${scopeTitle}`);
+  if (ctx.q) L.push(`- **Filtre produit / ingrédient** : « ${ctx.q} »`);
+  L.push(`- **Fenêtre RASFF analysée** : ${ctx.yearFrom ? `Depuis ${ctx.yearFrom}` : "Historique complet (2016–2026)"}`);
+  L.push(`- **Source des données** : EFSA Knowledge Junction (Zenodo) & RASFF Window (DG SANTE) via \`Visitune/efsa-ifs-inventory\``, "");
+
+  L.push(`## 1. Synthèse des signaux sanitaires RASFF`, "");
+  L.push(`- **Total notifications sur le périmètre** : **${ctx.rasffRows.length}**`);
+  L.push(`- **Notifications qualifiées « Serious risk »** : **${ctx.seriousCount}** (${ctx.seriousPct}%)`);
+  L.push(`- **Principaux pays d'origine cités** : ${ctx.topOrig.map(([k, v]) => `${k} (${v})`).join(", ") || "n/a"}`);
+  L.push(`- **Catégories de produits RASFF** : ${ctx.topCats.map(([k, v]) => `${k} (${v})`).join(", ") || "n/a"}`, "");
+
+  L.push(`## 2. Identification des dangers (Biologiques, Chimiques, Allergènes, Physiques)`, "");
+  if (ctx.hazards.length) {
+    L.push(`| Famille HACCP | Danger identifié | Notifications | Dont Serious | Exemple de notification RASFF |`,
+           `|---|---|---:|---:|---|`);
+    for (const h of ctx.hazards) {
+      L.push(`| ${h.cat} | ${h.name} | ${h.n} | ${h.serious} | ${(h.examples[0] || "").replace(/\|/g, "/")} |`);
+    }
+  } else {
+    L.push(`_Aucun danger détecté automatiquement par mots-clés sur ce sous-ensemble. Ne jamais conclure à l'absence de danger sans revue experte._`);
+  }
+
+  L.push("", `## 3. Bibliographie scientifique & bases d'occurrence EFSA (${ctx.biblioRows.length} enregistrements)`, "");
+  for (const r of ctx.topBiblio.slice(0, 12)) {
+    L.push(`- **[${(r.published || "").slice(0, 4)}]** ${r.title} — _${DOMAIN_LABELS[r.domain] || r.domain}_ — Licence : \`${r.licence || "non renseignée"}\` — DOI : https://doi.org/${r.doi}`);
+  }
+
+  L.push("", `## 4. Précautions méthodologiques (Audit IFS Food v8)`, "",
+    `1. Ce document constitue une **preuve de veille et d'entrée bibliographique** pour l'analyse des dangers (exigence IFS Food v8 § 2.2.3.1).`,
+    `2. L'équipe HACCP du site doit adapter cette liste à ses matières premières, procédés, flux et usages prévus avant d'appliquer son arbre de décision CCP / oPRP.`,
+    `3. Vérifier la licence propre à chaque dataset Zenodo avant toute réutilisation commerciale.`
+  );
 
   reportText = L.join("\n");
   document.getElementById("haccp-report").textContent = reportText;
-  document.getElementById("haccp-result").classList.remove("hidden");
 }
 
-function downloadReport() {
-  const scope = document.getElementById("haccp-scope").value;
-  const blob = new Blob([reportText], { type: "text/markdown;charset=utf-8" });
+// =====================================================================
+// MODULE 2 : EXPLORATEUR RASFF
+// =====================================================================
+function riskBadge(risk) {
+  const r = (risk || "").toLowerCase();
+  if (r === "serious") return `<span class="badge badge-danger">Serious risk</span>`;
+  if (r.includes("potential") || r.includes("undecided")) return `<span class="badge badge-warning">${esc(risk)}</span>`;
+  if (r.includes("not serious")) return `<span class="badge badge-success">${esc(risk)}</span>`;
+  return `<span class="badge badge-neutral">${esc(risk || "Non spécifié")}</span>`;
+}
+
+function resetAndRenderRasff() { rasffLimit = 100; renderRasff(); }
+function loadMoreRasff() { rasffLimit += 100; renderRasff(true); }
+
+function setQuickRasff(term) {
+  const inp = document.getElementById("rasff-q");
+  inp.value = inp.value.toLowerCase() === term.toLowerCase() ? "" : term;
+  document.querySelectorAll(".qchip").forEach(c => {
+    c.classList.toggle("active", inp.value && c.textContent.toLowerCase().includes(inp.value.toLowerCase().slice(0, 5)));
+  });
+  resetAndRenderRasff();
+}
+
+function resetRasffFilters() {
+  document.getElementById("rasff-q").value = "";
+  document.getElementById("rasff-year").value = "";
+  document.getElementById("rasff-class").value = "";
+  document.getElementById("rasff-risk").value = "";
+  document.querySelectorAll(".qchip").forEach(c => c.classList.remove("active"));
+  resetAndRenderRasff();
+}
+
+function renderRasff() {
+  if (!rasff) return;
+  const q = document.getElementById("rasff-q").value.trim().toLowerCase();
+  const year = document.getElementById("rasff-year").value;
+  const cls = document.getElementById("rasff-class").value;
+  const risk = document.getElementById("rasff-risk").value;
+
+  lastRasffFiltered = rasff.filter(n =>
+    (!currentScope || n._scopes.includes(currentScope)) &&
+    (!year || n.year === year) &&
+    (!cls || n.classification === cls) &&
+    (!risk || n.risk_decision === risk) &&
+    (!q || n._subjectLow.includes(q) || (n.product_category || "").toLowerCase().includes(q) || (n.origin_countries || "").toLowerCase().includes(q))
+  );
+
+  const serious = lastRasffFiltered.filter(n => (n.risk_decision || "").toLowerCase() === "serious").length;
+  const alerts = lastRasffFiltered.filter(n => (n.classification || "").toLowerCase().includes("alert")).length;
+
+  document.getElementById("rasff-count").innerHTML =
+    `<strong>${lastRasffFiltered.length.toLocaleString("fr-FR")}</strong> notification(s) trouvée(s) — affichage de ${Math.min(rasffLimit, lastRasffFiltered.length)}`;
+  document.getElementById("rasff-mini-stats").innerHTML = `
+    <span class="badge badge-danger">${serious.toLocaleString("fr-FR")} serious</span>
+    <span class="badge badge-warning">${alerts.toLocaleString("fr-FR")} alert notifications</span>
+  `;
+
+  const slice = lastRasffFiltered.slice(0, rasffLimit);
+  document.getElementById("rasff-body").innerHTML = slice.length ? slice.map(n => `
+    <tr>
+      <td style="white-space:nowrap;font-weight:600;color:var(--text-2);">${esc(n.date)}</td>
+      <td>
+        <div class="td-title">${esc(n.subject)}</div>
+        <div class="td-sub">${esc(n.product_category)} ${n.ifs_scopes ? `· Scope(s) ${esc(n.ifs_scopes)}` : ""}</div>
+      </td>
+      <td>
+        ${riskBadge(n.risk_decision)}
+        <div class="td-sub">${esc(n.classification)}</div>
+      </td>
+      <td style="white-space:nowrap;">
+        <span class="badge badge-neutral">${esc(n.origin_countries || "?")}</span>
+        <span style="color:var(--text-3)">→ ${esc(n.notifying_country || "?")}</span>
+      </td>
+      <td style="white-space:nowrap;">
+        <a class="btn btn-secondary btn-sm" href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.reference)} ↗</a>
+      </td>
+    </tr>
+  `).join("") : `<tr><td colspan="5" class="empty-state"><h4>Aucune notification RASFF</h4>Modifiez vos critères ou réinitialisez les filtres.</td></tr>`;
+
+  document.getElementById("rasff-more-wrap").classList.toggle("hidden", lastRasffFiltered.length <= rasffLimit);
+}
+
+// =====================================================================
+// MODULE 3 : BIBLIOGRAPHIE EFSA
+// =====================================================================
+function licenceBadge(lic) {
+  if (!lic) return `<span class="badge badge-warning" title="Vérifier les droits avant réutilisation">Sans licence</span>`;
+  if (lic.toLowerCase().includes("nc")) return `<span class="badge badge-info">${esc(lic)} (NC)</span>`;
+  return `<span class="badge badge-success">${esc(lic)}</span>`;
+}
+
+function resetAndRenderBiblio() { biblioLimit = 100; renderBiblio(); }
+function loadMoreBiblio() { biblioLimit += 100; renderBiblio(); }
+
+function resetBiblioFilters() {
+  document.getElementById("biblio-q").value = "";
+  document.getElementById("biblio-domain").value = "";
+  document.getElementById("biblio-lic").value = "";
+  document.getElementById("biblio-sort").value = "date";
+  resetAndRenderBiblio();
+}
+
+function renderBiblio() {
+  if (!records.length) return;
+  const q = document.getElementById("biblio-q").value.trim().toLowerCase();
+  const domain = document.getElementById("biblio-domain").value;
+  const lic = document.getElementById("biblio-lic").value;
+  const sort = document.getElementById("biblio-sort").value;
+
+  lastBiblioFiltered = records.filter(r =>
+    recordMatchesScope(r, currentScope) &&
+    (!domain || r.domain === domain) &&
+    (!lic || (lic === "ok" ? Boolean(r.licence) : !r.licence)) &&
+    (!q || (r.title + " " + r.domain + " " + r.reporting_country + " " + r.doi).toLowerCase().includes(q))
+  );
+
+  lastBiblioFiltered.sort((a, b) => {
+    if (sort === "size") return Number(b.size_bytes || 0) - Number(a.size_bytes || 0);
+    if (sort === "title") return (a.title || "").localeCompare(b.title || "");
+    return (b.published || "").localeCompare(a.published || "");
+  });
+
+  const totalBytes = lastBiblioFiltered.reduce((s, r) => s + Number(r.size_bytes || 0), 0);
+  document.getElementById("biblio-count").innerHTML =
+    `<strong>${lastBiblioFiltered.length.toLocaleString("fr-FR")}</strong> enregistrement(s) EFSA (${fmtSize(totalBytes)}) — affichage de ${Math.min(biblioLimit, lastBiblioFiltered.length)}`;
+
+  const slice = lastBiblioFiltered.slice(0, biblioLimit);
+  document.getElementById("biblio-body").innerHTML = slice.length ? slice.map(r => `
+    <tr>
+      <td style="white-space:nowrap;font-weight:600;color:var(--text-2);">${esc(r.published || "—")}</td>
+      <td>
+        <div class="td-title">${esc(r.title)}</div>
+        <div class="td-sub">${r.reporting_country ? `Pays déclarant : ${esc(r.reporting_country)} · ` : ""}${esc(r.n_files)} fichier(s) · ${esc(r.resource_type)}</div>
+      </td>
+      <td><span class="badge badge-indigo">${esc(DOMAIN_LABELS[r.domain] || r.domain)}</span></td>
+      <td>${licenceBadge(r.licence)}</td>
+      <td style="white-space:nowrap;font-size:12.5px;color:var(--text-2);">${fmtSize(r.size_bytes)}</td>
+      <td style="white-space:nowrap;">
+        ${r.doi ? `<a class="btn btn-secondary btn-sm" href="https://doi.org/${esc(r.doi)}" target="_blank" rel="noopener">DOI ↗</a>` : "—"}
+      </td>
+    </tr>
+  `).join("") : `<tr><td colspan="6" class="empty-state"><h4>Aucun dataset EFSA</h4>Élargissez la recherche ou sélectionnez « Tous les scopes ».</td></tr>`;
+
+  document.getElementById("biblio-more-wrap").classList.toggle("hidden", lastBiblioFiltered.length <= biblioLimit);
+}
+
+// =====================================================================
+// EXPORTS (Markdown, Presse-papiers, CSV filtrés)
+// =====================================================================
+function downloadBlob(content, filename, mime) {
+  const blob = new Blob([content], { type: mime });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = `analyse-risque-haccp-scope-${scope}.md`;
+  a.download = filename;
   a.click();
   URL.revokeObjectURL(a.href);
 }
+
+function downloadReport() {
+  const suffix = currentScope ? `scope-${currentScope}` : "tous-scopes";
+  downloadBlob(reportText, `analyse-risque-haccp-ifs-${suffix}.md`, "text/markdown;charset=utf-8");
+  showToast("Rapport HACCP téléchargé (.md)");
+}
+
 async function copyReport() {
-  try { await navigator.clipboard.writeText(reportText); alert("Rapport copié dans le presse-papiers."); }
-  catch (e) { alert("Copie impossible automatiquement — sélectionnez le texte du rapport."); }
+  try {
+    await navigator.clipboard.writeText(reportText);
+    showToast("Rapport copié dans le presse-papiers !");
+  } catch {
+    showToast("Sélectionnez le texte manuellement (Ctrl+C).");
+  }
+}
+
+function toCSV(rows, cols) {
+  const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  return [cols.join(","), ...rows.map(r => cols.map(c => q(r[c])).join(","))].join("\n");
+}
+
+function exportRasffCSV() {
+  if (!lastRasffFiltered.length) return showToast("Aucune ligne RASFF à exporter.");
+  const cols = ["reference", "date", "subject", "classification", "risk_decision", "product_category", "origin_countries", "notifying_country", "ifs_scopes", "url"];
+  downloadBlob(toCSV(lastRasffFiltered, cols), `rasff-selection-${currentScope || "all"}.csv`, "text/csv;charset=utf-8");
+  showToast(`${lastRasffFiltered.length} notifications exportées en CSV`);
+}
+
+function exportBiblioCSV() {
+  if (!lastBiblioFiltered.length) return showToast("Aucun enregistrement EFSA à exporter.");
+  const cols = ["doi", "published", "title", "domain", "licence", "reporting_country", "n_files", "size_bytes", "url"];
+  downloadBlob(toCSV(lastBiblioFiltered, cols), `efsa-biblio-${currentScope || "all"}.csv`, "text/csv;charset=utf-8");
+  showToast(`${lastBiblioFiltered.length} références EFSA exportées en CSV`);
 }
 
 init();

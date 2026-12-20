@@ -65,6 +65,20 @@ Correspondances scope → domaines EFSA et scope → groupes FoodEx2 : voir `ifs
 - Les enregistrements **sans licence** figurent dans `records.csv` et `summary.md` :
   ne pas les réutiliser commercialement sans vérification (licence par enregistrement).
 
+## Application web — bibliographie & analyse de risque HACCP
+
+Page statique autonome (`webapp/index.html`, aucune dépendance) qui interroge les CSV
+du dépôt directement dans le navigateur :
+
+- **Bibliographie EFSA** : recherche de datasets par scope IFS, domaine, mot-clé, licence.
+- **Alertes RASFF** : filtrage par scope, année, classification, mot-clé (sujet).
+- **Analyse de risque HACCP** : pour un scope donné, rapport Markdown téléchargeable croisant
+  signaux RASFF (dangers détectés par mots-clés, répartitions), bibliographie EFSA associée
+  (DOI, licences) et limites d'usage — en appui à l'identification des dangers du plan HACCP.
+
+En local : `python3 -m http.server` à la racine du dépôt, puis ouvrir
+`http://localhost:8000/webapp/`. En ligne : GitHub Pages du dépôt (branche `main`, racine).
+
 ## Licence
 
 - Code : MIT (voir [LICENSE](LICENSE)).

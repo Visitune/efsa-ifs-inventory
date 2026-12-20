@@ -74,7 +74,14 @@ def guess_country(title: str) -> str:
     if not m:
         return ""
     raw = m.group(1).strip()
-    return ADJ_TO_COUNTRY.get(raw.lower(), raw)
+    known = ADJ_TO_COUNTRY.get(raw.lower())
+    if known:
+        return known
+    # Un « pays » est court et sans ponctuation de phrase : evite de recuperer tout un titre
+    # (ex. « Metal kitchen utensils: Do substances transfer into food? results from... »).
+    if len(raw.split()) <= 4 and re.fullmatch(r"[A-Z][\w'’ .-]{2,40}", raw) and not re.search(r"[:?]", raw):
+        return raw
+    return ""
 
 
 def licence_of(meta: dict) -> str:

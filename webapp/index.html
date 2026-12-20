@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0B1120">
 <title>EFSA × RASFF — Risk Intelligence HACCP · VisiPilot</title>
+<meta name="description" content="Veille des dangers HACCP par product scope IFS Food v8 : 34 000 notifications RASFF et 2 400 jeux de données EFSA, filtres cumulables, graphiques et rapport exportable.">
+<meta property="og:title" content="EFSA × RASFF — Risk Intelligence HACCP">
+<meta property="og:description" content="Dangers, origines, tendances et références scientifiques par scope IFS Food v8.">
+<meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -495,6 +499,169 @@
     .container { padding: 0; }
     pre.report { max-height: none; overflow: visible; background: #fff; color: #000; border-color: #ccc; }
   }
+
+  /* ══════════════════════════════════════════════════════════════
+     v3 — FILTRES GLOBAUX, GRAPHIQUES SVG, DÉTAIL
+     ══════════════════════════════════════════════════════════════ */
+  .scope-chip { position: relative; }
+  .scope-chip .scope-n {
+    margin-left: auto; font-family: var(--font-mono); font-size: 10.5px; font-weight: 700;
+    color: var(--text-3); background: var(--card-alt); padding: 2px 7px; border-radius: var(--r-full);
+  }
+  .scope-chip.active .scope-n { background: var(--orange); color: #fff; }
+  .scope-chip.extra { border-style: dashed; background: transparent; }
+  .scope-chip .scope-note { display: block; font-size: 10.5px; font-weight: 500; color: var(--text-3); margin-top: 1px; }
+  .scope-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: var(--s3); font-size: 12px; color: var(--text-3); }
+  .scope-tools .sep { opacity: .5; }
+
+  /* Barre de filtres globale */
+  .filterbar { position: relative; }
+  .fb-row { display: grid; gap: var(--s3); align-items: end; grid-template-columns: minmax(240px, 1.8fr) repeat(2, minmax(110px, .5fr)) auto; }
+  .fb-row + .fb-row { margin-top: var(--s4); }
+  .fb-label { font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--text-3); margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .fb-label button { background: none; border: none; color: var(--blue); font-size: 11px; font-weight: 700; cursor: pointer; font-family: var(--font-body); text-transform: none; letter-spacing: 0; }
+  .fb-presets { display: flex; gap: 6px; flex-wrap: wrap; }
+  .hz-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .hz-chip {
+    display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: var(--r-full);
+    border: 1px solid var(--border-strong); background: var(--overlay); color: var(--text-2);
+    font-size: 12px; font-weight: 600; cursor: pointer; transition: all .15s; font-family: var(--font-body);
+  }
+  .hz-chip i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+  .hz-chip i.bio { background: #F87171; } .hz-chip i.chem { background: #FBBF24; }
+  .hz-chip i.alg { background: #8B5CF6; } .hz-chip i.phys { background: #60A5FA; }
+  .hz-chip b { font-family: var(--font-mono); font-size: 10.5px; color: var(--text-3); font-weight: 700; }
+  .hz-chip:hover { border-color: var(--orange); color: var(--text-1); }
+  .hz-chip.active { background: var(--orange); border-color: var(--orange); color: #fff; }
+  .hz-chip.active b { color: rgba(255,255,255,.85); }
+  .hz-chip.zero { opacity: .38; }
+  .fb-more { font-size: 12px; }
+  .fb-adv { display: grid; gap: var(--s3); grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin-top: var(--s4); }
+  .active-bar {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    margin-top: var(--s4); padding-top: var(--s3); border-top: 1px dashed var(--border-strong);
+  }
+  .active-bar .count { font-weight: 800; font-size: 13.5px; margin-right: 4px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px 4px 11px; border-radius: var(--r-full);
+    background: var(--purple-l); color: var(--text-1); border: 1px solid color-mix(in srgb, var(--purple) 40%, var(--border));
+    font-size: 12px; font-weight: 600;
+  }
+  .pill small { font-family: var(--font-mono); font-size: 9.5px; text-transform: uppercase; color: var(--text-3); letter-spacing: .05em; }
+  .pill button { width: 18px; height: 18px; border-radius: 50%; border: none; background: var(--card-alt); color: var(--text-2); cursor: pointer; font-size: 12px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
+  .pill button:hover { background: var(--red); color: #fff; }
+  .hint-empty { font-size: 12px; color: var(--text-3); }
+
+  /* KPI */
+  .kpi-grid { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+  .kpi-delta { display: inline-flex; align-items: center; gap: 4px; font-family: var(--font-mono); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: var(--r-full); margin-left: 8px; vertical-align: middle; }
+  .kpi-delta.up { background: var(--red-l); color: var(--red); }
+  .kpi-delta.down { background: var(--green-l); color: var(--green); }
+  .kpi-delta.flat { background: var(--overlay); color: var(--text-3); }
+  .kpi-name { font-size: 17px; font-weight: 800; margin-top: 8px; line-height: 1.2; }
+
+  /* Graphiques */
+  .chart-note { font-size: 12px; color: var(--text-3); margin-top: 10px; line-height: 1.5; }
+  .chart-card svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .hm-scroll { overflow-x: auto; padding-bottom: 4px; }
+  .hm-scroll svg { min-width: 560px; max-width: 1000px; margin: 0 auto; }
+  .hm-cell { cursor: pointer; transition: stroke .1s; stroke: transparent; stroke-width: 2; }
+  .hm-cell:hover { stroke: var(--text-1); }
+  .hm-cell.sel { stroke: var(--orange); stroke-width: 2.5; }
+  .hm-cell.dim { opacity: .35; }
+  .hm-lbl { font-family: var(--font-body); font-size: 11.5px; fill: var(--text-2); font-weight: 600; cursor: pointer; }
+  .hm-lbl:hover { fill: var(--orange); }
+  .hm-lbl.sel { fill: var(--orange); font-weight: 800; }
+  .hm-ax { font-family: var(--font-mono); font-size: 10.5px; fill: var(--text-3); font-weight: 700; cursor: pointer; }
+  .hm-ax:hover { fill: var(--orange); }
+  .hm-val { font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; pointer-events: none; }
+  .hm-legend { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--text-3); margin-top: 8px; font-family: var(--font-mono); }
+  .hm-legend span.grad { width: 120px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--card-alt), var(--orange)); }
+  .ax-lbl { font-family: var(--font-mono); font-size: 10px; fill: var(--text-3); font-weight: 700; }
+  .ax-line { stroke: var(--border-strong); stroke-width: 1; }
+  .grid-line { stroke: var(--border); stroke-width: 1; stroke-dasharray: 3 4; }
+  .area-total { fill: color-mix(in srgb, var(--purple) 30%, transparent); }
+  .line-total { fill: none; stroke: var(--purple); stroke-width: 2; stroke-linejoin: round; }
+  .line-serious { fill: none; stroke: var(--red); stroke-width: 2; stroke-linejoin: round; }
+  .period-band { fill: color-mix(in srgb, var(--orange) 14%, transparent); }
+  .season-bar { fill: var(--blue); transition: opacity .15s; }
+  .season-bar.peak { fill: var(--orange); }
+  .legend-row { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--text-2); margin-top: 8px; }
+  .legend-row span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend-row i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  .click-row { cursor: pointer; border-radius: 8px; padding: 4px 6px; margin: -4px -6px; transition: background .12s; }
+  .click-row:hover { background: var(--overlay); }
+  .click-row.sel { background: var(--orange-l); }
+  .bar-fill .sv { display: block; height: 100%; background: rgba(0,0,0,.28); border-radius: var(--r-full); }
+  .donut-wrap { display: flex; align-items: center; gap: var(--s5); flex-wrap: wrap; }
+  .donut-wrap svg { width: 150px; flex-shrink: 0; }
+  .donut-legend { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 180px; }
+  .donut-legend button { display: flex; align-items: center; gap: 8px; font-size: 12.5px; background: none; border: none; color: var(--text-1); cursor: pointer; text-align: left; padding: 3px 6px; border-radius: 6px; font-family: var(--font-body); }
+  .donut-legend button:hover { background: var(--overlay); }
+  .donut-legend button.sel { background: var(--orange-l); }
+  .donut-legend i { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+  .donut-legend b { margin-left: auto; font-family: var(--font-mono); font-size: 11.5px; }
+  .emerg-row { display: grid; grid-template-columns: minmax(130px, 1.4fr) 90px auto auto; gap: 12px; align-items: center; padding: 9px 6px; border-bottom: 1px solid var(--border); cursor: pointer; border-radius: 8px; }
+  .emerg-row:hover { background: var(--overlay); }
+  .emerg-row:last-child { border-bottom: none; }
+  .emerg-name { font-weight: 700; font-size: 13px; line-height: 1.25; }
+  .emerg-n { font-family: var(--font-mono); font-size: 11.5px; color: var(--text-2); text-align: right; white-space: nowrap; }
+  .spark { width: 90px; height: 26px; }
+  .spark polyline { fill: none; stroke: var(--orange); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+
+  /* Tableaux */
+  th.sortable { cursor: pointer; user-select: none; }
+  th.sortable:hover { color: var(--orange); }
+  th.sorted { color: var(--orange); }
+  tr.row-click { cursor: pointer; }
+  .hz-tags { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 6px; }
+  .hz-tag { font-family: var(--font-mono); font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: var(--r-full); background: var(--overlay); color: var(--text-2); border: 1px solid var(--border); }
+  .hz-tag.bio { color: var(--red); background: var(--red-l); border-color: transparent; }
+  .hz-tag.chem { color: var(--amber); background: var(--amber-l); border-color: transparent; }
+  .hz-tag.alg { color: var(--purple); background: var(--purple-l); border-color: transparent; }
+  .hz-tag.phys { color: var(--blue); background: var(--blue-l); border-color: transparent; }
+  .sev { display: inline-block; width: 4px; align-self: stretch; border-radius: 2px; margin-right: 10px; }
+  .sev.s3 { background: var(--red); } .sev.s2 { background: var(--amber); } .sev.s1 { background: var(--blue); } .sev.s0 { background: var(--green); }
+  .date-cell { white-space: nowrap; font-weight: 600; color: var(--text-2); display: flex; }
+  .scope-tag { font-family: var(--font-mono); font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: var(--card-alt); color: var(--text-2); }
+
+  /* Squelettes de chargement */
+  .skel { position: relative; overflow: hidden; background: var(--card-alt); border-radius: var(--r-md); min-height: 120px; }
+  .skel::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, rgba(255,255,255,.08), transparent); animation: shimmer 1.4s infinite; }
+  @keyframes shimmer { to { transform: translateX(100%); } }
+
+  /* Détail */
+  .detail-grid { display: grid; grid-template-columns: 120px 1fr; gap: 8px 14px; margin: 14px 0; font-size: 13.5px; }
+  .detail-grid dt { font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; text-transform: uppercase; color: var(--text-3); padding-top: 3px; letter-spacing: .05em; }
+  .detail-grid dd { color: var(--text-1); }
+  .similar { margin-top: 14px; display: flex; flex-direction: column; gap: 6px; }
+  .similar a { font-size: 12.5px; }
+
+  .tabs-hint { font-size: 12px; color: var(--text-3); }
+  .rasff-only.hidden-tab { display: none !important; }
+
+  @media (max-width: 1080px) { .fb-row { grid-template-columns: 1fr 1fr; } .fb-row > :first-child { grid-column: 1 / -1; } }
+  @media (max-width: 760px) {
+    .kpi-grid { grid-template-columns: 1fr 1fr; }
+    .fb-row { grid-template-columns: 1fr 1fr; }
+    .scope-grid { display: flex !important; overflow-x: auto; gap: 8px; padding-bottom: 6px; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
+    .scope-grid .scope-chip { flex: 0 0 auto; min-width: 168px; scroll-snap-align: start; }
+    .mobile-scope-select { display: none !important; }
+    .emerg-row { grid-template-columns: 1fr auto; }
+    .emerg-row .spark { display: none; }
+    .filterbar .fb-adv { grid-template-columns: 1fr 1fr; }
+    .hz-chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+    .hz-chip { flex-shrink: 0; }
+    .detail-grid { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  @media print { .filterbar, .scope-tools { display: none !important; } }
+
+  .fb-row > *, .fb-adv > *, .scope-hero, .filterbar, .card, .grid-2 > * { min-width: 0; }
+  .filterbar, .scope-hero { max-width: 100%; }
+  .hz-chips { max-width: 100%; }
+  main.container { overflow-x: clip; }
+
 </style>
 </head>
 <body>
@@ -532,37 +699,74 @@
 
 <main class="container">
 
-  <!-- ══════════ SÉLECTEUR DE SCOPE IFS ══════════ -->
+  <!-- ══════════ SÉLECTEUR DE SCOPES IFS (multi-sélection) ══════════ -->
   <section class="scope-hero" aria-labelledby="scope-heading">
     <div class="scope-hero-head">
       <div>
         <span class="kicker">Food Safety Intelligence · IFS Food v8</span>
-        <h1 id="scope-heading">Choisissez votre Product Scope</h1>
-        <p>Le scope sélectionné synchronise automatiquement la synthèse HACCP, les alertes RASFF et la bibliographie scientifique EFSA du périmètre.</p>
+        <h1 id="scope-heading">Vos Product Scopes</h1>
+        <p>Cochez un ou plusieurs scopes (un site en couvre souvent plusieurs). Le périmètre alimente la synthèse HACCP, les alertes RASFF et la bibliographie EFSA. Les chiffres sur les tuiles suivent vos autres filtres.</p>
       </div>
-      <button class="btn btn-ghost btn-sm hide-mobile" id="clear-scope-btn" onclick="selectScope('')" title="Afficher les 11 scopes">
+      <button class="btn btn-ghost btn-sm" id="clear-scope-btn" onclick="clearScopes()" title="Retirer la sélection de scopes">
         <i data-lucide="layers" style="width:15px;height:15px"></i> Tous les scopes (vue globale)
       </button>
     </div>
-    <div class="scope-grid" id="scope-grid" role="radiogroup" aria-label="Product scopes IFS Food v8"></div>
-    <div class="mobile-scope-select">
-      <div class="field">
-        <label for="scope-select-mobile">Périmètre IFS Food v8</label>
-        <select id="scope-select-mobile" onchange="selectScope(this.value)"></select>
-      </div>
-      <button class="btn btn-secondary btn-sm" style="width:100%;margin-top:8px;" onclick="selectScope('')">
-        <i data-lucide="layers" style="width:15px;height:15px"></i> Tous les 11 scopes
-      </button>
-    </div>
+    <div class="scope-grid" id="scope-grid" role="group" aria-label="Product scopes IFS Food v8"></div>
+    <div class="mobile-scope-select"></div>
   </section>
 
   <!-- ══════════ AVERTISSEMENT MÉTHODO ══════════ -->
   <div class="callout" role="note">
     <i data-lucide="alert-triangle" style="width:17px;height:17px"></i>
     <div>
-      <strong>Outil d'aide à la décision HACCP :</strong> facilite l'identification documentaire des dangers (Codex / IFS Food v8 § 2.2). Les correspondances scopes ↔ catégories et l'extraction par mots-clés sont indicatives : la cotation du risque et les CCP/oPRP/PRP restent de la responsabilité de l'équipe HACCP du site.
+      <strong>Outil d'aide à la décision HACCP :</strong> facilite l'identification documentaire des dangers (Codex / IFS Food v8 § 2.2). Les correspondances scopes ↔ catégories RASFF et l'extraction des dangers par mots-clés sont des <em>hypothèses de travail</em> non validées par l'EFSA ni l'IFS : la cotation du risque et les CCP/oPRP/PRP restent de la responsabilité de l'équipe HACCP du site. Les notifications RASFF sont exploitables de façon fiable à partir de 2020 (très peu de données avant).
     </div>
   </div>
+
+  <!-- ══════════ FILTRES GLOBAUX ══════════ -->
+  <section class="card filterbar noprint" aria-label="Filtres globaux">
+    <div class="fb-row">
+      <div class="field">
+        <label for="g-q"><span>Produit, danger, origine (FR · EN) — « -terme » pour exclure</span><span class="lang-tag" title="Recherche bilingue Français &amp; Anglais">FR · EN</span></label>
+        <div class="input-wrap">
+          <i data-lucide="search" class="icon-left"></i>
+          <input type="search" id="g-q" placeholder="ex. poulet salmonelle, pistache, lait cru -pologne, aflatoxin…" autocomplete="off" oninput="onQueryInput()">
+        </div>
+      </div>
+      <div class="field">
+        <label for="g-y0">Période : du</label>
+        <select id="g-y0" onchange="onPeriodChange()"></select>
+      </div>
+      <div class="field">
+        <label for="g-y1">au</label>
+        <select id="g-y1" onchange="onPeriodChange()"></select>
+      </div>
+      <div class="fb-presets" role="group" aria-label="Périodes rapides">
+        <button class="qchip" data-preset="1" onclick="setPreset(1)">Année en cours</button>
+        <button class="qchip" data-preset="3" onclick="setPreset(3)">3 ans</button>
+        <button class="qchip" data-preset="5" onclick="setPreset(5)">5 ans</button>
+        <button class="qchip" data-preset="0" onclick="setPreset(0)">Tout</button>
+      </div>
+    </div>
+    <div class="search-lang-hint" id="g-lang-hint"></div>
+
+    <div class="fb-row rasff-only" style="grid-template-columns:1fr;">
+      <div>
+        <div class="fb-label"><span>Dangers (plusieurs possibles · compteurs selon vos autres filtres)</span><button type="button" id="hz-toggle" onclick="toggleHzAll()">Tout afficher</button></div>
+        <div class="hz-chips" id="hz-chips" role="group" aria-label="Filtres dangers"></div>
+      </div>
+    </div>
+
+    <div class="fb-adv rasff-only">
+      <div class="field"><label for="g-cat">Catégorie produit RASFF</label><select id="g-cat" onchange="addFacet('cat', this)"></select></div>
+      <div class="field"><label for="g-orig">Pays d'origine</label><select id="g-orig" onchange="addFacet('orig', this)"></select></div>
+      <div class="field"><label for="g-notif">Pays notifiant</label><select id="g-notif" onchange="setNotif(this.value)"></select></div>
+      <div class="field"><label for="g-cls">Type de notification</label><select id="g-cls" onchange="setSimple('cls', this.value)"></select></div>
+      <div class="field"><label for="g-risk">Décision de risque</label><select id="g-risk" onchange="setSimple('risk', this.value)"></select></div>
+    </div>
+
+    <div class="active-bar" id="active-bar" aria-live="polite"></div>
+  </section>
 
   <!-- ══════════ ONGLETS ══════════ -->
   <div class="nav-bar noprint">
@@ -589,80 +793,100 @@
        PANNEAU 1 — SYNTHÈSE & ANALYSE DE RISQUE HACCP
        ══════════════════════════════════════════════════════════════ -->
   <section id="panel-haccp" role="tabpanel" aria-labelledby="tab-haccp">
-    <div class="card noprint">
-      <div class="filters-grid filters-haccp">
-        <div class="field">
-          <label for="haccp-q"><span>Affiner par produit, danger ou origine</span><span class="lang-tag" title="Recherche bilingue Français &amp; Anglais">FR · EN</span></label>
-          <div class="input-wrap">
-            <i data-lucide="search" class="icon-left"></i>
-            <input type="search" id="haccp-q" placeholder="ex. poulet, lait cru, pistache, saumon, chicken, aflatoxin…" oninput="debouncedHaccp()">
-          </div>
-        </div>
-        <div class="field">
-          <label for="haccp-year-from">Période RASFF</label>
-          <select id="haccp-year-from" onchange="renderHaccp()">
-            <option value="0">Tout l'historique (2016–2026)</option>
-            <option value="2022">5 dernières années (≥ 2022)</option>
-            <option value="2024" selected>3 dernières années (≥ 2024)</option>
-            <option value="2025">Récent (≥ 2025)</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="haccp-efsa-mode-sel">Recherche EFSA</label>
-          <select id="haccp-efsa-mode-sel" onchange="renderHaccp()">
-            <option value="auto" selected>Auto (direct → liés → périmètre)</option>
-            <option value="linked">Direct + dangers liés</option>
-            <option value="direct">Direct strict uniquement</option>
-          </select>
-        </div>
-        <div class="actions-row" style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn btn-primary" onclick="downloadReport()">
-            <i data-lucide="download" style="width:16px;height:16px"></i> Exporter le dossier (.md)
-          </button>
-          <button class="btn btn-secondary" onclick="copyReport()">
-            <i data-lucide="copy" style="width:16px;height:16px"></i> <span class="hide-mobile">Copier</span>
-          </button>
-          <button class="btn btn-secondary" onclick="window.print()">
-            <i data-lucide="printer" style="width:16px;height:16px"></i> <span class="hide-mobile">PDF</span>
-          </button>
-        </div>
+
+    <div class="kpi-grid" id="haccp-kpis"><div class="skel" style="grid-column:1/-1;min-height:96px"></div></div>
+
+    <div class="card chart-card">
+      <div class="card-header">
+        <h2 class="card-title"><i data-lucide="grid-3x3" style="width:19px;height:19px;color:var(--orange)"></i> Dangers × années — où ça monte, où ça baisse</h2>
+        <span class="badge badge-neutral">Cliquez une cellule, un danger ou une année</span>
       </div>
-      <div class="search-lang-hint" id="haccp-lang-hint"></div>
+      <div class="hm-scroll" id="chart-heat"></div>
+      <div class="hm-legend"><span>0</span><span class="grad"></span><span id="heat-max">max</span><span style="margin-left:auto">Cases hors de la période choisie : estompées</span></div>
     </div>
 
-    <div class="kpi-grid" id="haccp-kpis"></div>
-
     <div class="grid-2">
-      <div class="card">
+      <div class="card chart-card">
         <div class="card-header">
           <h2 class="card-title"><i data-lucide="biohazard" style="width:19px;height:19px;color:var(--red)"></i> Profil des dangers détectés</h2>
-          <span class="badge badge-neutral">RASFF · mots-clés</span>
+          <span class="badge badge-neutral">RASFF · mots-clés du sujet</span>
         </div>
         <div id="haccp-hazards-bars" class="bar-list"></div>
       </div>
-
-      <div style="display:flex;flex-direction:column;gap:var(--s5);min-width:0;">
-        <div class="card" style="margin-bottom:0;">
-          <div class="card-header">
-            <h3 class="card-title" style="font-size:15px;"><i data-lucide="trending-up" style="width:18px;height:18px;color:var(--orange)"></i> Dynamique annuelle</h3>
-          </div>
-          <div id="haccp-year-chart" class="year-chart"></div>
+      <div class="card chart-card">
+        <div class="card-header">
+          <h2 class="card-title"><i data-lucide="globe" style="width:19px;height:19px;color:var(--purple)"></i> Pays d'origine</h2>
+          <span class="badge badge-neutral">Part « serious » en sombre</span>
         </div>
-        <div class="card" style="margin-bottom:0;">
-          <div class="card-header">
-            <h3 class="card-title" style="font-size:15px;"><i data-lucide="globe" style="width:18px;height:18px;color:var(--purple)"></i> Origines &amp; catégories</h3>
-          </div>
-          <div id="haccp-origins"></div>
-        </div>
+        <div id="chart-origins" class="bar-list"></div>
       </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card chart-card">
+        <div class="card-header">
+          <h2 class="card-title"><i data-lucide="trending-up" style="width:19px;height:19px;color:var(--orange)"></i> Notifications par mois</h2>
+        </div>
+        <div id="chart-trend"></div>
+        <div class="legend-row"><span><i style="background:var(--purple)"></i>Toutes notifications</span><span><i style="background:var(--red)"></i>Dont « serious »</span><span><i style="background:color-mix(in srgb,var(--orange) 30%,transparent)"></i>Période sélectionnée</span></div>
+        <div class="chart-note">Cliquez une année sur l'axe pour restreindre la période.</div>
+      </div>
+      <div class="card chart-card">
+        <div class="card-header">
+          <h2 class="card-title"><i data-lucide="calendar-days" style="width:19px;height:19px;color:var(--blue)"></i> Saisonnalité</h2>
+          <span class="badge badge-neutral">Moyenne mensuelle sur la période</span>
+        </div>
+        <div id="chart-season"></div>
+        <div class="chart-note" id="season-note"></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card chart-card">
+        <div class="card-header">
+          <h2 class="card-title"><i data-lucide="gauge" style="width:19px;height:19px;color:var(--red)"></i> Gravité des décisions</h2>
+        </div>
+        <div id="chart-gravity"></div>
+      </div>
+      <div class="card chart-card">
+        <div class="card-header">
+          <h2 class="card-title"><i data-lucide="shield-alert" style="width:19px;height:19px;color:var(--amber)"></i> Alertes, rejets frontière, informations</h2>
+        </div>
+        <div id="chart-class" class="bar-list"></div>
+        <div class="chart-note">Les rejets aux frontières (produits refusés à l'entrée de l'UE) pèsent environ 30 % des notifications : ils ne signalent pas tous un produit déjà sur le marché.</div>
+      </div>
+    </div>
+
+    <div class="card chart-card">
+      <div class="card-header">
+        <h2 class="card-title"><i data-lucide="grid-2x2" style="width:19px;height:19px;color:var(--purple)"></i> Dangers × catégories de produits</h2>
+        <span class="badge badge-neutral">Cliquez pour croiser</span>
+      </div>
+      <div class="hm-scroll" id="chart-matrix"></div>
+    </div>
+
+    <div class="card chart-card">
+      <div class="card-header">
+        <h2 class="card-title"><i data-lucide="flame" style="width:19px;height:19px;color:var(--orange)"></i> Dangers émergents (12 derniers mois vs 12 mois précédents)</h2>
+        <span class="badge badge-neutral" id="emerg-badge">…</span>
+      </div>
+      <div id="chart-emerg"></div>
+      <div class="chart-note">Hausse de notifications ≠ hausse du danger : elle peut refléter une intensification des contrôles ou des campagnes d'analyse. Seuls les dangers avec un effectif minimal sont affichés (≥ 10 notifications sur l'une des deux périodes).</div>
     </div>
 
     <div class="card">
       <div class="card-header">
         <h2 class="card-title"><i data-lucide="library" style="width:19px;height:19px;color:var(--blue)"></i> Références EFSA clés pour ce périmètre</h2>
-        <button class="btn btn-secondary btn-sm noprint hide-mobile" onclick="showTab('biblio')">
-          Toute la bibliographie <i data-lucide="arrow-right" style="width:14px;height:14px"></i>
-        </button>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;" class="noprint">
+          <select id="haccp-efsa-mode-sel" onchange="refresh()" style="width:auto;min-height:34px;font-size:12.5px;" title="Mode de recherche EFSA">
+            <option value="auto" selected>Auto (direct → liés → périmètre)</option>
+            <option value="linked">Direct + dangers liés</option>
+            <option value="direct">Direct strict uniquement</option>
+          </select>
+          <button class="btn btn-secondary btn-sm hide-mobile" onclick="showTab('biblio')">
+            Toute la bibliographie <i data-lucide="arrow-right" style="width:14px;height:14px"></i>
+          </button>
+        </div>
       </div>
       <div class="search-lang-hint" id="haccp-efsa-mode" style="margin-bottom:12px;"></div>
       <div id="haccp-efsa-shown" style="font-size:12px;color:var(--text-2);margin-bottom:10px;"></div>
@@ -677,8 +901,10 @@
     <div class="card">
       <div class="card-header">
         <h2 class="card-title"><i data-lucide="file-text" style="width:19px;height:19px;color:var(--text-2)"></i> Rapport structuré prêt à intégrer</h2>
-        <div style="display:flex;gap:8px;" class="noprint">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;" class="noprint">
           <button class="btn btn-secondary btn-sm" onclick="copyReport()"><i data-lucide="copy" style="width:14px;height:14px"></i> <span class="hide-mobile">Copier</span></button>
+          <button class="btn btn-secondary btn-sm" onclick="window.print()"><i data-lucide="printer" style="width:14px;height:14px"></i> <span class="hide-mobile">PDF</span></button>
+          <button class="btn btn-secondary btn-sm" onclick="exportCharts()" title="Télécharger les graphiques en SVG"><i data-lucide="image" style="width:14px;height:14px"></i> <span class="hide-mobile">Graphiques SVG</span></button>
           <button class="btn btn-primary btn-sm" onclick="downloadReport()"><i data-lucide="download" style="width:14px;height:14px"></i> .md</button>
         </div>
       </div>
@@ -691,58 +917,24 @@
        ══════════════════════════════════════════════════════════════ -->
   <section id="panel-rasff" class="hidden" role="tabpanel" aria-labelledby="tab-rasff">
     <div class="card">
-      <div class="filters-grid">
-        <div class="field">
-          <label for="rasff-q"><span>Recherche dans les alertes RASFF</span><span class="lang-tag" title="Recherche bilingue Français &amp; Anglais">FR · EN</span></label>
-          <div class="input-wrap">
-            <i data-lucide="search" class="icon-left"></i>
-            <input type="search" id="rasff-q" placeholder="ex. salmonelle, poulet, verre, pistache, Turquie, Listeria…" oninput="debouncedRasff()">
-          </div>
-        </div>
-        <div class="field">
-          <label for="rasff-year">Année</label>
-          <select id="rasff-year" onchange="resetAndRenderRasff()"><option value="">Toutes</option></select>
-        </div>
-        <div class="field hide-mobile">
-          <label for="rasff-class">Classification</label>
-          <select id="rasff-class" onchange="resetAndRenderRasff()"><option value="">Toutes</option></select>
-        </div>
-        <div class="field hide-mobile">
-          <label for="rasff-risk">Niveau de risque</label>
-          <select id="rasff-risk" onchange="resetAndRenderRasff()"><option value="">Tous</option></select>
-        </div>
-        <div class="actions-row" style="display:flex;gap:8px;">
-          <button class="btn btn-secondary btn-sm" onclick="resetRasffFilters()" title="Réinitialiser">
-            <i data-lucide="rotate-ccw" style="width:15px;height:15px"></i> <span class="hide-mobile">Reset</span>
-          </button>
-          <button class="btn btn-secondary btn-sm" onclick="exportRasffCSV()" title="Exporter en CSV">
-            <i data-lucide="file-spreadsheet" style="width:15px;height:15px"></i> CSV
-          </button>
-        </div>
-      </div>
-      <div class="search-lang-hint" id="rasff-lang-hint"></div>
-
-      <div class="quick-chips" aria-label="Filtres rapides dangers">
-        <span class="lbl">Filtres rapides</span>
-        <button class="qchip" data-term="Salmonella" onclick="setQuickRasff('Salmonella')">Salmonella</button>
-        <button class="qchip" data-term="Listeria" onclick="setQuickRasff('Listeria')">Listeria</button>
-        <button class="qchip" data-term="Aflatoxines" onclick="setQuickRasff('Aflatoxines')">Aflatoxines</button>
-        <button class="qchip" data-term="Ochratoxine" onclick="setQuickRasff('Ochratoxine')">Ochratoxine A</button>
-        <button class="qchip" data-term="Pesticides" onclick="setQuickRasff('Pesticides')">Pesticides</button>
-        <button class="qchip" data-term="Mercure" onclick="setQuickRasff('Mercure')">Mercure</button>
-        <button class="qchip" data-term="Allergènes" onclick="setQuickRasff('Allergènes')">Allergènes</button>
-        <button class="qchip" data-term="Corps étrangers" onclick="setQuickRasff('Corps étrangers')">Corps étrangers</button>
-      </div>
-
-      <div class="table-toolbar">
+      <div class="table-toolbar" style="margin-top:0;">
         <div id="rasff-count">Chargement des alertes RASFF…</div>
-        <div id="rasff-mini-stats" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <div id="rasff-mini-stats" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+          <button class="btn btn-secondary btn-sm" onclick="resetAll()" title="Réinitialiser tous les filtres"><i data-lucide="rotate-ccw" style="width:15px;height:15px"></i> <span class="hide-mobile">Reset</span></button>
+          <button class="btn btn-secondary btn-sm" onclick="exportRasffCSV()" title="Exporter la sélection en CSV"><i data-lucide="file-spreadsheet" style="width:15px;height:15px"></i> CSV</button>
+        </div>
       </div>
-
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>Date</th><th>Sujet &amp; Produit</th><th>Risque &amp; Type</th><th>Origine → Notifiant</th><th>Fiche CE</th></tr>
+            <tr>
+              <th class="sortable" data-sort="date" onclick="sortRasff('date')">Date</th>
+              <th class="sortable" data-sort="subject" onclick="sortRasff('subject')">Sujet &amp; Produit</th>
+              <th class="sortable" data-sort="risk" onclick="sortRasff('risk')">Risque &amp; Type</th>
+              <th class="sortable" data-sort="origin" onclick="sortRasff('origin')">Origine → Notifiant</th>
+              <th>Fiche</th>
+            </tr>
           </thead>
           <tbody id="rasff-body"></tbody>
         </table>
@@ -750,7 +942,7 @@
       <div style="text-align:center;margin-top:var(--s4);" id="rasff-more-wrap" class="hidden">
         <button class="btn btn-secondary" onclick="loadMoreRasff()">Afficher 100 notifications supplémentaires</button>
       </div>
-      <p class="hint">Astuce : cliquez sur la référence pour ouvrir la fiche officielle RASFF Window (source Commission européenne).</p>
+      <p class="hint">Astuce : cliquez une ligne pour le détail et les notifications proches ; le lien ouvre la fiche officielle RASFF Window (Commission européenne).</p>
     </div>
   </section>
 
@@ -759,19 +951,16 @@
        ══════════════════════════════════════════════════════════════ -->
   <section id="panel-biblio" class="hidden" role="tabpanel" aria-labelledby="tab-biblio">
     <div class="card">
-      <div class="filters-grid">
-        <div class="field">
-          <label for="biblio-q"><span>Recherche EFSA (titre, substance, domaine, pays)</span><span class="lang-tag" title="Recherche bilingue Français &amp; Anglais">FR · EN</span></label>
-          <div class="input-wrap">
-            <i data-lucide="search" class="icon-left"></i>
-            <input type="search" id="biblio-q" placeholder="ex. pesticides, plomb, volaille, antibiorésistance, OpenFoodTox, PFAS…" oninput="debouncedBiblio()">
-          </div>
-        </div>
+      <div class="callout" style="margin-bottom:var(--s4)" role="note">
+        <i data-lucide="info" style="width:17px;height:17px"></i>
+        <div>Ici s'appliquent le <strong>périmètre (scopes)</strong> et la <strong>recherche</strong> du bandeau ci-dessus. Le rattachement d'une publication à un scope se fait par domaine de données ou, pour 58 % des références, par mots-clés du titre : le badge « rattachement » de chaque ligne le précise.</div>
+      </div>
+      <div class="filters-grid filters-biblio-extra" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-top:0;">
         <div class="field">
           <label for="biblio-domain">Domaine EFSA</label>
           <select id="biblio-domain" onchange="resetAndRenderBiblio()"><option value="">Tous</option></select>
         </div>
-        <div class="field hide-mobile">
+        <div class="field">
           <label for="biblio-lic">Statut licence</label>
           <select id="biblio-lic" onchange="resetAndRenderBiblio()">
             <option value="">Toutes</option>
@@ -779,7 +968,7 @@
             <option value="missing">Sans licence renseignée</option>
           </select>
         </div>
-        <div class="field hide-mobile">
+        <div class="field">
           <label for="biblio-sort">Trier par</label>
           <select id="biblio-sort" onchange="resetAndRenderBiblio()">
             <option value="relevance" selected>Pertinence</option>
@@ -788,18 +977,8 @@
             <option value="title">Titre (A → Z)</option>
           </select>
         </div>
-        <div class="actions-row" style="display:flex;gap:8px;">
-          <button class="btn btn-secondary btn-sm" onclick="resetBiblioFilters()" title="Réinitialiser">
-            <i data-lucide="rotate-ccw" style="width:15px;height:15px"></i> <span class="hide-mobile">Reset</span>
-          </button>
-          <button class="btn btn-secondary btn-sm" onclick="exportBiblioCSV()" title="Exporter en CSV">
-            <i data-lucide="file-spreadsheet" style="width:15px;height:15px"></i> CSV
-          </button>
-        </div>
-      </div>
-      <div class="filters-grid filters-biblio-extra">
         <div class="field">
-          <label for="biblio-mode">Mode de recherche EFSA</label>
+          <label for="biblio-mode">Mode de recherche</label>
           <select id="biblio-mode" onchange="resetAndRenderBiblio()">
             <option value="auto" selected>Auto (direct → liés → périmètre)</option>
             <option value="linked">Direct + dangers liés</option>
@@ -849,8 +1028,11 @@
             <option value="additives">Additifs</option>
           </select>
         </div>
+        <div class="actions-row" style="display:flex;gap:8px;align-items:end;">
+          <button class="btn btn-secondary btn-sm" onclick="resetBiblioFilters()" title="Réinitialiser les filtres EFSA"><i data-lucide="rotate-ccw" style="width:15px;height:15px"></i> <span class="hide-mobile">Reset EFSA</span></button>
+          <button class="btn btn-secondary btn-sm" onclick="exportBiblioCSV()" title="Exporter en CSV"><i data-lucide="file-spreadsheet" style="width:15px;height:15px"></i> CSV</button>
+        </div>
       </div>
-      <div class="search-lang-hint" id="biblio-lang-hint"></div>
       <div class="search-lang-hint" id="biblio-filter-note" style="margin-top:8px;"></div>
       <div class="table-toolbar">
         <div id="biblio-count">Chargement…</div>
@@ -883,6 +1065,22 @@
   </div>
 </footer>
 
+<!-- ══════════ MODAL DÉTAIL ══════════ -->
+<div class="modal-overlay hidden" id="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-title" onclick="if(event.target===this) closeDetail()">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <span class="kicker" id="detail-kicker">Notification RASFF</span>
+        <h2 id="detail-title" style="font-size:17px;line-height:1.3"></h2>
+      </div>
+      <button class="btn btn-secondary btn-icon btn-sm" onclick="closeDetail()" aria-label="Fermer le détail">
+        <i data-lucide="x" style="width:17px;height:17px"></i>
+      </button>
+    </div>
+    <div id="detail-body"></div>
+  </div>
+</div>
+
 <!-- ══════════ MODAL GUIDE ══════════ -->
 <div class="modal-overlay hidden" id="guide-modal" role="dialog" aria-modal="true" aria-labelledby="guide-title" onclick="if(event.target===this) closeGuide()">
   <div class="modal">
@@ -898,19 +1096,19 @@
     <div class="guide-steps">
       <div class="guide-step">
         <div class="guide-num">1</div>
-        <div><b>Choisissez votre Product Scope IFS Food v8</b><span>Les 11 scopes sont en haut de page. La sélection filtre automatiquement les trois onglets (HACCP, RASFF, EFSA). « Tous les scopes » affiche la vue globale.</span></div>
+        <div><b>Cochez vos Product Scopes IFS Food v8</b><span>Plusieurs scopes possibles (union). Le chiffre sur chaque tuile indique le nombre de notifications RASFF correspondant à vos autres filtres. « Hors scopes IFS » regroupe les notifications que la norme ne couvre pas (matériaux au contact, sous-produits animaux…).</span></div>
       </div>
       <div class="guide-step">
         <div class="guide-num">2</div>
-        <div><b>Lisez la Synthèse HACCP</b><span>Indicateurs clés (alertes, « Serious Risk », familles de dangers), profil des dangers détectés par mots-clés, tendance annuelle et top origines. Exportez le dossier en <code>.md</code> ou PDF pour votre dossier HACCP.</span></div>
+        <div><b>Affinez avec le bandeau de filtres</b><span>Recherche libre FR/EN (<em>poulet, lait cru, verre, plomb, Turquie…</em>, et <code>-pologne</code> pour exclure), période, dangers cumulables, catégorie de produit, pays d'origine, type et gravité. Les filtres actifs apparaissent en pastilles supprimables ; « Copier le lien » partage exactement votre vue.</span></div>
       </div>
       <div class="guide-step">
         <div class="guide-num">3</div>
-        <div><b>Explorez RASFF &amp; EFSA en Français ou en Anglais (FR · EN)</b><span>La recherche accepte le français (<em>poulet, lait cru, verre, plomb, pistache, Turquie…</em>) comme l'anglais : les termes agroalimentaires courants sont traduits automatiquement. Pour EFSA, choisissez le mode <em>Auto</em>, <em>Direct + dangers liés</em> ou <em>Direct strict</em>, puis affinez par année, type, accès, fichiers et danger dans le titre ; chaque ligne indique la raison du match et le tri « Pertinence » classe les titres directs d’abord. Les bases officielles étant en anglais, utilisez le terme anglais pour une molécule très spécifique.</span></div>
+        <div><b>Lisez la Synthèse HACCP : tout est cliquable</b><span>Carte thermique dangers × années, pays d'origine, tendance mensuelle, saisonnalité, gravité, dangers émergents : un clic sur un graphique applique le filtre correspondant à toute l'analyse.</span></div>
       </div>
       <div class="guide-step">
         <div class="guide-num">4</div>
-        <div><b>Ouvrez les fiches officielles &amp; vérifiez les licences</b><span>Cliquez sur les références RASFF ou les DOI Zenodo/EFSA pour accéder aux preuves sources, exportez vos sélections en CSV et vérifiez la licence avant réutilisation.</span></div>
+        <div><b>Exportez et vérifiez les sources</b><span>Rapport <code>.md</code>, PDF, graphiques SVG, listes CSV. Ouvrez la fiche officielle RASFF ou le DOI Zenodo, et vérifiez la licence avant réutilisation. Pour une molécule très spécifique, utilisez le terme anglais.</span></div>
       </div>
     </div>
     <div class="guide-foot">
@@ -921,6 +1119,7 @@
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 
 <script>
 "use strict";
@@ -937,7 +1136,7 @@ const IFS_META = {
   "8":  { fr: "Boissons",                          en: "Beverages" },
   "9":  { fr: "Huiles & graisses",                 en: "Oils and fats" },
   "10": { fr: "Produits secs, ingrédients, compl.",en: "Dry goods, other ingredients and supplements" },
-  "11": { fr: "Aliments animaux de compagnie",     en: "Pet food" }
+  "11": { fr: "Pet food & alimentation animale",   en: "Pet food" }
 };
 
 const DOMAIN_LABELS = {
@@ -971,14 +1170,61 @@ const HAZARDS = [
   ["Corps étrangers (verre, métal, plastique, rongeurs…)", "Physique", "phys", /foreign bod|glass|metal fragment|plastic fragment|wood|stone|insect|rodent/]
 ];
 
+// ── Courts libellés des dangers (même ordre que HAZARDS) ──
+const HZ_SHORT = ["Salmonella","Listeria","E. coli / STEC","Campylobacter","Norovirus / virus","Bacillus cereus","Clostridium / Staph.","Parasites / moisissures","Aflatoxines","Ochratoxine / mycotox.","Pesticides","Métaux lourds","Alcaloïdes","3-MCPD / MOSH / HAP","Histamine","Additifs / colorants","PFAS / dioxines / PCB","Allergènes non déclarés","Corps étrangers"];
+
+const SCOPE_NOTE = {
+  "10": "fruits à coque, épices, sauces, additifs, compléments",
+  "11": "pet food + matières premières animales (feed)",
+  "X":  "contact alimentaire, sous-produits, hors norme"
+};
+
+const CAT_FR = {
+  "fruits and vegetables":"Fruits & légumes","nuts, nut products and seeds":"Fruits à coque & graines",
+  "poultry meat and poultry meat products":"Volaille","dietetic foods, food supplements and fortified foods":"Compléments & diététiques",
+  "cereals and bakery products":"Céréales & boulangerie","herbs and spices":"Herbes & épices","fish and fish products":"Poissons",
+  "meat and meat products (other than poultry)":"Viandes (hors volaille)","feed materials":"Matières premières pour animaux",
+  "other food product / mixed":"Autres / mixtes","food contact materials":"Matériaux au contact","milk and milk products":"Lait & produits laitiers",
+  "confectionery":"Confiserie","prepared dishes and snacks":"Plats préparés & snacks","cocoa and cocoa preparations, coffee and tea":"Cacao, café, thé",
+  "bivalve molluscs and products thereof":"Mollusques bivalves","crustaceans and products thereof":"Crustacés",
+  "soups, broths, sauces and condiments":"Soupes, sauces & condiments","fats and oils":"Huiles & graisses","non-alcoholic beverages":"Boissons sans alcool",
+  "pet food":"Pet food","food additives and flavourings":"Additifs & arômes","compound feeds":"Aliments composés (animaux)",
+  "eggs and egg products":"Œufs & ovoproduits","ices and desserts":"Glaces & desserts","cephalopods and products thereof":"Céphalopodes",
+  "alcoholic beverages":"Boissons alcoolisées","feed additives":"Additifs alimentation animale","honey and royal jelly":"Miel & gelée royale",
+  "animal by-products":"Sous-produits animaux","feed premixtures":"Prémélanges (animaux)","natural mineral waters":"Eaux minérales",
+  "water for human consumption (other)":"Eaux de consommation","wine":"Vin","gastropods":"Gastéropodes","live animals":"Animaux vivants",
+  "plant protection products":"Produits phytosanitaires"
+};
+const catFr = c => CAT_FR[(c || "").toLowerCase()] || c || "(non précisée)";
+
+const RISK_ORDER = ["serious", "potentially serious", "potential risk", "undecided", "not serious", "no risk"];
+const RISK_COLOR = ["var(--red)", "#F97316", "var(--amber)", "var(--text-3)", "var(--green)", "var(--blue)"];
+const RISK_RANK = { "serious": 5, "potentially serious": 4, "potential risk": 3, "undecided": 2, "not serious": 1, "no risk": 0 };
+const MONTHS_LONG = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+const MONTHS_FR = ["Jan","Fév","Mar","Avr","Mai","Juin","Juil","Août","Sep","Oct","Nov","Déc"];
+
 // ── État ──
 let records = [], coverage = [], rasff = null, rasffLoading = null;
 let domainScopes = {};
-let currentScope = "1";
 let currentTab = "haccp";
 let rasffLimit = 100, biblioLimit = 100;
 let lastRasffFiltered = [], lastBiblioFiltered = [];
 let reportText = "";
+let sortState = { key: "date", dir: -1 };
+let hzExpanded = false;
+let PQ = { raw: "", active: false, matchers: [], negs: [], translations: [] };
+let FM = null;               // masque de filtres par notification
+let FACETS = null;
+let DEFAULT_Y0 = 0;
+let urlY0 = null;
+const DATA = { years: [], maxYear: 0, maxYm: "", maxDate: "" };
+
+// Filtres globaux (partagés par les 3 onglets). Ensembles vides = « tous ».
+const G = { scopes: new Set(), cats: new Set(), hz: new Set(), orig: new Set(), notif: "", cls: "", risk: "", y0: 0, y1: 0, q: "" };
+
+// Bits du masque de filtres
+const F_SCOPE = 1, F_CAT = 2, F_HZ = 4, F_OR = 8, F_NOT = 16, F_CLS = 32, F_RISK = 64, F_YEAR = 128, F_Q = 256;
+
 
 // ── Utilitaires ──
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1312,8 +1558,11 @@ const STOP_WORDS = new Set([
 ]);
 
 function parseBilingualQuery(rawInput) {
-  const trimmed = String(rawInput ?? "").trim();
-  if (!trimmed) return { raw: "", active: false, matchers: [], translations: [] };
+  const full = String(rawInput ?? "").trim();
+  // « -terme » exclut : chaque terme précédé d'un tiret est traduit comme une recherche à part
+  const negs = [];
+  const trimmed = full.replace(/(^|\s)-([^\s-]\S*)/g, (m, a, w) => { negs.push(...parseBilingualQuery(w).matchers); return " "; }).trim();
+  if (!trimmed && !negs.length) return { raw: "", active: false, matchers: [], negs: [], translations: [] };
 
   // Détecter les codes ISO-2 tapés en MAJUSCULES (ex. FR, TR, PL, MA) avant passage en minuscules
   const isoExplicit = new Set();
@@ -1359,13 +1608,16 @@ function parseBilingualQuery(rawInput) {
     }
   }
 
-  return { raw: trimmed, active: matchers.length > 0, matchers, translations };
+  return { raw: full, active: matchers.length > 0 || negs.length > 0, matchers, negs, translations };
 }
 
 function matchesQuery(parsed, searchText) {
   if (!parsed.active) return true;
   for (let i = 0; i < parsed.matchers.length; i++) {
     if (!parsed.matchers[i].test(searchText)) return false;
+  }
+  if (parsed.negs) for (let i = 0; i < parsed.negs.length; i++) {
+    if (parsed.negs[i].test(searchText)) return false;
   }
   return true;
 }
@@ -1467,8 +1719,10 @@ const QUERY_HAZARD_LINKS = [
 ];
 
 function computeEfsaMeta(r) {
-  const low = normSearch(`${r.title} ${r.reporting_country}`);
+  // Titre seul : le pays déclarant (colonne peu fiable) ne doit pas déclencher de rattachement (ex. « Turkey » -> viandes)
+  const low = normSearch(r.title);
   const scopes = new Set(domainScopes[r.domain] || []);
+  const nDomain = scopes.size;
   for (const [ids, re] of TEXT_SCOPE_RULES) {
     if (re.test(low)) ids.forEach(id => scopes.add(id));
   }
@@ -1476,12 +1730,15 @@ function computeEfsaMeta(r) {
   for (const [key, re] of Object.entries(EFSA_HAZARD_PATTERNS)) {
     if (re.test(low)) hazardKeys.push(key);
   }
+  let src = nDomain ? (scopes.size > nDomain ? "domaine + mots-clés" : "domaine") : (scopes.size ? "mots-clés" : "aucun");
   if (scopes.size === 0) {
     for (const key of hazardKeys) {
       (HAZARD_SCOPE_FALLBACK[key] || []).forEach(id => scopes.add(id));
     }
+    if (scopes.size) src = "danger (repli)";
   }
   r._scopes = scopes;
+  r._scopeSrc = src;
   r._hazardKeys = new Set(hazardKeys);
 }
 
@@ -1537,19 +1794,10 @@ function efsaReasonBadge(r, mode, linkedHazards) {
   return labels ? `<span class="badge badge-neutral" title="Danger(s) détecté(s) dans le titre">Danger titre : ${esc(labels)}</span>` : "";
 }
 
-function recordMatchesScope(r, scope) {
-  if (!scope) return true;
-  if (r._scopes) return r._scopes.has(String(scope));
-  const set = domainScopes[r.domain];
-  return set ? set.has(scope) : false;
-}
+
 function debounce(fn, ms = 180) {
   let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); };
 }
-const debouncedRasff = debounce(() => resetAndRenderRasff());
-const debouncedBiblio = debounce(() => resetAndRenderBiblio());
-const debouncedHaccp = debounce(() => renderHaccp(), 220);
-
 function showToast(msg) {
   const el = document.getElementById("toast");
   el.textContent = msg;
@@ -1622,132 +1870,345 @@ async function loadCSV(path) {
   return parseCSV(await resp.text());
 }
 
-// ── Initialisation ──
-async function init() {
-  renderScopeGrid();
-  populateScopeSelects();
-  renderLangHint("haccp-lang-hint", null);
-  renderLangHint("rasff-lang-hint", null);
-  renderLangHint("biblio-lang-hint", null);
-  if (window.lucide) lucide.createIcons();
 
-  try {
-    [records, coverage] = await Promise.all([
-      loadCSV("../data/records.csv"),
-      loadCSV("../data/ifs_coverage.csv")
-    ]);
-    for (const c of coverage) {
-      (domainScopes[c.domain] ||= new Set()).add(c.ifs_scope);
-    }
-    for (const r of records) {
-      r._search = normSearch(`${r.title} ${r.domain} ${DOMAIN_LABELS[r.domain] || ""} ${r.reporting_country} ${r.doi} ${r.licence}`);
-      computeEfsaMeta(r);
-    }
-    const domains = [...new Set(records.map(r => r.domain))].sort();
-    const dsel = document.getElementById("biblio-domain");
-    for (const d of domains) dsel.add(new Option(DOMAIN_LABELS[d] || d, d));
-    const ysel = document.getElementById("biblio-year");
-    if (ysel && ysel.options.length <= 1) {
-      const years = [...new Set(records.map(r => (r.published || "").slice(0, 4)).filter(y => /^\d{4}$/.test(y)))].sort().reverse();
-      for (const y of years) ysel.add(new Option(`≥ ${y}`, y));
-    }
-    const tsel = document.getElementById("biblio-type");
-    if (tsel && tsel.options.length <= 1) {
-      const typeCounts = {};
-      for (const r of records) if (r.resource_type) typeCounts[r.resource_type] = (typeCounts[r.resource_type] || 0) + 1;
-      for (const t of Object.keys(typeCounts).sort()) tsel.add(new Option(`${t} (${typeCounts[t]})`, t));
-    }
+// ═════════════════════════════════════════════════════════════════
+// FILTRAGE GLOBAL (moteur commun HACCP / RASFF / EFSA)
+// ═════════════════════════════════════════════════════════════════
+const cName = c => ISO_COUNTRY_FR[c] ? `${ISO_COUNTRY_FR[c]} (${c})` : (c || "?");
+const ymIndex = ym => (+ym.slice(0, 4)) * 12 + (+ym.slice(5, 7)) - 1;
+const fmtInt = n => Number(n).toLocaleString("fr-FR");
 
-    document.getElementById("status-text").textContent = `${records.length} EFSA · RASFF…`;
-    updateCounters();
-    renderBiblio();
+function recordMatchesScope(r) {
+  const ids = [...G.scopes].filter(s => s !== "X");
+  if (!ids.length) return true;
+  const set = r._scopes || domainScopes[r.domain];
+  return set ? ids.some(id => set.has(id)) : false;
+}
 
-    await ensureRasff();
-    document.getElementById("status-dot").classList.remove("loading");
-    document.getElementById("status-text").textContent =
-      `${records.length.toLocaleString("fr-FR")} EFSA · ${rasff.length.toLocaleString("fr-FR")} RASFF`;
-    updateCounters();
-    renderHaccp();
-    selectScope(currentScope); // applique l'état visuel + bannière
-    maybeShowGuide();
-  } catch (e) {
-    document.getElementById("status-text").textContent = "Erreur de chargement";
-    document.getElementById("haccp-report").textContent = "Impossible de charger les CSV : " + e.message;
+function prepRasff() {
+  let maxDate = "", maxYm = "";
+  const years = new Set();
+  for (const n of rasff) {
+    n._scopes = n.ifs_scopes ? n.ifs_scopes.split(";") : ["X"];
+    const low = (n.subject || "").toLowerCase();
+    n._subjectLow = low;
+    n._hz = [];
+    const hzLow = low.replace(/(white|blue|green|noble|surface)[- ]mou?ld([- ]ripened)?/g, ' ');   // type de fromage, pas un danger
+    for (let i = 0; i < HAZARDS.length; i++) if (HAZARDS[i][3].test(hzLow)) n._hz.push(i);
+    n._or = (n.origin_countries || "").split(";").filter(Boolean);
+    n._y = Number(n.year) || 0;
+    n._ym = (n.date || "").slice(0, 7);
+    n._sev = RISK_RANK[(n.risk_decision || "").toLowerCase()] ?? 0;
+    const isoTags = [...n._or, ...(n.notifying_country ? [n.notifying_country] : [])].map(c => "iso:" + c.toLowerCase()).join(" ");
+    n._search = normSearch(`${n.subject} ${n.product_category} ${n.reference} ${n.classification} ${n.risk_decision}`) + " " + isoTags;
+    if (n._y) years.add(n._y);
+    if (n.date > maxDate) maxDate = n.date;
+  }
+  DATA.years = [...years].sort();
+  DATA.maxYear = DATA.years[DATA.years.length - 1] || new Date().getFullYear();
+  DATA.maxDate = maxDate;
+  DATA.maxYm = maxDate.slice(0, 7);
+  DEFAULT_Y0 = DATA.maxYear - 2;
+}
+
+function computeMasks() {
+  const N = rasff.length;
+  if (!FM || FM.length !== N) FM = new Uint16Array(N);
+  const sc = G.scopes, ca = G.cats, hz = G.hz, or = G.orig;
+  const y0 = G.y0, y1 = G.y1;
+  for (let i = 0; i < N; i++) {
+    const n = rasff[i];
+    let m = 0;
+    if (sc.size) { let ok = false; for (const s of n._scopes) if (sc.has(s)) { ok = true; break; } if (!ok) m |= F_SCOPE; }
+    if (ca.size && !ca.has(n.product_category)) m |= F_CAT;
+    if (hz.size) { let ok = false; for (const h of n._hz) if (hz.has(h)) { ok = true; break; } if (!ok) m |= F_HZ; }
+    if (or.size) { let ok = false; for (const c of n._or) if (or.has(c)) { ok = true; break; } if (!ok) m |= F_OR; }
+    if (G.notif && n.notifying_country !== G.notif) m |= F_NOT;
+    if (G.cls && n.classification !== G.cls) m |= F_CLS;
+    if (G.risk && n.risk_decision !== G.risk) m |= F_RISK;
+    if ((y0 && n._y < y0) || (y1 && n._y > y1)) m |= F_YEAR;
+    if (PQ.active && !matchesQuery(PQ, n._search)) m |= F_Q;
+    FM[i] = m;
   }
 }
 
-async function ensureRasff() {
-  if (rasff) return rasff;
-  if (rasffLoading) return rasffLoading;
-  rasffLoading = (async () => {
-    rasff = await loadCSV("../data/rasff_notifications.csv");
-    for (const n of rasff) {
-      n._scopes = n.ifs_scopes ? n.ifs_scopes.split(";") : [];
-      n._subjectLow = (n.subject || "").toLowerCase();
-      const isoTags = [
-        ...(n.origin_countries || "").split(";").filter(Boolean),
-        ...(n.notifying_country ? [n.notifying_country] : [])
-      ].map(c => "iso:" + c.toLowerCase()).join(" ");
-      n._search = normSearch(`${n.subject} ${n.product_category} ${n.reference} ${n.classification} ${n.risk_decision}`) + " " + isoTags;
-    }
-    const years = [...new Set(rasff.map(r => r.year).filter(Boolean))].sort().reverse();
-    const ysel = document.getElementById("rasff-year");
-    for (const y of years) ysel.add(new Option(y, y));
-
-    const classes = [...new Set(rasff.map(r => r.classification).filter(Boolean))].sort();
-    const csel = document.getElementById("rasff-class");
-    for (const c of classes) csel.add(new Option(CLASS_LABELS_FR[c.toLowerCase()] || c, c));
-
-    const risks = [...new Set(rasff.map(r => r.risk_decision).filter(Boolean))].sort();
-    const rsel = document.getElementById("rasff-risk");
-    for (const rk of risks) rsel.add(new Option(RISK_LABELS_FR[rk.toLowerCase()] || rk, rk));
-
-    renderRasff();
-    return rasff;
-  })();
-  return rasffLoading;
+// Lignes passant tous les filtres sauf ceux de `skip` (masque de bits)
+function rowsWhere(skip = 0) {
+  if (!rasff || !FM) return [];
+  const keep = ~skip;
+  const out = [];
+  for (let i = 0; i < rasff.length; i++) if ((FM[i] & keep) === 0) out.push(rasff[i]);
+  return out;
 }
 
-// ── Sélecteur de scope (grille desktop + select mobile + select caché) ──
-function renderScopeGrid() {
-  const grid = document.getElementById("scope-grid");
-  grid.innerHTML = Object.entries(IFS_META).map(([id, m]) => `
-    <button type="button" class="scope-chip ${currentScope === id ? "active" : ""}"
-            data-scope="${id}" onclick="selectScope('${id}')" title="${esc(m.en)}">
-      <span class="scope-num">${id}</span>
-      <span class="scope-name">${esc(m.fr)}</span>
-    </button>
-  `).join("");
+// Compteurs « facettes » : chaque filtre est compté en ignorant ses propres choix
+function facetCounts() {
+  const f = { scope: {}, cat: {}, hz: new Array(HAZARDS.length).fill(0), orig: {}, notif: {}, cls: {}, risk: {} };
+  const inc = (o, k) => { o[k] = (o[k] || 0) + 1; };
+  for (let i = 0; i < rasff.length; i++) {
+    const m = FM[i];
+    if (m & (m - 1)) continue;           // 2 filtres ou plus en échec : ne compte nulle part
+    const n = rasff[i];
+    if (m === 0 || m === F_SCOPE) for (const s of n._scopes) inc(f.scope, s);
+    if (m === 0 || m === F_CAT) inc(f.cat, n.product_category || "");
+    if (m === 0 || m === F_HZ) for (const h of n._hz) f.hz[h]++;
+    if (m === 0 || m === F_OR) for (const c of n._or) inc(f.orig, c);
+    if (m === 0 || m === F_NOT) inc(f.notif, n.notifying_country || "");
+    if (m === 0 || m === F_CLS) inc(f.cls, n.classification || "");
+    if (m === 0 || m === F_RISK) inc(f.risk, n.risk_decision || "");
+  }
+  return f;
 }
 
-function populateScopeSelects() {
-  const opts = Object.entries(IFS_META).map(([id, m]) =>
-    `<option value="${id}" ${currentScope === id ? "selected" : ""}>Scope ${id} — ${esc(m.fr)}</option>`
-  ).join("");
-  const mobile = document.getElementById("scope-select-mobile");
-  if (mobile) mobile.innerHTML = `<option value="">Tous les scopes (vue globale)</option>` + opts;
+const debounce2 = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+const debouncedRefresh = debounce2(() => refresh(), 220);
+function onQueryInput() { G.q = document.getElementById("g-q").value; debouncedRefresh(); }
+
+// ── Pipeline principal ──
+function refresh() {
+  PQ = parseBilingualQuery(G.q);
+  if (rasff) computeMasks();
+  syncURL();
+  renderAll();
 }
 
-function selectScope(id) {
-  currentScope = id || "";
-  document.querySelectorAll(".scope-chip").forEach(btn => {
-    btn.classList.toggle("active", btn.dataset.scope === currentScope);
+function renderAll() {
+  keepFocus(() => {
+    renderLangHint("g-lang-hint", PQ);
+    if (rasff) renderFilterBar(); else renderScopeGrid({});
+    updateCounters();
+    if (currentTab === "haccp") renderHaccp();
+    else if (currentTab === "rasff") renderRasff();
+    else renderBiblio();
   });
-  const mob = document.getElementById("scope-select-mobile");
-  if (mob) mob.value = currentScope;
-  const clearBtn = document.getElementById("clear-scope-btn");
-  if (clearBtn) clearBtn.style.opacity = currentScope ? "1" : "0.45";
+  if (window.lucide) lucide.createIcons();
+}
 
-  const banner = document.getElementById("active-scope-banner");
-  if (currentScope && IFS_META[currentScope]) {
-    banner.innerHTML = `Périmètre actif : <span class="badge badge-indigo">Scope ${currentScope} — ${esc(IFS_META[currentScope].fr)}</span>`;
-  } else {
-    banner.innerHTML = `Périmètre actif : <span class="badge badge-neutral">Tous les 11 scopes IFS</span>`;
+function keepFocus(fn) {
+  const a = document.activeElement;
+  const act = a && a.dataset ? a.dataset.act : null, v = a && a.dataset ? a.dataset.v : null;
+  fn();
+  if (act && v != null) {
+    const el = document.querySelector(`[data-act="${act}"][data-v="${CSS.escape(v)}"]`);
+    if (el) el.focus({ preventScroll: true });
   }
-  updateCounters();
-  if (currentTab === "haccp") renderHaccp();
-  if (currentTab === "rasff") resetAndRenderRasff();
-  if (currentTab === "biblio") resetAndRenderBiblio();
+}
+
+// ── Barre de filtres ──
+function fillSelect(id, placeholder, entries, selected) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.innerHTML = `<option value="">${esc(placeholder)}</option>` +
+    entries.map(([v, label]) => `<option value="${esc(v)}" ${v === selected ? "selected" : ""}>${esc(label)}</option>`).join("");
+}
+
+function renderFilterBar() {
+  {
+    FACETS = facetCounts();
+    renderScopeGrid(FACETS.scope);
+
+    // dangers
+    const order = [...HAZARDS.keys()].sort((a, b) => FACETS.hz[b] - FACETS.hz[a]);
+    const vis = order.filter((h, i) => hzExpanded || i < 10 || G.hz.has(h));
+    document.getElementById("hz-chips").innerHTML = vis.map(h => `
+      <button type="button" class="hz-chip ${G.hz.has(h) ? "active" : ""} ${FACETS.hz[h] === 0 && !G.hz.has(h) ? "zero" : ""}"
+        data-act="hz" data-v="${h}" aria-pressed="${G.hz.has(h)}" title="${esc(HAZARDS[h][0])}">
+        <i class="${HAZARDS[h][2]}"></i>${esc(HZ_SHORT[h])}<b>${fmtInt(FACETS.hz[h])}</b>
+      </button>`).join("");
+    const tg = document.getElementById("hz-toggle");
+    tg.textContent = hzExpanded ? "Réduire" : `Tout afficher (${HAZARDS.length})`;
+
+    // catégories (cumulables)
+    const cats = Object.entries(FACETS.cat).filter(([c]) => c && !G.cats.has(c)).sort((a, b) => b[1] - a[1])
+      .map(([c, n]) => [c, `${catFr(c)} · ${fmtInt(n)}`]);
+    fillSelect("g-cat", "＋ Ajouter une catégorie…", cats, "");
+    // origines (cumulables)
+    const ors = Object.entries(FACETS.orig).filter(([c]) => !G.orig.has(c)).sort((a, b) => b[1] - a[1])
+      .map(([c, n]) => [c, `${cName(c)} · ${fmtInt(n)}`]);
+    fillSelect("g-orig", "＋ Ajouter un pays d'origine…", ors, "");
+    // simples
+    const nots = Object.entries(FACETS.notif).filter(([c]) => c).sort((a, b) => b[1] - a[1]).map(([c, n]) => [c, `${cName(c)} · ${fmtInt(n)}`]);
+    fillSelect("g-notif", "Tous les notifiants", nots, G.notif);
+    const cls = Object.entries(FACETS.cls).filter(([c]) => c).sort((a, b) => b[1] - a[1]).map(([c, n]) => [c, `${CLASS_LABELS_FR[c.toLowerCase()] || c} · ${fmtInt(n)}`]);
+    fillSelect("g-cls", "Tous les types", cls, G.cls);
+    const rks = RISK_ORDER.filter(r => FACETS.risk[r] || G.risk === r).map(r => [r, `${RISK_LABELS_FR[r] || r} · ${fmtInt(FACETS.risk[r] || 0)}`]);
+    fillSelect("g-risk", "Toutes les décisions", rks, G.risk);
+
+    // période
+    const y0 = document.getElementById("g-y0"), y1 = document.getElementById("g-y1");
+    if (!y0.options.length) {
+      const lab = y => y < 2020 ? `${y} (peu de données)` : String(y);
+      y0.innerHTML = `<option value="0">Début</option>` + DATA.years.map(y => `<option value="${y}">${lab(y)}</option>`).join("");
+      y1.innerHTML = `<option value="0">Fin</option>` + DATA.years.map(y => `<option value="${y}">${lab(y)}</option>`).join("");
+    }
+    y0.value = String(G.y0); y1.value = String(G.y1);
+    document.querySelectorAll("[data-preset]").forEach(b => {
+      const k = Number(b.dataset.preset);
+      const want = k === 0 ? [0, 0] : [DATA.maxYear - k + 1, 0];
+      b.classList.toggle("active", G.y0 === want[0] && G.y1 === want[1]);
+    });
+
+    renderActiveBar();
+  }
+}
+
+function pill(kind, text, k, v) {
+  return `<span class="pill"><small>${esc(kind)}</small>${esc(text)}<button type="button" data-act="rm" data-k="${k}" data-v="${esc(v)}" aria-label="Retirer le filtre ${esc(text)}">×</button></span>`;
+}
+
+function renderActiveBar() {
+  const P = [];
+  for (const s of G.scopes) P.push(pill("Scope", s === "X" ? "Hors scopes IFS" : `${s} · ${IFS_META[s].fr}`, "scope", s));
+  if (G.q) P.push(pill("Recherche", G.q, "q", ""));
+  if (currentTab !== "biblio") {
+    if (G.y0 || G.y1) P.push(pill("Période", `${G.y0 || "début"} → ${G.y1 || DATA.maxYear}`, "period", ""));
+    for (const h of G.hz) P.push(pill("Danger", HZ_SHORT[h], "hz", h));
+    for (const c of G.cats) P.push(pill("Produit", catFr(c), "cat", c));
+    for (const c of G.orig) P.push(pill("Origine", cName(c), "orig", c));
+    if (G.notif) P.push(pill("Notifiant", cName(G.notif), "notif", ""));
+    if (G.cls) P.push(pill("Type", CLASS_LABELS_FR[G.cls.toLowerCase()] || G.cls, "cls", ""));
+    if (G.risk) P.push(pill("Décision", RISK_LABELS_FR[G.risk] || G.risk, "risk", ""));
+  }
+  const nR = rasff ? rowsWhere(0).length : null;
+  const nE = records.length ? records.filter(r => recordMatchesScope(r)).length : null;
+  const count = currentTab === "biblio"
+    ? `${nE == null ? "…" : fmtInt(nE)} réf. EFSA dans le périmètre`
+    : `${nR == null ? "…" : fmtInt(nR)} notifications RASFF`;
+  document.getElementById("active-bar").innerHTML =
+    `<span class="count">${count}</span>${P.length ? P.join("") : `<span class="hint-empty">Aucun filtre actif — vue globale</span>`}
+     <span style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap">
+       <button type="button" class="btn btn-ghost btn-sm" onclick="resetAll()"><i data-lucide="rotate-ccw" style="width:14px;height:14px"></i> Réinitialiser</button>
+       <button type="button" class="btn btn-secondary btn-sm" onclick="copyLink()"><i data-lucide="link" style="width:14px;height:14px"></i> Copier le lien</button>
+     </span>`;
+}
+
+// ── Scopes ──
+function renderScopeGrid(counts) {
+  const grid = document.getElementById("scope-grid");
+  const tile = (id, fr, en, note, extra) => {
+    const on = G.scopes.has(id);
+    const n = counts && counts[id] != null ? fmtInt(counts[id]) : (rasff ? "0" : "…");
+    return `<button type="button" class="scope-chip ${on ? "active" : ""} ${extra ? "extra" : ""}" data-act="scope" data-v="${id}" aria-pressed="${on}" title="${esc(en)}">
+      <span class="scope-num">${extra ? "∅" : id}</span>
+      <span class="scope-name">${esc(fr)}${note ? `<span class="scope-note">${esc(note)}</span>` : ""}</span>
+      <span class="scope-n" title="Notifications RASFF correspondant à vos filtres">${n}</span>
+    </button>`;
+  };
+  grid.innerHTML = Object.entries(IFS_META).map(([id, m]) => tile(id, m.fr, m.en, SCOPE_NOTE[id], false)).join("") +
+    tile("X", "Hors scopes IFS", "Not covered by IFS Food product scopes", SCOPE_NOTE.X, true);
+  const banner = document.getElementById("active-scope-banner");
+  banner.innerHTML = G.scopes.size
+    ? `Périmètre actif : ${[...G.scopes].map(s => `<span class="badge badge-indigo">${s === "X" ? "Hors scopes" : "Scope " + s}</span>`).join(" ")}`
+    : `Périmètre actif : <span class="badge badge-neutral">Tous les scopes IFS</span>`;
+  const clr = document.getElementById("clear-scope-btn");
+  if (clr) clr.style.opacity = G.scopes.size ? "1" : "0.45";
+}
+function clearScopes() { G.scopes.clear(); refresh(); }
+
+function updateCounters() {
+  if (records.length) document.getElementById("badge-biblio").textContent = fmtInt(records.filter(r => recordMatchesScope(r)).length);
+  if (rasff) document.getElementById("badge-rasff").textContent = fmtInt(rowsWhere(0).length);
+}
+
+// ── Actions (délégation d'événements) ──
+function toggleSet(set, v) { if (set.has(v)) set.delete(v); else set.add(v); }
+function handleAct(d, e) {
+  switch (d.act) {
+    case "scope": toggleSet(G.scopes, d.v); break;
+    case "hz": toggleSet(G.hz, Number(d.v)); break;
+    case "orig": toggleSet(G.orig, d.v); break;
+    case "cat": toggleSet(G.cats, MX_CATS[Number(d.v)] ?? d.v); break;
+    case "risk": G.risk = G.risk === d.v ? "" : d.v; break;
+    case "cls": G.cls = G.cls === d.v ? "" : d.v; break;
+    case "year": { const y = Number(d.v); if (G.y0 === y && G.y1 === y) { G.y0 = DEFAULT_Y0; G.y1 = 0; } else { G.y0 = y; G.y1 = y; } break; }
+    case "heat": G.hz = new Set([Number(d.h)]); G.y0 = Number(d.y); G.y1 = Number(d.y); showToast(`${HZ_SHORT[d.h]} · ${d.y}`); break;
+    case "mx": G.hz = new Set([Number(d.h)]); G.cats = new Set([MX_CATS[Number(d.c)]]); showToast(`${HZ_SHORT[d.h]} × ${catFr(MX_CATS[Number(d.c)])}`); break;
+    case "rm": removeFilter(d.k, d.v); break;
+    case "open": if (e.target.closest("a")) return; openDetail(Number(d.i)); return;
+    case "sort": sortRasff(d.v); return;
+    default: return;
+  }
+  refresh();
+}
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]");
+  if (el) handleAct(el.dataset, e);
+});
+document.addEventListener("keydown", e => {
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches("tr[data-act],svg [data-act],.click-row,.emerg-row")) {
+    e.preventDefault(); handleAct(e.target.dataset, e);
+  }
+});
+
+function removeFilter(k, v) {
+  if (k === "scope") G.scopes.delete(v);
+  else if (k === "hz") G.hz.delete(Number(v));
+  else if (k === "cat") G.cats.delete(v);
+  else if (k === "orig") G.orig.delete(v);
+  else if (k === "notif") G.notif = "";
+  else if (k === "cls") G.cls = "";
+  else if (k === "risk") G.risk = "";
+  else if (k === "period") { G.y0 = 0; G.y1 = 0; }
+  else if (k === "q") { G.q = ""; document.getElementById("g-q").value = ""; }
+}
+function resetAll() {
+  G.scopes.clear(); G.cats.clear(); G.hz.clear(); G.orig.clear();
+  G.notif = G.cls = G.risk = ""; G.q = ""; G.y0 = DEFAULT_Y0; G.y1 = 0;
+  document.getElementById("g-q").value = "";
+  refresh();
+}
+function addFacet(kind, sel) {
+  const v = sel.value; if (!v) return;
+  (kind === "cat" ? G.cats : G.orig).add(v);
+  refresh();
+}
+function setNotif(v) { G.notif = v; refresh(); }
+function setSimple(k, v) { G[k] = v; refresh(); }
+function onPeriodChange() {
+  let a = Number(document.getElementById("g-y0").value), b = Number(document.getElementById("g-y1").value);
+  if (a && b && b < a) [a, b] = [b, a];
+  G.y0 = a; G.y1 = b; refresh();
+}
+function setPreset(k) { G.y0 = k === 0 ? 0 : DATA.maxYear - k + 1; G.y1 = 0; refresh(); }
+function toggleHzAll() { hzExpanded = !hzExpanded; renderFilterBar(); if (window.lucide) lucide.createIcons(); }
+
+// ── URL partageable ──
+function syncURL() {
+  if (!rasff) return;
+  const p = new URLSearchParams();
+  if (currentTab !== "haccp") p.set("t", currentTab);
+  if (G.scopes.size) p.set("s", [...G.scopes].join(","));
+  if (G.cats.size) p.set("c", [...G.cats].join("|"));
+  if (G.hz.size) p.set("h", [...G.hz].join(","));
+  if (G.orig.size) p.set("o", [...G.orig].join(","));
+  if (G.notif) p.set("n", G.notif);
+  if (G.cls) p.set("cl", G.cls);
+  if (G.risk) p.set("rk", G.risk);
+  if (G.y0 !== DEFAULT_Y0) p.set("y0", G.y0);
+  if (G.y1) p.set("y1", G.y1);
+  if (G.q) p.set("q", G.q);
+  const s = p.toString();
+  try { history.replaceState(null, "", s ? "#" + s : location.pathname + location.search); } catch (_) { /* file:// */ }
+}
+function readURL() {
+  const p = new URLSearchParams((location.hash || "").replace(/^#/, ""));
+  const t = p.get("t"); if (["haccp", "rasff", "biblio"].includes(t)) currentTab = t;
+  const csv = k => (p.get(k) || "").split(",").filter(Boolean);
+  for (const s of csv("s")) if (IFS_META[s] || s === "X") G.scopes.add(s);
+  for (const c of (p.get("c") || "").split("|").filter(Boolean)) G.cats.add(c);
+  for (const h of csv("h")) { const i = Number(h); if (Number.isInteger(i) && i >= 0 && i < HAZARDS.length) G.hz.add(i); }
+  for (const o of csv("o")) if (/^[A-Z]{2}$/.test(o)) G.orig.add(o);
+  G.notif = /^[A-Z]{2}$/.test(p.get("n") || "") ? p.get("n") : "";
+  G.cls = p.get("cl") || ""; G.risk = p.get("rk") || "";
+  urlY0 = p.has("y0") ? Number(p.get("y0")) || 0 : null;
+  G.y1 = Number(p.get("y1")) || 0;
+  G.q = (p.get("q") || "").slice(0, 200);
+  document.getElementById("g-q").value = G.q;
+}
+async function copyLink() {
+  syncURL();
+  try { await navigator.clipboard.writeText(location.href); showToast("Lien copié : il restitue exactement votre vue"); }
+  catch { showToast("Copiez l'adresse du navigateur (Ctrl+L, Ctrl+C)"); }
 }
 
 function showTab(name) {
@@ -1758,286 +2219,454 @@ function showTab(name) {
     btn.classList.toggle("active", t === name);
     btn.setAttribute("aria-selected", t === name ? "true" : "false");
   }
-  if (name === "haccp") renderHaccp();
-  if (name === "rasff") ensureRasff().then(() => renderRasff());
-  if (name === "biblio") renderBiblio();
+  document.querySelectorAll(".rasff-only").forEach(el => el.classList.toggle("hidden-tab", name === "biblio"));
+  if (rasff || name === "biblio") { syncURL(); renderAll(); }
 }
 
-function updateCounters() {
-  if (!records.length) return;
-  const nBib = records.filter(r => recordMatchesScope(r, currentScope)).length;
-  document.getElementById("badge-biblio").textContent = nBib.toLocaleString("fr-FR");
-  if (rasff) {
-    const nRas = currentScope ? rasff.filter(n => n._scopes.includes(currentScope)).length : rasff.length;
-    document.getElementById("badge-rasff").textContent = nRas.toLocaleString("fr-FR");
-  }
+// ═════════════════════════════════════════════════════════════════
+// BRIQUES SVG
+// ═════════════════════════════════════════════════════════════════
+let MX_CATS = [];
+function niceMax(v) {
+  if (v <= 0) return 1;
+  const p = Math.pow(10, Math.floor(Math.log10(v)));
+  for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= v) return m * p;
+  return 10 * p;
+}
+const shorten = (s, n) => s.length > n ? s.slice(0, n - 1) + "…" : s;
+
+// Carte thermique générique : o = {rows:[{label,full,sel,attr}], cols:[{label,sel,dim,attr}], val(r,c), cellAttr(r,c), title(r,c), labelW, cw, ch, rot}
+function heatmap(o) {
+  const lw = o.labelW, cw = o.cw, ch = o.ch, top = o.rot ? 92 : 30;
+  const W = lw + o.cols.length * cw + 8, H = top + o.rows.length * ch + 6;
+  let max = 0;
+  for (let r = 0; r < o.rows.length; r++) for (let c = 0; c < o.cols.length; c++) max = Math.max(max, o.val(r, c));
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria)}">`;
+  o.cols.forEach((c, i) => {
+    const x = lw + i * cw + cw / 2;
+    if (o.rot) s += `<text class="hm-ax ${c.sel ? "sel" : ""}" ${c.attr || ""} transform="translate(${x - 4},${top - 8}) rotate(-38)" text-anchor="start"><title>${esc(c.full || c.label)}</title>${esc(c.label)}</text>`;
+    else s += `<text class="hm-ax" ${c.attr || ""} x="${x}" y="${top - 10}" text-anchor="middle" ${c.sel ? 'style="fill:var(--orange)"' : ""}>${esc(c.label)}</text>`;
+  });
+  o.rows.forEach((r, ri) => {
+    const y = top + ri * ch;
+    s += `<text class="hm-lbl ${r.sel ? "sel" : ""}" ${r.attr || ""} x="${lw - 8}" y="${y + ch / 2 + 4}" text-anchor="end"><title>${esc(r.full || r.label)}</title>${esc(r.label)}</text>`;
+    o.cols.forEach((c, ci) => {
+      const v = o.val(ri, ci);
+      const p = v ? Math.round(10 + 90 * Math.sqrt(v / max)) : 0;
+      const fill = v ? `color-mix(in srgb, var(--orange) ${p}%, var(--card-alt))` : "var(--card-alt)";
+      const sel = r.sel && (o.cellSel ? o.cellSel(ri, ci) : true);
+      s += `<rect class="hm-cell ${sel && v ? "sel" : ""} ${c.dim ? "dim" : ""}" ${v ? `tabindex="0" ${o.cellAttr(ri, ci)}` : ""} x="${lw + ci * cw + 1}" y="${y + 1}" width="${cw - 2}" height="${ch - 2}" rx="5" style="fill:${fill};${v ? "" : "opacity:.5;cursor:default"}"><title>${esc(o.title(ri, ci))}</title></rect>`;
+      if (v) s += `<text class="hm-val" x="${lw + ci * cw + cw / 2}" y="${y + ch / 2 + 4}" text-anchor="middle" style="fill:${p > 55 ? "#fff" : "var(--text-2)"}">${fmtInt(v)}</text>`;
+    });
+  });
+  return { svg: s + "</svg>", max };
 }
 
-// ── Détection des dangers ──
+// ═════════════════════════════════════════════════════════════════
+// MODULE 1 — SYNTHÈSE & GRAPHIQUES
+// ═════════════════════════════════════════════════════════════════
 function detectHazards(rows) {
   const found = new Map();
   for (const r of rows) {
-    const low = r._subjectLow || (r.subject || "").toLowerCase();
-    for (const [name, cat, cls, re] of HAZARDS) {
-      if (re.test(low)) {
-        let cur = found.get(name);
-        if (!cur) { cur = { name, cat, cls, n: 0, serious: 0, examples: [] }; found.set(name, cur); }
-        cur.n++;
-        if ((r.risk_decision || "").toLowerCase() === "serious") cur.serious++;
-        if (cur.examples.length < 2) cur.examples.push(`${r.subject} (${r.reference})`);
-      }
+    for (const i of r._hz) {
+      let cur = found.get(i);
+      if (!cur) { const [name, cat, cls] = HAZARDS[i]; cur = { i, name, cat, cls, n: 0, serious: 0, examples: [] }; found.set(i, cur); }
+      cur.n++;
+      if (r._sev === 5) cur.serious++;
+      if (cur.examples.length < 2) cur.examples.push(`${r.subject} (${r.reference})`);
     }
   }
   return [...found.values()].sort((a, b) => b.n - a.n);
 }
 
-// ═════════════════════════════════════════════════════════════════
-// MODULE 1 — SYNTHÈSE & RAPPORT HACCP
-// ═════════════════════════════════════════════════════════════════
 function renderHaccp() {
   if (!records.length) return;
-  const scope = currentScope;
-  const qRaw = document.getElementById("haccp-q").value.trim();
-  const parsedQ = parseBilingualQuery(qRaw);
-  renderLangHint("haccp-lang-hint", parsedQ);
-  const q = qRaw;
-  const yearFrom = Number(document.getElementById("haccp-year-from").value || 0);
-  const meta = scope ? IFS_META[scope] : null;
+  const q = G.q.trim();
+  const parsedQ = PQ;
+  const scopeIds = [...G.scopes];
+  const efsaModeSel = document.getElementById("haccp-efsa-mode-sel").value;
 
-  const rasffRows = (rasff || []).filter(n =>
-    (!scope || n._scopes.includes(scope)) &&
-    (!yearFrom || Number(n.year) >= yearFrom) &&
-    matchesQuery(parsedQ, n._search)
-  );
-
-  const scopeRecords = records.filter(r => recordMatchesScope(r, scope));
-  const efsaModeSel = document.getElementById("haccp-efsa-mode-sel") ? document.getElementById("haccp-efsa-mode-sel").value : "auto";
+  // ── EFSA (inchangé dans sa logique : direct → lié → repli) ──
+  const scopeRecords = records.filter(r => recordMatchesScope(r));
   let biblioRows, biblioMode = "scope", linkedHazards = [];
-  if (!q) {
-    biblioRows = scopeRecords;
-  } else {
+  if (!q) biblioRows = scopeRecords;
+  else {
     const direct = scopeRecords.filter(r => matchesQuery(parsedQ, r._search));
-    if (direct.length) {
-      biblioRows = direct;
-      biblioMode = "direct";
-    } else {
+    if (direct.length) { biblioRows = direct; biblioMode = "direct"; }
+    else {
       linkedHazards = queryHazardKeys(q);
-      const linked = linkedHazards.length
-        ? scopeRecords.filter(r => linkedHazards.some(k => r._hazardKeys.has(k)))
-        : [];
-      if (linked.length && efsaModeSel !== "direct") {
-        biblioRows = linked;
-        biblioMode = "linked";
-      } else if (efsaModeSel === "auto" && !linked.length) {
-        biblioRows = scopeRecords;
-        biblioMode = "fallback";
-      } else {
-        biblioRows = [];
-        biblioMode = "empty";
-      }
+      const linked = linkedHazards.length ? scopeRecords.filter(r => linkedHazards.some(k => r._hazardKeys.has(k))) : [];
+      if (linked.length && efsaModeSel !== "direct") { biblioRows = linked; biblioMode = "linked"; }
+      else if (efsaModeSel === "auto" && !linked.length) { biblioRows = scopeRecords; biblioMode = "fallback"; }
+      else { biblioRows = []; biblioMode = "empty"; }
     }
   }
   biblioRows = [...biblioRows].sort((a, b) => (b.published || "").localeCompare(a.published || ""));
+  renderEfsaNote(q, biblioRows, biblioMode, linkedHazards, scopeRecords, scopeIds);
+  renderEfsaTop(q, parsedQ, biblioRows, biblioMode, linkedHazards);
 
-  const efsaModeEl = document.getElementById("haccp-efsa-mode");
-  if (efsaModeEl) {
-    if (!q) {
-      if (scope) {
-        efsaModeEl.style.display = "";
-        efsaModeEl.classList.remove("translated");
-        efsaModeEl.innerHTML = `<strong>Périmètre EFSA :</strong> ${biblioRows.length.toLocaleString("fr-FR")} référence(s) rattachée(s) à ce scope (domaines d'occurrence + mots-clés du titre, rattachement indicatif).`;
-      } else {
-        efsaModeEl.innerHTML = "";
-        efsaModeEl.style.display = "none";
-      }
-    } else {
-      efsaModeEl.style.display = "";
-      const hazardLabels = linkedHazards.map(k => HAZARD_LABELS_FR[k] || k).join(", ");
-      if (biblioMode === "direct") {
-        efsaModeEl.classList.remove("translated");
-        efsaModeEl.innerHTML = `<strong>Filtre EFSA :</strong> ${biblioRows.length.toLocaleString("fr-FR")} dataset(s) du périmètre dont le titre/domaine/pays correspond à « ${esc(q)} ».`;
-      } else if (biblioMode === "linked") {
-        efsaModeEl.classList.add("translated");
-        efsaModeEl.innerHTML = `<strong>Aucun titre EFSA ne contient directement « ${esc(q)} » :</strong> affichage de ${biblioRows.length.toLocaleString("fr-FR")} référence(s) transversale(s) du périmètre liées aux dangers associés (${esc(hazardLabels)}).`;
-      } else if (biblioMode === "empty") {
-        efsaModeEl.classList.remove("translated");
-        efsaModeEl.innerHTML = `<strong>Mode strict :</strong> aucun dataset EFSA ne correspond à « ${esc(q)} » sur ce périmètre (${scopeRecords.length.toLocaleString("fr-FR")} références au total). Passez en mode « Auto » pour voir les références liées au périmètre.`;
-      } else {
-        efsaModeEl.classList.remove("translated");
-        efsaModeEl.innerHTML = `<strong>Aucun dataset EFSA ne correspond à « ${esc(q)} » sur ce périmètre :</strong> affichage des ${biblioRows.length.toLocaleString("fr-FR")} références clés du périmètre (non filtrées) comme appui documentaire.`;
+  if (!rasff) {
+    document.getElementById("haccp-report").textContent = "Chargement des 34 000 alertes RASFF…";
+    return;
+  }
+
+  // ── RASFF : jeux de lignes ──
+  const rows = rowsWhere(0);
+  const serious = rows.filter(n => n._sev === 5).length;
+  const seriousPct = rows.length ? Math.round(serious / rows.length * 100) : 0;
+  const hzRows = rowsWhere(F_HZ);
+  const hazards = detectHazards(hzRows);
+  const hzSel = detectHazards(rows);
+  const orRows = rowsWhere(F_OR);
+  const byOrigin = {}, byOriginSerious = {};
+  for (const n of orRows) for (const c of n._or) { byOrigin[c] = (byOrigin[c] || 0) + 1; if (n._sev === 5) byOriginSerious[c] = (byOriginSerious[c] || 0) + 1; }
+  const topOrigAll = Object.entries(byOrigin).sort((a, b) => b[1] - a[1]);
+  const byCat = {};
+  for (const n of rows) if (n.product_category) byCat[n.product_category] = (byCat[n.product_category] || 0) + 1;
+  const topCats = Object.entries(byCat).sort((a, b) => b[1] - a[1]).slice(0, 4);
+  const byYear = {};
+  for (const n of rows) if (n._y) byYear[n._y] = (byYear[n._y] || 0) + 1;
+
+  renderKpis(rows, serious, seriousPct, hzSel, biblioRows, biblioMode, q);
+  renderHeat();
+  renderHazBars(hazards);
+  renderOrigins(topOrigAll, byOriginSerious);
+  renderTrend();
+  renderSeason(rows);
+  renderGravity();
+  renderClassBars();
+  renderMatrix();
+  renderEmerging();
+
+  const topOrig = topOrigAll.filter(([c]) => !G.orig.size || G.orig.has(c)).slice(0, 7);
+  buildMarkdownReport({ q, parsedQ, rasffRows: rows, seriousCount: serious, seriousPct, hazards: hzSel, topOrig, topCats, byYear, biblioRows, topBiblio: topBiblioList(q, parsedQ, biblioRows, linkedHazards), biblioMode, linkedHazards });
+  if (window.lucide) lucide.createIcons();
+}
+
+function renderKpis(rows, serious, seriousPct, hzSel, biblioRows, biblioMode, q) {
+  let deltaHtml = "";
+  if (G.y0) {
+    const end = G.y1 || DATA.maxYear, span = end - G.y0 + 1;
+    const pStart = G.y0 - span;
+    if (pStart >= 2020) {
+      let prev = 0;
+      for (let i = 0; i < rasff.length; i++) if ((FM[i] & ~F_YEAR) === 0 && rasff[i]._y >= pStart && rasff[i]._y < G.y0) prev++;
+      if (prev > 0) {
+        const pct = Math.round((rows.length - prev) / prev * 100);
+        deltaHtml = `<span class="kpi-delta ${pct > 3 ? "up" : pct < -3 ? "down" : "flat"}" title="Par rapport aux ${span} année(s) précédente(s) (${fmtInt(prev)} notifications)">${pct > 0 ? "▲ +" : pct < 0 ? "▼ " : "= "}${pct}%</span>`;
       }
     }
   }
-
-  const seriousCount = rasffRows.filter(n => (n.risk_decision || "").toLowerCase() === "serious").length;
-  const seriousPct = rasffRows.length ? Math.round((seriousCount / rasffRows.length) * 100) : 0;
-  const hazards = detectHazards(rasffRows);
+  const topH = hzSel[0], topO = (() => {
+    const c = {}; for (const n of rows) for (const o of n._or) c[o] = (c[o] || 0) + 1;
+    const e = Object.entries(c).sort((a, b) => b[1] - a[1])[0]; return e;
+  })();
   const totalBytes = biblioRows.reduce((s, r) => s + Number(r.size_bytes || 0), 0);
-  const efsaKpiSub = !q
-    ? `${fmtSize(totalBytes)} de données scientifiques`
-    : biblioMode === "direct"
-      ? `${biblioRows.length} correspondance(s) directe(s) · ${fmtSize(totalBytes)}`
-      : biblioMode === "linked"
-        ? `Réf. transversales liées aux dangers · ${fmtSize(totalBytes)}`
-        : biblioMode === "empty"
-          ? `Mode strict : 0 correspondance directe`
-          : `Aucune correspondance directe · ${fmtSize(totalBytes)} du périmètre`;
-
+  const periodTxt = G.y0 || G.y1 ? `${G.y0 || "début"} → ${G.y1 || DATA.maxYear}` : `2016–${DATA.maxYear} (dense dès 2020)`;
   document.getElementById("haccp-kpis").innerHTML = `
     <div class="kpi">
       <div class="kpi-top"><span>Notifications RASFF</span><i data-lucide="siren" style="width:15px;height:15px"></i></div>
-      <div class="kpi-value">${rasff ? rasffRows.length.toLocaleString("fr-FR") : "…"}</div>
-      <div class="kpi-sub">${yearFrom ? `Depuis ${yearFrom}` : "2016–2026"}${q ? ` · filtre « ${esc(q)} »` : ""}</div>
+      <div class="kpi-value">${fmtInt(rows.length)}${deltaHtml}</div>
+      <div class="kpi-sub">${esc(periodTxt)}${q ? ` · « ${esc(q)} »` : ""}</div>
     </div>
     <div class="kpi red">
-      <div class="kpi-top"><span>Décisions « Serious Risk »</span><i data-lucide="flame" style="width:15px;height:15px"></i></div>
-      <div class="kpi-value">${rasff ? seriousCount.toLocaleString("fr-FR") : "…"}</div>
-      <div class="kpi-sub">${seriousPct}% des notifications du périmètre</div>
+      <div class="kpi-top"><span>Décisions « serious »</span><i data-lucide="flame" style="width:15px;height:15px"></i></div>
+      <div class="kpi-value">${fmtInt(serious)}</div>
+      <div class="kpi-sub">${seriousPct}% des notifications du filtre</div>
     </div>
     <div class="kpi purple">
-      <div class="kpi-top"><span>Familles de dangers</span><i data-lucide="biohazard" style="width:15px;height:15px"></i></div>
-      <div class="kpi-value">${hazards.length}</div>
-      <div class="kpi-sub">${hazards[0] ? `1er signal : ${esc(hazards[0].name)}` : "Aucun signal détecté"}</div>
+      <div class="kpi-top"><span>Danger n°1</span><i data-lucide="biohazard" style="width:15px;height:15px"></i></div>
+      <div class="kpi-name">${topH ? esc(HZ_SHORT[topH.i]) : "—"}</div>
+      <div class="kpi-sub">${topH ? `${fmtInt(topH.n)} notifications · ${rows.length ? Math.round(topH.n / rows.length * 100) : 0}% du filtre` : "Aucun signal détecté"}</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-top"><span>Origine n°1</span><i data-lucide="globe" style="width:15px;height:15px"></i></div>
+      <div class="kpi-name">${topO ? esc(cName(topO[0])) : "—"}</div>
+      <div class="kpi-sub">${topO ? `${fmtInt(topO[1])} notifications` : "Origine non renseignée"}</div>
     </div>
     <div class="kpi blue">
       <div class="kpi-top"><span>Datasets EFSA reliés</span><i data-lucide="book-open" style="width:15px;height:15px"></i></div>
-      <div class="kpi-value">${biblioRows.length.toLocaleString("fr-FR")}</div>
-      <div class="kpi-sub">${efsaKpiSub}</div>
-    </div>
-  `;
+      <div class="kpi-value">${fmtInt(biblioRows.length)}</div>
+      <div class="kpi-sub">${!q ? `${fmtSize(totalBytes)} de données scientifiques` : biblioMode === "direct" ? `${biblioRows.length} correspondance(s) directe(s)` : biblioMode === "linked" ? "Références transversales liées aux dangers" : biblioMode === "empty" ? "Mode strict : 0 correspondance" : "Aucune correspondance directe"}</div>
+    </div>`;
+}
 
-  const barsEl = document.getElementById("haccp-hazards-bars");
-  if (!rasff) {
-    barsEl.innerHTML = `<div class="empty-state">Chargement des 34 044 alertes RASFF…</div>`;
-  } else if (!hazards.length) {
-    barsEl.innerHTML = `<div class="empty-state"><h4>Aucun danger identifié sur ce filtre</h4>Essayez un terme plus général (FR ou EN) ou élargissez la période.</div>`;
-  } else {
-    const maxN = hazards[0].n || 1;
-    const badgeMap = { bio: "badge-danger", chem: "badge-warning", alg: "badge-indigo", phys: "badge-info" };
-    barsEl.innerHTML = hazards.slice(0, 10).map(h => `
-      <div class="bar-row">
-        <div class="bar-head">
-          <span style="font-weight:600;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-            <span class="badge ${badgeMap[h.cls]}">${esc(h.cat)}</span>${esc(h.name)}
-          </span>
-          <span style="font-size:12px;color:var(--text-2);white-space:nowrap;">
-            <strong>${h.n}</strong>${h.serious ? ` · <span style="color:var(--red)">${h.serious} serious</span>` : ""}
-          </span>
-        </div>
-        <div class="bar-track"><div class="bar-fill ${h.cls}" style="width:${Math.max(3, Math.round((h.n / maxN) * 100))}%"></div></div>
+function renderHeat() {
+  const base = rowsWhere(F_HZ | F_YEAR);
+  const years = DATA.years.filter(y => y >= 2020);
+  const grid = HAZARDS.map(() => ({}));
+  const tot = new Array(HAZARDS.length).fill(0);
+  for (const n of base) for (const h of n._hz) { grid[h][n._y] = (grid[h][n._y] || 0) + 1; tot[h]++; }
+  let order = [...HAZARDS.keys()].filter(h => tot[h] > 0 || G.hz.has(h)).sort((a, b) => tot[b] - tot[a]);
+  order = order.filter((h, i) => i < 14 || G.hz.has(h));
+  const inPeriod = y => (!G.y0 || y >= G.y0) && (!G.y1 || y <= G.y1);
+  const hm = heatmap({
+    aria: "Carte thermique du nombre de notifications par danger et par année",
+    labelW: 168, cw: 66, ch: 27,
+    rows: order.map(h => ({ label: HZ_SHORT[h], full: HAZARDS[h][0], sel: G.hz.has(h), attr: `data-act="hz" data-v="${h}" tabindex="0"` })),
+    cols: years.map(y => ({ label: (y === DATA.maxYear && DATA.maxDate.slice(5) < "12-15") ? y + "*" : String(y), dim: !inPeriod(y), attr: `data-act="year" data-v="${y}" tabindex="0"` })),
+    val: (r, c) => grid[order[r]][years[c]] || 0,
+    cellAttr: (r, c) => `data-act="heat" data-h="${order[r]}" data-y="${years[c]}"`,
+    title: (r, c) => `${HZ_SHORT[order[r]]} — ${years[c]} : ${fmtInt(grid[order[r]][years[c]] || 0)} notification(s)`,
+    cellSel: (r, c) => inPeriod(years[c])
+  });
+  document.getElementById("chart-heat").innerHTML = order.length ? hm.svg : `<div class="empty-state"><h4>Aucune donnée</h4>Élargissez les filtres.</div>`;
+  document.getElementById("heat-max").textContent = fmtInt(hm.max);
+}
+
+function renderHazBars(hazards) {
+  const el = document.getElementById("haccp-hazards-bars");
+  if (!hazards.length) { el.innerHTML = `<div class="empty-state"><h4>Aucun danger identifié sur ce filtre</h4>Essayez un terme plus général (FR ou EN) ou élargissez la période.</div>`; return; }
+  const maxN = hazards[0].n || 1;
+  const badgeMap = { bio: "badge-danger", chem: "badge-warning", alg: "badge-indigo", phys: "badge-info" };
+  el.innerHTML = hazards.slice(0, 10).map(h => `
+    <div class="bar-row click-row ${G.hz.has(h.i) ? "sel" : ""}" data-act="hz" data-v="${h.i}" role="button" tabindex="0" aria-pressed="${G.hz.has(h.i)}">
+      <div class="bar-head">
+        <span style="font-weight:600;display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span class="badge ${badgeMap[h.cls]}">${esc(h.cat)}</span>${esc(h.name)}</span>
+        <span style="font-size:12px;color:var(--text-2);white-space:nowrap;"><strong>${fmtInt(h.n)}</strong>${h.serious ? ` · <span style="color:var(--red)">${fmtInt(h.serious)} serious</span>` : ""}</span>
       </div>
-    `).join("");
+      <div class="bar-track"><div class="bar-fill ${h.cls}" style="width:${Math.max(3, Math.round(h.n / maxN * 100))}%"></div></div>
+    </div>`).join("");
+}
+
+function renderOrigins(topAll, seriousBy) {
+  const el = document.getElementById("chart-origins");
+  const top = topAll.slice(0, 10);
+  for (const c of G.orig) if (!top.find(t => t[0] === c)) top.push([c, 0]);
+  if (!top.length) { el.innerHTML = `<div class="empty-state">Aucune origine renseignée</div>`; return; }
+  const maxN = Math.max(1, ...top.map(t => t[1]));
+  el.innerHTML = top.map(([c, n]) => {
+    const sv = seriousBy[c] || 0, pct = n ? Math.round(sv / n * 100) : 0;
+    return `<div class="bar-row click-row ${G.orig.has(c) ? "sel" : ""}" data-act="orig" data-v="${c}" role="button" tabindex="0" aria-pressed="${G.orig.has(c)}">
+      <div class="bar-head"><span style="font-weight:600">${esc(cName(c))}</span>
+        <span style="font-size:12px;color:var(--text-2)"><strong>${fmtInt(n)}</strong> · <span style="color:var(--red)">${pct}% serious</span></span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.max(3, Math.round(n / maxN * 100))}%;background:linear-gradient(90deg,var(--purple),#6D28D9)"><span class="sv" style="width:${pct}%"></span></div></div>
+    </div>`;
+  }).join("");
+}
+
+function renderTrend() {
+  const rows = rowsWhere(F_YEAR);
+  const start = ymIndex("2020-01"), end = ymIndex(DATA.maxYm), L = end - start + 1;
+  const tot = new Array(L).fill(0), sv = new Array(L).fill(0);
+  for (const n of rows) { const i = ymIndex(n._ym) - start; if (i >= 0 && i < L) { tot[i]++; if (n._sev === 5) sv[i]++; } }
+  const W = 640, H = 230, ml = 42, mr = 8, mt = 12, mb = 28, pw = W - ml - mr, ph = H - mt - mb;
+  const max = niceMax(Math.max(1, ...tot)), step = pw / Math.max(1, L - 1);
+  const X = i => ml + i * step, Y = v => mt + ph - v / max * ph;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Notifications par mois depuis 2020">`;
+  if (G.y0 || G.y1) {
+    const a = ymIndex(`${G.y0 || 2020}-01`) - start, b = ymIndex(`${G.y1 || DATA.maxYear}-12`) - start;
+    const x0 = X(Math.max(0, a)) - step / 2, x1 = X(Math.min(L - 1, b)) + step / 2;
+    s += `<rect class="period-band" x="${Math.max(ml, x0)}" y="${mt}" width="${Math.max(0, Math.min(W - mr, x1) - Math.max(ml, x0))}" height="${ph}"/>`;
   }
-
-  const byYear = {};
-  for (const n of rasffRows) if (n.year) byYear[n.year] = (byYear[n.year] || 0) + 1;
-  const yearsSorted = Object.keys(byYear).sort().slice(-8);
-  const maxY = Math.max(1, ...yearsSorted.map(y => byYear[y]));
-  document.getElementById("haccp-year-chart").innerHTML = yearsSorted.length
-    ? yearsSorted.map(y => {
-        const h = Math.max(6, Math.round((byYear[y] / maxY) * 100));
-        return `<div class="year-col" title="${y} : ${byYear[y]} notifications">
-          <span class="year-val">${byYear[y]}</span>
-          <div class="year-bar" style="height:${h}px"></div>
-          <span class="year-lbl">${y.slice(2)}'</span>
-        </div>`;
-      }).join("")
-    : `<div class="empty-state" style="width:100%;padding:16px;">Aucune donnée temporelle</div>`;
-
-  const byOrigin = {}, byCat = {};
-  for (const n of rasffRows) {
-    if (n.product_category) byCat[n.product_category] = (byCat[n.product_category] || 0) + 1;
-    for (const o of (n.origin_countries || "").split(";").filter(Boolean)) byOrigin[o] = (byOrigin[o] || 0) + 1;
+  for (let k = 0; k <= 4; k++) {
+    const v = max * k / 4, y = Y(v);
+    s += `<line class="grid-line" x1="${ml}" x2="${W - mr}" y1="${y}" y2="${y}"/><text class="ax-lbl" x="${ml - 6}" y="${y + 3}" text-anchor="end">${fmtInt(Math.round(v))}</text>`;
   }
-  const topOrig = Object.entries(byOrigin).sort((a, b) => b[1] - a[1]).slice(0, 7);
-  const topCats = Object.entries(byCat).sort((a, b) => b[1] - a[1]).slice(0, 4);
-  document.getElementById("haccp-origins").innerHTML = `
-    <div style="margin-bottom:12px;">
-      <div style="font-family:var(--font-mono);font-size:10px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Pays d'origine les plus notifiés</div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        ${topOrig.length ? topOrig.map(([k, v]) => `<span class="badge badge-neutral" title="${esc(isoTitle(k))}">${esc(ISO_COUNTRY_FR[k] ? `${ISO_COUNTRY_FR[k]} (${k})` : k)} · ${v}</span>`).join("") : `<span style="color:var(--text-3);font-size:13px;">—</span>`}
-      </div>
-    </div>
-    <div>
-      <div style="font-family:var(--font-mono);font-size:10px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Catégories RASFF couvertes</div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        ${topCats.length ? topCats.map(([k, v]) => `<span class="badge badge-indigo">${esc(k)} · ${v}</span>`).join("") : `<span style="color:var(--text-3);font-size:13px;">—</span>`}
-      </div>
-    </div>
-  `;
+  const line = a => a.map((v, i) => `${i ? "L" : "M"}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join("");
+  s += `<path class="area-total" d="${line(tot)}L${X(L - 1)},${mt + ph}L${X(0)},${mt + ph}Z"/><path class="line-total" d="${line(tot)}"/><path class="line-serious" d="${line(sv)}"/>`;
+  s += `<line class="ax-line" x1="${ml}" x2="${W - mr}" y1="${mt + ph}" y2="${mt + ph}"/>`;
+  for (let i = 0; i < L; i++) {
+    const idx = start + i;
+    if (idx % 12 === 0) { const y = Math.floor(idx / 12); s += `<text class="hm-ax" data-act="year" data-v="${y}" tabindex="0" x="${X(i) + 14}" y="${H - 8}" text-anchor="middle">${y}</text><line class="grid-line" x1="${X(i)}" x2="${X(i)}" y1="${mt}" y2="${mt + ph}"/>`; }
+    s += `<rect x="${X(i) - step / 2}" y="${mt}" width="${step}" height="${ph}" fill="transparent"><title>${String(Math.floor(idx / 12))}-${String(idx % 12 + 1).padStart(2, "0")} : ${fmtInt(tot[i])} notifications (dont ${fmtInt(sv[i])} serious)</title></rect>`;
+  }
+  document.getElementById("chart-trend").innerHTML = s + "</svg>";
+}
 
-  const topBiblio = [...biblioRows]
-    .sort((a, b) => q
-      ? (efsaRelevance(b, parsedQ, linkedHazards) - efsaRelevance(a, parsedQ, linkedHazards)) ||
-        (a.domain === "openfoodtox" ? -1 : 0) - (b.domain === "openfoodtox" ? -1 : 0) ||
-        Number(b.size_bytes) - Number(a.size_bytes)
-      : (a.domain === "openfoodtox" ? -1 : 0) - (b.domain === "openfoodtox" ? -1 : 0) || Number(b.size_bytes) - Number(a.size_bytes))
-    .slice(0, 8);
+function renderSeason(rows) {
+  const m = new Array(12).fill(0);
+  for (const n of rows) if (n._ym) m[+n._ym.slice(5, 7) - 1]++;
+  const y0 = G.y0 || 2020, y1 = G.y1 || DATA.maxYear;
+  const nYears = Math.max(1, y1 - Math.max(2020, y0) + 1);
+  const avg = m.map(v => v / nYears);
+  const W = 640, H = 200, ml = 36, mr = 8, mt = 18, mb = 26, pw = W - ml - mr, ph = H - mt - mb;
+  const max = niceMax(Math.max(1, ...avg)), bw = pw / 12;
+  const peak = avg.indexOf(Math.max(...avg));
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Moyenne mensuelle des notifications">`;
+  for (let k = 0; k <= 4; k++) { const v = max * k / 4, y = mt + ph - v / max * ph; s += `<line class="grid-line" x1="${ml}" x2="${W - mr}" y1="${y}" y2="${y}"/><text class="ax-lbl" x="${ml - 6}" y="${y + 3}" text-anchor="end">${fmtInt(Math.round(v))}</text>`; }
+  avg.forEach((v, i) => {
+    const h = v / max * ph, x = ml + i * bw + 5;
+    s += `<rect class="season-bar ${i === peak && v > 0 ? "peak" : ""}" x="${x}" y="${mt + ph - h}" width="${bw - 10}" height="${h}" rx="4"><title>${MONTHS_FR[i]} : ${v.toFixed(1)} notifications en moyenne par an</title></rect>
+      <text class="ax-lbl" x="${x + (bw - 10) / 2}" y="${H - 8}" text-anchor="middle">${MONTHS_FR[i]}</text>`;
+    if (v > 0) s += `<text class="ax-lbl" x="${x + (bw - 10) / 2}" y="${mt + ph - h - 4}" text-anchor="middle" style="fill:var(--text-2)">${fmtInt(Math.round(v))}</text>`;
+  });
+  document.getElementById("chart-season").innerHTML = s + "</svg>";
+  const mean = avg.reduce((a, b) => a + b, 0) / 12;
+  document.getElementById("season-note").textContent = mean > 0 && avg[peak] > 0
+    ? `Pic en ${MONTHS_LONG[peak]} : ${avg[peak].toFixed(0)} notifications/an en moyenne, soit ×${(avg[peak] / mean).toFixed(1)} la moyenne mensuelle (${mean.toFixed(0)}). Calculé sur ${nYears} année(s).`
+    : "Pas assez de données sur ce filtre.";
+}
+
+function renderGravity() {
+  const rows = rowsWhere(F_RISK);
+  const c = {}; for (const n of rows) c[n.risk_decision || ""] = (c[n.risk_decision || ""] || 0) + 1;
+  const total = rows.length;
+  const el = document.getElementById("chart-gravity");
+  if (!total) { el.innerHTML = `<div class="empty-state">Aucune donnée</div>`; return; }
+  let off = 0, arcs = "";
+  RISK_ORDER.forEach((r, i) => {
+    const v = c[r] || 0; if (!v) return;
+    const pct = v / total * 100;
+    arcs += `<circle r="15.9155" cx="21" cy="21" fill="none" stroke="${RISK_COLOR[i]}" stroke-width="7" stroke-dasharray="${pct} ${100 - pct}" stroke-dashoffset="${25 - off}" data-act="risk" data-v="${esc(r)}" style="cursor:pointer" tabindex="0"><title>${esc(RISK_LABELS_FR[r] || r)} : ${fmtInt(v)} (${pct.toFixed(0)}%)</title></circle>`;
+    off += pct;
+  });
+  el.innerHTML = `<div class="donut-wrap">
+    <svg viewBox="0 0 42 42" role="img" aria-label="Répartition des décisions de risque">${arcs}<text x="21" y="21.5" text-anchor="middle" style="font:800 6px var(--font-body);fill:var(--text-1)">${fmtInt(total)}</text><text x="21" y="27" text-anchor="middle" style="font:600 2.6px var(--font-mono);fill:var(--text-3)">NOTIFICATIONS</text></svg>
+    <div class="donut-legend">${RISK_ORDER.map((r, i) => (c[r] || G.risk === r) ? `<button type="button" class="${G.risk === r ? "sel" : ""}" data-act="risk" data-v="${esc(r)}" aria-pressed="${G.risk === r}"><i style="background:${RISK_COLOR[i]}"></i>${esc(RISK_LABELS_FR[r] || r)}<b>${fmtInt(c[r] || 0)} · ${Math.round((c[r] || 0) / total * 100)}%</b></button>` : "").join("")}</div>
+  </div>`;
+}
+
+function renderClassBars() {
+  const rows = rowsWhere(F_CLS);
+  const c = {}; for (const n of rows) if (n.classification) c[n.classification] = (c[n.classification] || 0) + 1;
+  const e = Object.entries(c).sort((a, b) => b[1] - a[1]);
+  const max = e[0] ? e[0][1] : 1;
+  const col = k => /alert/.test(k) ? "linear-gradient(90deg,#F87171,#DC2626)" : /border/.test(k) ? "linear-gradient(90deg,#FBBF24,#F97316)" : "linear-gradient(90deg,#60A5FA,#2563EB)";
+  document.getElementById("chart-class").innerHTML = e.length ? e.map(([k, v]) => `
+    <div class="bar-row click-row ${G.cls === k ? "sel" : ""}" data-act="cls" data-v="${esc(k)}" role="button" tabindex="0" aria-pressed="${G.cls === k}">
+      <div class="bar-head"><span style="font-weight:600">${esc(CLASS_LABELS_FR[k.toLowerCase()] || k)}</span><span style="font-size:12px;color:var(--text-2)"><strong>${fmtInt(v)}</strong></span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.max(3, Math.round(v / max * 100))}%;background:${col(k)}"></div></div>
+    </div>`).join("") : `<div class="empty-state">Aucune donnée</div>`;
+}
+
+function renderMatrix() {
+  const base = rowsWhere(F_HZ | F_CAT);
+  const hzTot = new Array(HAZARDS.length).fill(0), catTot = {};
+  for (const n of base) { for (const h of n._hz) hzTot[h]++; if (n._hz.length) catTot[n.product_category] = (catTot[n.product_category] || 0) + n._hz.length; }
+  const hz = [...HAZARDS.keys()].filter(h => hzTot[h] > 0).sort((a, b) => hzTot[b] - hzTot[a]).slice(0, 10);
+  for (const h of G.hz) if (!hz.includes(h)) hz.push(h);
+  let cats = Object.entries(catTot).sort((a, b) => b[1] - a[1]).slice(0, 9).map(e => e[0]);
+  for (const c of G.cats) if (!cats.includes(c)) cats.push(c);
+  MX_CATS = cats;
+  const grid = {};
+  for (const n of base) for (const h of n._hz) { const k = h + "|" + n.product_category; grid[k] = (grid[k] || 0) + 1; }
+  if (!hz.length || !cats.length) { document.getElementById("chart-matrix").innerHTML = `<div class="empty-state"><h4>Aucun croisement</h4>Élargissez les filtres.</div>`; return; }
+  const hm = heatmap({
+    aria: "Matrice du nombre de notifications par catégorie de produit et par danger", rot: true,
+    labelW: 190, cw: 64, ch: 27,
+    rows: cats.map((c, i) => ({ label: shorten(catFr(c), 28), full: `${catFr(c)} (${c})`, sel: G.cats.has(c), attr: `data-act="cat" data-v="${i}" tabindex="0"` })),
+    cols: hz.map(h => ({ label: HZ_SHORT[h], full: HAZARDS[h][0], sel: G.hz.has(h), attr: `data-act="hz" data-v="${h}" tabindex="0"` })),
+    val: (r, c) => grid[hz[c] + "|" + cats[r]] || 0,
+    cellAttr: (r, c) => `data-act="mx" data-h="${hz[c]}" data-c="${r}"`,
+    title: (r, c) => `${catFr(cats[r])} × ${HZ_SHORT[hz[c]]} : ${fmtInt(grid[hz[c] + "|" + cats[r]] || 0)}`,
+    cellSel: (r, c) => G.hz.has(hz[c])
+  });
+  document.getElementById("chart-matrix").innerHTML = hm.svg;
+}
+
+function renderEmerging() {
+  const rows = rowsWhere(F_HZ | F_YEAR);
+  const end = ymIndex(DATA.maxYm), n24 = end - 23;
+  const nH = HAZARDS.length;
+  const last = new Array(nH).fill(0), prev = new Array(nH).fill(0), spark = HAZARDS.map(() => new Array(24).fill(0));
+  for (const n of rows) {
+    const i = ymIndex(n._ym) - n24;
+    if (i < 0) continue;
+    for (const h of n._hz) { spark[h][i]++; if (i >= 12) last[h]++; else prev[h]++; }
+  }
+  document.getElementById("emerg-badge").textContent = `jusqu'à ${DATA.maxYm}`;
+  const cand = [...HAZARDS.keys()].filter(h => Math.max(last[h], prev[h]) >= 10).map(h => ({ h, d: last[h] - prev[h], pct: prev[h] ? Math.round((last[h] - prev[h]) / prev[h] * 100) : null }));
+  const up = cand.filter(c => c.d > 0).sort((a, b) => b.d - a.d).slice(0, 6);
+  const down = cand.filter(c => c.d < 0).sort((a, b) => a.d - b.d).slice(0, 3);
+  const row = c => {
+    const sp = spark[c.h], mx = Math.max(1, ...sp);
+    const pts = sp.map((v, i) => `${(i / 23 * 88 + 1).toFixed(1)},${(25 - v / mx * 23).toFixed(1)}`).join(" ");
+    const cls = c.d > 0 ? "up" : "down";
+    return `<div class="emerg-row" data-act="hz" data-v="${c.h}" role="button" tabindex="0" title="Filtrer sur ${esc(HAZARDS[c.h][0])}">
+      <div class="emerg-name">${esc(HZ_SHORT[c.h])}<div class="td-sub">${esc(HAZARDS[c.h][1])}</div></div>
+      <svg class="spark" viewBox="0 0 90 26" aria-hidden="true"><polyline points="${pts}"/></svg>
+      <div class="emerg-n">${fmtInt(last[c.h])} <span style="color:var(--text-3)">vs ${fmtInt(prev[c.h])}</span></div>
+      <span class="kpi-delta ${cls}" style="margin:0">${c.d > 0 ? "▲ +" : "▼ "}${fmtInt(Math.abs(c.d))}${c.pct == null ? " (nouveau)" : ` (${c.pct > 0 ? "+" : ""}${c.pct}%)`}</span></div>`;
+  };
+  document.getElementById("chart-emerg").innerHTML = (up.length || down.length)
+    ? (up.length ? `<div class="fb-label">En hausse</div>${up.map(row).join("")}` : "") + (down.length ? `<div class="fb-label" style="margin-top:14px">En baisse</div>${down.map(row).join("")}` : "")
+    : `<div class="empty-state"><h4>Pas assez de volume</h4>Aucun danger n'atteint l'effectif minimal (10) sur ces filtres.</div>`;
+}
+
+// ── EFSA dans la synthèse ──
+function topBiblioList(q, parsedQ, biblioRows, linkedHazards) {
+  return [...biblioRows].sort((a, b) => q
+    ? (efsaRelevance(b, parsedQ, linkedHazards) - efsaRelevance(a, parsedQ, linkedHazards)) || (a.domain === "openfoodtox" ? -1 : 0) - (b.domain === "openfoodtox" ? -1 : 0) || Number(b.size_bytes) - Number(a.size_bytes)
+    : (a.domain === "openfoodtox" ? -1 : 0) - (b.domain === "openfoodtox" ? -1 : 0) || Number(b.size_bytes) - Number(a.size_bytes)).slice(0, 8);
+}
+function renderEfsaNote(q, biblioRows, biblioMode, linkedHazards, scopeRecords, scopeIds) {
+  const el = document.getElementById("haccp-efsa-mode");
+  const hazardLabels = linkedHazards.map(k => HAZARD_LABELS_FR[k] || k).join(", ");
+  el.classList.remove("translated");
+  el.style.display = "";
+  if (!q) {
+    if (scopeIds.length) el.innerHTML = `<strong>Périmètre EFSA :</strong> ${fmtInt(biblioRows.length)} référence(s) rattachée(s) aux scopes choisis (domaines d'occurrence + mots-clés du titre, hypothèse indicative).`;
+    else { el.innerHTML = ""; el.style.display = "none"; }
+  } else if (biblioMode === "direct") el.innerHTML = `<strong>Filtre EFSA :</strong> ${fmtInt(biblioRows.length)} dataset(s) du périmètre correspondant à « ${esc(q)} ».`;
+  else if (biblioMode === "linked") { el.classList.add("translated"); el.innerHTML = `<strong>Aucun titre EFSA ne contient directement « ${esc(q)} » :</strong> ${fmtInt(biblioRows.length)} référence(s) transversale(s) liées aux dangers associés (${esc(hazardLabels)}).`; }
+  else if (biblioMode === "empty") el.innerHTML = `<strong>Mode strict :</strong> aucun dataset EFSA ne correspond à « ${esc(q)} » (${fmtInt(scopeRecords.length)} références dans le périmètre).`;
+  else el.innerHTML = `<strong>Aucun dataset EFSA ne correspond à « ${esc(q)} » :</strong> ${fmtInt(biblioRows.length)} références clés du périmètre affichées comme appui documentaire.`;
+}
+function renderEfsaTop(q, parsedQ, biblioRows, biblioMode, linkedHazards) {
+  const top = topBiblioList(q, parsedQ, biblioRows, linkedHazards);
   const shownEl = document.getElementById("haccp-efsa-shown");
-  if (shownEl) shownEl.textContent = biblioRows.length
-    ? `${topBiblio.length} référence(s) affichée(s) sur ${biblioRows.length.toLocaleString("fr-FR")} correspondent au filtre — voir « Toute la bibliographie » pour la liste complète.`
-    : "";
-  document.getElementById("haccp-efsa-top").innerHTML = topBiblio.length ? topBiblio.map(r => `
+  shownEl.textContent = biblioRows.length ? `${top.length} référence(s) affichée(s) sur ${fmtInt(biblioRows.length)} — voir « Bibliographie EFSA » pour la liste complète.` : "";
+  document.getElementById("haccp-efsa-top").innerHTML = top.length ? top.map(r => `
     <tr>
       <td data-label="Année" style="white-space:nowrap;font-weight:600;">${esc((r.published || "").slice(0, 4))}</td>
       <td data-label="Dataset / Publication"><div class="td-title">${esc(r.title)}</div>${efsaReasonBadge(r, biblioMode, linkedHazards) ? `<div style="margin-top:5px;">${efsaReasonBadge(r, biblioMode, linkedHazards)}</div>` : ""}</td>
       <td data-label="Domaine"><span class="badge badge-info">${esc(DOMAIN_LABELS[r.domain] || r.domain)}</span></td>
       <td data-label="Licence">${licenceBadge(r.licence)}</td>
       <td data-label="DOI" style="white-space:nowrap;">${r.doi ? `<a href="https://doi.org/${esc(r.doi)}" target="_blank" rel="noopener">${esc(r.doi)} ↗</a>` : "—"}</td>
-    </tr>
-  `).join("") : `<tr><td colspan="5" class="empty-state">Aucun enregistrement EFSA sur ce filtre.</td></tr>`;
+    </tr>`).join("") : `<tr><td colspan="5" class="empty-state">Aucun enregistrement EFSA sur ce filtre.</td></tr>`;
+}
 
-  buildMarkdownReport({ scope, meta, q, parsedQ, yearFrom, rasffRows, seriousCount, seriousPct, hazards, topOrig, topCats, byYear, biblioRows, topBiblio, biblioMode, linkedHazards });
-  if (window.lucide) lucide.createIcons();
+function scopeTitleText() {
+  if (!G.scopes.size) return "Ensemble des 11 Product Scopes IFS Food v8";
+  return [...G.scopes].map(s => s === "X" ? "Hors scopes IFS (contact alimentaire, sous-produits…)" : `n°${s} — ${IFS_META[s].fr} (${IFS_META[s].en})`).join(" ; ");
+}
+function filterTextLines() {
+  const L = [];
+  if (G.q) {
+    const tr = PQ.translations.length ? ` (correspondance EN : ${PQ.translations.map(t => `${t.from} → ${t.to}`).join(", ")})` : "";
+    L.push(`- **Recherche** : « ${G.q} »${tr}`);
+  }
+  if (G.hz.size) L.push(`- **Dangers** : ${[...G.hz].map(h => HAZARDS[h][0]).join(" ; ")}`);
+  if (G.cats.size) L.push(`- **Catégories de produits** : ${[...G.cats].map(catFr).join(" ; ")}`);
+  if (G.orig.size) L.push(`- **Origines** : ${[...G.orig].map(cName).join(", ")}`);
+  if (G.notif) L.push(`- **Pays notifiant** : ${cName(G.notif)}`);
+  if (G.cls) L.push(`- **Type de notification** : ${CLASS_LABELS_FR[G.cls.toLowerCase()] || G.cls}`);
+  if (G.risk) L.push(`- **Décision de risque** : ${RISK_LABELS_FR[G.risk] || G.risk}`);
+  return L;
 }
 
 function buildMarkdownReport(ctx) {
   const today = new Date().toISOString().slice(0, 10);
-  const scopeTitle = ctx.meta
-    ? `Scope IFS Food v8 n°${ctx.scope} — ${ctx.meta.fr} (${ctx.meta.en})`
-    : `Ensemble des 11 Product Scopes IFS Food v8`;
   const L = [];
   L.push(`# Revue documentaire & analyse des dangers HACCP`, "");
   L.push(`- **Date** : ${today}`);
-  L.push(`- **Périmètre IFS Food v8** : ${scopeTitle}`);
-  if (ctx.q) {
-    const tr = ctx.parsedQ && ctx.parsedQ.translations.length
-      ? ` (correspondance EN : ${ctx.parsedQ.translations.map(t => `${t.from} → ${t.to}`).join(", ")})`
-      : "";
-    L.push(`- **Filtre produit / danger / origine** : « ${ctx.q} »${tr}`);
-  }
-  L.push(`- **Fenêtre RASFF** : ${ctx.yearFrom ? `Depuis ${ctx.yearFrom}` : "Historique complet (2016–2026)"}`);
-  L.push(`- **Sources** : EFSA Knowledge Junction (Zenodo) & RASFF Window (DG SANTE) — Visitune/efsa-ifs-inventory`, "");
+  L.push(`- **Périmètre IFS Food v8** : ${scopeTitleText()}`);
+  L.push(...filterTextLines());
+  L.push(`- **Fenêtre RASFF** : ${G.y0 || G.y1 ? `${G.y0 || "début"} → ${G.y1 || DATA.maxYear}` : `Historique complet (dense à partir de 2020, données jusqu'au ${DATA.maxDate})`}`);
+  L.push(`- **Sources** : EFSA Knowledge Junction (Zenodo) & RASFF Window (DG SANTE) — Visitune/efsa-ifs-inventory`);
+  L.push(`- **Vue reproductible** : ${location.href.split("#")[0]}#${(location.hash || "").replace(/^#/, "")}`, "");
   L.push(`## 1. Synthèse des signaux sanitaires RASFF`, "");
   L.push(`- **Total notifications** : **${ctx.rasffRows.length}**`);
-  L.push(`- **Décisions « Serious risk »** : **${ctx.seriousCount}** (${ctx.seriousPct}%)`);
-  L.push(`- **Pays d'origine principaux** : ${ctx.topOrig.map(([k, v]) => `${ISO_COUNTRY_FR[k] ? `${ISO_COUNTRY_FR[k]} (${k})` : k} : ${v}`).join(", ") || "n/a"}`);
-  L.push(`- **Catégories RASFF** : ${ctx.topCats.map(([k, v]) => `${k} (${v})`).join(", ") || "n/a"}`, "");
+  L.push(`- **Décisions « serious »** : **${ctx.seriousCount}** (${ctx.seriousPct}%)`);
+  L.push(`- **Pays d'origine principaux** : ${ctx.topOrig.map(([k, v]) => `${cName(k)} : ${v}`).join(", ") || "n/a"}`);
+  L.push(`- **Catégories RASFF** : ${ctx.topCats.map(([k, v]) => `${catFr(k)} (${v})`).join(", ") || "n/a"}`, "");
   L.push(`## 2. Identification des dangers (Biologiques / Chimiques / Allergènes / Physiques)`, "");
   if (ctx.hazards.length) {
-    L.push(`| Famille HACCP | Danger identifié | Notifications | Dont Serious | Exemple RASFF |`, `|---|---|---:|---:|---|`);
-    for (const h of ctx.hazards) {
-      L.push(`| ${h.cat} | ${h.name} | ${h.n} | ${h.serious} | ${(h.examples[0] || "").replace(/\|/g, "/")} |`);
-    }
-  } else {
-    L.push(`_Aucun danger détecté automatiquement par mots-clés — ne jamais conclure à l'absence de danger sans revue experte._`);
-  }
+    L.push(`| Famille HACCP | Danger identifié | Notifications | Dont serious | Exemple RASFF |`, `|---|---|---:|---:|---|`);
+    for (const h of ctx.hazards) L.push(`| ${h.cat} | ${h.name} | ${h.n} | ${h.serious} | ${(h.examples[0] || "").replace(/\|/g, "/")} |`);
+  } else L.push(`_Aucun danger détecté automatiquement par mots-clés — ne jamais conclure à l'absence de danger sans revue experte._`);
   L.push("", `## 3. Bibliographie scientifique & bases d'occurrence EFSA (${ctx.biblioRows.length} enregistrements)`, "");
-  if (ctx.q && ctx.biblioMode === "linked") {
-    L.push(`_Aucun titre EFSA ne contient directement « ${ctx.q} » : ${ctx.biblioRows.length} références transversales du périmètre liées aux dangers associés (${ctx.linkedHazards.join(", ")}) sont incluses comme appui documentaire._`, "");
-  } else if (ctx.q && ctx.biblioMode === "empty") {
-    L.push(`_Mode strict : aucun dataset EFSA ne correspond directement à « ${ctx.q} » sur ce périmètre._`, "");
-  } else if (ctx.q && ctx.biblioMode === "fallback") {
-    L.push(`_Aucun dataset EFSA ne correspond à « ${ctx.q} » sur ce périmètre : les ${ctx.biblioRows.length} références clés du périmètre sont incluses (non filtrées) comme appui documentaire._`, "");
-  }
-  for (const r of ctx.topBiblio.slice(0, 12)) {
-    L.push(`- **[${(r.published || "").slice(0, 4)}]** ${r.title} — _${DOMAIN_LABELS[r.domain] || r.domain}_ — Licence : \`${r.licence || "non renseignée"}\` — DOI : https://doi.org/${r.doi}`);
-  }
+  if (ctx.q && ctx.biblioMode === "linked") L.push(`_Aucun titre EFSA ne contient directement « ${ctx.q} » : ${ctx.biblioRows.length} références transversales liées aux dangers associés (${ctx.linkedHazards.join(", ")}) sont incluses comme appui documentaire._`, "");
+  else if (ctx.q && ctx.biblioMode === "empty") L.push(`_Mode strict : aucun dataset EFSA ne correspond directement à « ${ctx.q} » sur ce périmètre._`, "");
+  else if (ctx.q && ctx.biblioMode === "fallback") L.push(`_Aucun dataset EFSA ne correspond à « ${ctx.q} » : les ${ctx.biblioRows.length} références clés du périmètre sont incluses (non filtrées)._`, "");
+  for (const r of ctx.topBiblio) L.push(`- **[${(r.published || "").slice(0, 4)}]** ${r.title} — _${DOMAIN_LABELS[r.domain] || r.domain}_ — Licence : \`${r.licence || "non renseignée"}\` — DOI : https://doi.org/${r.doi}`);
   L.push("", `## 4. Précautions méthodologiques (audit IFS Food v8)`, "",
     `1. Document d'aide à la veille et à l'identification des dangers (IFS Food v8 § 2.2).`,
     `2. L'équipe HACCP adapte cette liste aux matières premières, procédés et usages du site avant l'arbre de décision CCP/oPRP.`,
-    `3. Le rattachement des publications EFSA aux scopes IFS est indicatif (domaines d'occurrence + mots-clés du titre) ; les résultats « liés aux dangers » sont une aide documentaire, pas une preuve de conformité.`,
-    `4. Vérifier la licence de chaque dataset Zenodo avant réutilisation commerciale.`);
+    `3. Le rattachement des notifications RASFF aux scopes (par catégorie) et des publications EFSA (par domaine, puis mots-clés du titre) est une hypothèse de travail, non validée par l'EFSA ni l'IFS.`,
+    `4. Les dangers RASFF sont détectés par mots-clés dans le sujet de la notification ; les rejets aux frontières ne signalent pas tous un produit déjà sur le marché.`,
+    `5. Vérifier la licence de chaque dataset Zenodo avant réutilisation commerciale.`);
   reportText = L.join("\n");
   document.getElementById("haccp-report").textContent = reportText;
 }
@@ -2048,80 +2677,95 @@ function buildMarkdownReport(ctx) {
 function riskBadge(risk) {
   const r = (risk || "").toLowerCase();
   if (r === "serious") return `<span class="badge badge-danger">Serious risk</span>`;
-  if (r.includes("potential") || r.includes("undecided")) return `<span class="badge badge-warning">${esc(risk)}</span>`;
-  if (r.includes("not serious")) return `<span class="badge badge-success">${esc(risk)}</span>`;
+  if (r.includes("potential") || r.includes("undecided")) return `<span class="badge badge-warning">${esc(RISK_LABELS_FR[r] || risk)}</span>`;
+  if (r.includes("not serious") || r === "no risk") return `<span class="badge badge-success">${esc(RISK_LABELS_FR[r] || risk)}</span>`;
   return `<span class="badge badge-neutral">${esc(risk || "Non spécifié")}</span>`;
 }
+const sevClass = s => s >= 5 ? "s3" : s >= 3 ? "s2" : s >= 2 ? "s1" : "s0";
 function resetAndRenderRasff() { rasffLimit = 100; renderRasff(); }
 function loadMoreRasff() { rasffLimit += 100; renderRasff(); }
 
-function setQuickRasff(term) {
-  const inp = document.getElementById("rasff-q");
-  inp.value = normSearch(inp.value.trim()) === normSearch(term) ? "" : term;
-  const curNorm = normSearch(inp.value.trim());
-  document.querySelectorAll(".qchip").forEach(c => {
-    c.classList.toggle("active", Boolean(curNorm) && normSearch(c.dataset.term || c.textContent) === curNorm);
-  });
-  resetAndRenderRasff();
-}
-
-function resetRasffFilters() {
-  document.getElementById("rasff-q").value = "";
-  document.getElementById("rasff-year").value = "";
-  document.getElementById("rasff-class").value = "";
-  document.getElementById("rasff-risk").value = "";
-  document.querySelectorAll(".qchip").forEach(c => c.classList.remove("active"));
-  resetAndRenderRasff();
+function sortRasff(key) {
+  if (sortState.key === key) sortState.dir *= -1; else sortState = { key, dir: key === "date" || key === "risk" ? -1 : 1 };
+  rasffLimit = 100; renderRasff();
 }
 
 function renderRasff() {
-  if (!rasff) return;
-  const qRaw = document.getElementById("rasff-q").value.trim();
-  const parsedQ = parseBilingualQuery(qRaw);
-  renderLangHint("rasff-lang-hint", parsedQ);
-  const year = document.getElementById("rasff-year").value;
-  const cls = document.getElementById("rasff-class").value;
-  const risk = document.getElementById("rasff-risk").value;
-
-  lastRasffFiltered = rasff.filter(n =>
-    (!currentScope || n._scopes.includes(currentScope)) &&
-    (!year || n.year === year) &&
-    (!cls || n.classification === cls) &&
-    (!risk || n.risk_decision === risk) &&
-    matchesQuery(parsedQ, n._search)
-  );
-
-  const serious = lastRasffFiltered.filter(n => (n.risk_decision || "").toLowerCase() === "serious").length;
-  const alerts = lastRasffFiltered.filter(n => (n.classification || "").toLowerCase().includes("alert")).length;
-
-  document.getElementById("rasff-count").innerHTML =
-    `<strong>${lastRasffFiltered.length.toLocaleString("fr-FR")}</strong> notification(s) — affichage de ${Math.min(rasffLimit, lastRasffFiltered.length)}`;
-  document.getElementById("rasff-mini-stats").innerHTML = `
-    <span class="badge badge-danger">${serious.toLocaleString("fr-FR")} serious</span>
-    <span class="badge badge-warning">${alerts.toLocaleString("fr-FR")} alert notifications</span>
-  `;
-
+  if (!rasff) { document.getElementById("rasff-body").innerHTML = `<tr><td colspan="5"><div class="skel" style="min-height:160px"></div></td></tr>`; return; }
+  const rows = rowsWhere(0);
+  const k = sortState.key, d = sortState.dir;
+  const cmp = {
+    date: (a, b) => (a.date || "").localeCompare(b.date || "") || (a.notif_id - b.notif_id),
+    subject: (a, b) => (a.subject || "").localeCompare(b.subject || ""),
+    risk: (a, b) => (a._sev - b._sev) || (a.date || "").localeCompare(b.date || ""),
+    origin: (a, b) => (a._or[0] || "~").localeCompare(b._or[0] || "~")
+  }[k];
+  lastRasffFiltered = rows.sort((a, b) => d * cmp(a, b));
+  document.querySelectorAll("#panel-rasff th.sortable").forEach(th => {
+    const on = th.dataset.sort === k;
+    th.classList.toggle("sorted", on);
+    th.textContent = th.textContent.replace(/ [▲▼]$/, "") + (on ? (d > 0 ? " ▲" : " ▼") : "");
+  });
+  const serious = rows.filter(n => n._sev === 5).length;
+  const alerts = rows.filter(n => (n.classification || "").toLowerCase().includes("alert")).length;
+  document.getElementById("rasff-count").innerHTML = `<strong>${fmtInt(rows.length)}</strong> notification(s) — affichage de ${fmtInt(Math.min(rasffLimit, rows.length))}`;
+  document.getElementById("rasff-mini-stats").innerHTML = `<span class="badge badge-danger">${fmtInt(serious)} serious</span><span class="badge badge-warning">${fmtInt(alerts)} alert notifications</span>`;
   const slice = lastRasffFiltered.slice(0, rasffLimit);
-  document.getElementById("rasff-body").innerHTML = slice.length ? slice.map(n => `
-    <tr>
-      <td data-label="Date" style="white-space:nowrap;font-weight:600;color:var(--text-2);">${esc(n.date)}</td>
+  document.getElementById("rasff-body").innerHTML = slice.length ? slice.map((n, i) => `
+    <tr class="row-click" data-act="open" data-i="${i}" tabindex="0" title="Voir le détail">
+      <td data-label="Date"><div class="date-cell"><span class="sev ${sevClass(n._sev)}"></span>${esc(n.date)}</div></td>
       <td data-label="Sujet">
         <div class="td-title">${esc(n.subject)}</div>
-        <div class="td-sub">${esc(n.product_category)}${n.ifs_scopes ? ` · Scope(s) ${esc(n.ifs_scopes)}` : ""}</div>
+        <div class="td-sub">${esc(catFr(n.product_category))} ${n._scopes.map(s => `<span class="scope-tag" title="${s === "X" ? "Hors scopes IFS" : esc(IFS_META[s].fr)}">${s === "X" ? "hors scope" : "S" + s}</span>`).join(" ")}</div>
+        ${n._hz.length ? `<div class="hz-tags">${n._hz.map(h => `<span class="hz-tag ${HAZARDS[h][2]}">${esc(HZ_SHORT[h])}</span>`).join("")}</div>` : ""}
       </td>
       <td data-label="Risque">${riskBadge(n.risk_decision)}<div class="td-sub">${esc(CLASS_LABELS_FR[(n.classification || "").toLowerCase()] || n.classification)}</div></td>
       <td data-label="Origine → Notifiant" style="white-space:nowrap;">
         <span class="badge badge-neutral" title="${esc(isoTitle(n.origin_countries))}">${esc(n.origin_countries || "?")}</span>
         <span style="color:var(--text-3)" title="${esc(isoTitle(n.notifying_country))}">→ ${esc(n.notifying_country || "?")}</span>
       </td>
-      <td data-label="Fiche CE" style="white-space:nowrap;">
-        <a class="btn btn-secondary btn-sm" href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.reference)} ↗</a>
-      </td>
-    </tr>
-  `).join("") : `<tr><td colspan="5" class="empty-state"><h4>Aucune notification RASFF</h4>Modifiez vos critères ou réinitialisez les filtres.</td></tr>`;
-
-  document.getElementById("rasff-more-wrap").classList.toggle("hidden", lastRasffFiltered.length <= rasffLimit);
+      <td data-label="Fiche" style="white-space:nowrap;"><a class="btn btn-secondary btn-sm" href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.reference)} ↗</a></td>
+    </tr>`).join("") : `<tr><td colspan="5" class="empty-state"><h4>Aucune notification RASFF</h4>Retirez un filtre (pastilles au-dessus) ou réinitialisez.</td></tr>`;
+  document.getElementById("rasff-more-wrap").classList.toggle("hidden", rows.length <= rasffLimit);
 }
+
+// ── Détail d'une notification ──
+let lastFocus = null;
+function openDetail(i) {
+  const n = lastRasffFiltered[i]; if (!n) return;
+  lastFocus = document.activeElement;
+  document.getElementById("detail-title").textContent = n.subject;
+  document.getElementById("detail-kicker").textContent = `RASFF · ${n.reference}`;
+  const similar = [];
+  if (n._hz.length) for (let j = rasff.length - 1; j >= 0 && similar.length < 6; j--) {
+    const o = rasff[j];
+    if (o !== n && o._hz.includes(n._hz[0]) && (n._or[0] ? o._or.includes(n._or[0]) : true) && o.product_category === n.product_category) similar.push(o);
+  }
+  similar.sort((a, b) => b.date.localeCompare(a.date));
+  document.getElementById("detail-body").innerHTML = `
+    <dl class="detail-grid">
+      <dt>Date</dt><dd>${esc(n.date)}</dd>
+      <dt>Produit</dt><dd>${esc(catFr(n.product_category))}${n.product_category ? ` <span class="td-sub">(${esc(n.product_category)})</span>` : ""}</dd>
+      <dt>Scopes IFS</dt><dd>${n._scopes.map(s => s === "X" ? "Hors scopes IFS" : `${s} — ${esc(IFS_META[s].fr)}`).join("<br>")}</dd>
+      <dt>Dangers</dt><dd>${n._hz.length ? n._hz.map(h => `<span class="hz-tag ${HAZARDS[h][2]}">${esc(HAZARDS[h][0])}</span>`).join(" ") : "<span class='td-sub'>aucun mot-clé reconnu — lire le sujet</span>"}</dd>
+      <dt>Décision</dt><dd>${riskBadge(n.risk_decision)} ${esc(CLASS_LABELS_FR[(n.classification || "").toLowerCase()] || n.classification)}</dd>
+      <dt>Origine</dt><dd>${n._or.length ? n._or.map(cName).join(", ") : "non renseignée"}</dd>
+      <dt>Notifiant</dt><dd>${esc(cName(n.notifying_country))}</dd>
+    </dl>
+    <a class="btn btn-primary btn-sm" href="${esc(n.url)}" target="_blank" rel="noopener">Fiche officielle RASFF Window ↗</a>
+    ${similar.length ? `<div class="fb-label" style="margin-top:18px">Notifications proches (même danger, produit${n._or[0] ? " et origine" : ""})</div>
+      <div class="similar">${similar.map(o => `<a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.date)} · ${esc(shorten(o.subject, 110))}</a>`).join("")}</div>` : ""}`;
+  document.getElementById("detail-modal").classList.remove("hidden");
+  if (window.lucide) lucide.createIcons();
+  document.querySelector("#detail-modal .btn-icon").focus();
+}
+function closeDetail() {
+  document.getElementById("detail-modal").classList.add("hidden");
+  if (lastFocus && lastFocus.focus) lastFocus.focus();
+}
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { const m = document.getElementById("detail-modal"); if (m && !m.classList.contains("hidden")) closeDetail(); }
+});
 
 // ═════════════════════════════════════════════════════════════════
 // MODULE 3 — BIBLIOGRAPHIE EFSA
@@ -2133,37 +2777,20 @@ function licenceBadge(lic) {
 }
 function resetAndRenderBiblio() { biblioLimit = 100; renderBiblio(); }
 function loadMoreBiblio() { biblioLimit += 100; renderBiblio(); }
-
 function resetBiblioFilters() {
-  document.getElementById("biblio-q").value = "";
-  document.getElementById("biblio-domain").value = "";
-  document.getElementById("biblio-lic").value = "";
-  document.getElementById("biblio-mode").value = "auto";
-  document.getElementById("biblio-year").value = "";
-  document.getElementById("biblio-type").value = "";
-  document.getElementById("biblio-access").value = "";
-  document.getElementById("biblio-files").value = "";
-  document.getElementById("biblio-hazard").value = "";
-  document.getElementById("biblio-sort").value = "relevance";
+  for (const [id, v] of [["biblio-domain", ""], ["biblio-lic", ""], ["biblio-mode", "auto"], ["biblio-year", ""], ["biblio-type", ""], ["biblio-access", ""], ["biblio-files", ""], ["biblio-hazard", ""], ["biblio-sort", "relevance"]])
+    document.getElementById(id).value = v;
   resetAndRenderBiblio();
 }
+const SRC_LABEL = { "domaine": "domaine de données", "domaine + mots-clés": "domaine + mots-clés du titre", "mots-clés": "mots-clés du titre", "danger (repli)": "repli par danger du titre", "aucun": "non rattaché" };
 
 function renderBiblio() {
   if (!records.length) return;
-  const qRaw = document.getElementById("biblio-q").value.trim();
-  const parsedQ = parseBilingualQuery(qRaw);
-  renderLangHint("biblio-lang-hint", parsedQ);
-  const domain = document.getElementById("biblio-domain").value;
-  const lic = document.getElementById("biblio-lic").value;
-  const sort = document.getElementById("biblio-sort").value;
-  const modeSel = document.getElementById("biblio-mode") ? document.getElementById("biblio-mode").value : "auto";
-  const yearFrom = document.getElementById("biblio-year") ? Number(document.getElementById("biblio-year").value || 0) : 0;
-  const resType = document.getElementById("biblio-type") ? document.getElementById("biblio-type").value : "";
-  const access = document.getElementById("biblio-access") ? document.getElementById("biblio-access").value : "";
-  const filesSel = document.getElementById("biblio-files") ? document.getElementById("biblio-files").value : "";
-  const hazardSel = document.getElementById("biblio-hazard") ? document.getElementById("biblio-hazard").value : "";
-
-  const scopeRecords = records.filter(r => recordMatchesScope(r, currentScope));
+  const qRaw = G.q.trim(), parsedQ = PQ;
+  const val = id => { const el = document.getElementById(id); return el ? el.value : ""; };
+  const domain = val("biblio-domain"), lic = val("biblio-lic"), sort = val("biblio-sort"), modeSel = val("biblio-mode") || "auto";
+  const yearFrom = Number(val("biblio-year") || 0), resType = val("biblio-type"), access = val("biblio-access"), filesSel = val("biblio-files"), hazardSel = val("biblio-hazard");
+  const scopeRecords = records.filter(r => recordMatchesScope(r));
   const baseFilter = r =>
     (!domain || r.domain === domain) &&
     (!lic || (lic === "ok" ? Boolean(r.licence) : !r.licence)) &&
@@ -2173,66 +2800,39 @@ function renderBiblio() {
     (!filesSel || (filesSel === "files" ? Number(r.n_files || 0) > 0 : Number(r.n_files || 0) === 0)) &&
     (!hazardSel || (r._hazardKeys && r._hazardKeys.has(hazardSel)));
   let biblioMode = "scope", linkedHazards = [];
-  if (!qRaw) {
-    lastBiblioFiltered = scopeRecords.filter(baseFilter);
-  } else {
+  if (!qRaw) lastBiblioFiltered = scopeRecords.filter(baseFilter);
+  else {
     const direct = scopeRecords.filter(r => baseFilter(r) && matchesQuery(parsedQ, r._search));
-    if (direct.length) {
-      lastBiblioFiltered = direct;
-      biblioMode = "direct";
-    } else {
+    if (direct.length) { lastBiblioFiltered = direct; biblioMode = "direct"; }
+    else {
       linkedHazards = queryHazardKeys(qRaw);
       if (hazardSel && !linkedHazards.includes(hazardSel)) linkedHazards = [...linkedHazards, hazardSel];
       const scopedBase = scopeRecords.filter(baseFilter);
-      const linked = linkedHazards.length
-        ? scopedBase.filter(r => linkedHazards.some(k => r._hazardKeys.has(k)))
-        : [];
-      if (linked.length && modeSel !== "direct") {
-        lastBiblioFiltered = linked;
-        biblioMode = "linked";
-      } else if (modeSel === "auto" && !linked.length) {
-        lastBiblioFiltered = scopedBase;
-        biblioMode = "fallback";
-      } else {
-        lastBiblioFiltered = [];
-        biblioMode = "empty";
-      }
+      const linked = linkedHazards.length ? scopedBase.filter(r => linkedHazards.some(k => r._hazardKeys.has(k))) : [];
+      if (linked.length && modeSel !== "direct") { lastBiblioFiltered = linked; biblioMode = "linked"; }
+      else if (modeSel === "auto" && !linked.length) { lastBiblioFiltered = scopedBase; biblioMode = "fallback"; }
+      else { lastBiblioFiltered = []; biblioMode = "empty"; }
     }
   }
-
-  const biblioNote = document.getElementById("biblio-filter-note");
-  if (biblioNote) {
-    if (!qRaw || biblioMode === "direct") {
-      biblioNote.style.display = "none";
-      biblioNote.innerHTML = "";
-    } else {
-      biblioNote.style.display = "";
-      biblioNote.classList.toggle("translated", biblioMode === "linked");
-      const hazardLabels = linkedHazards.map(k => HAZARD_LABELS_FR[k] || k).join(", ");
-      if (biblioMode === "linked") {
-        biblioNote.innerHTML = `<strong>Aucun titre EFSA ne contient directement « ${esc(qRaw)} » :</strong> affichage de ${lastBiblioFiltered.length.toLocaleString("fr-FR")} référence(s) transversale(s) du périmètre liées aux dangers associés (${esc(hazardLabels)}).`;
-      } else if (biblioMode === "empty") {
-        biblioNote.innerHTML = `<strong>Mode strict :</strong> aucun dataset EFSA ne correspond directement à « ${esc(qRaw)} » avec les filtres actifs (scope, domaine, année, type, accès, danger). Élargissez les filtres ou passez en mode « Direct + dangers liés » / « Auto ».`;
-      } else {
-        biblioNote.innerHTML = `<strong>Aucun dataset EFSA ne correspond à « ${esc(qRaw)} » sur ce périmètre :</strong> affichage des ${lastBiblioFiltered.length.toLocaleString("fr-FR")} références correspondant aux autres filtres (recherche texte ignorée).`;
-      }
-    }
+  const note = document.getElementById("biblio-filter-note");
+  if (!qRaw || biblioMode === "direct") { note.style.display = "none"; note.innerHTML = ""; }
+  else {
+    note.style.display = ""; note.classList.toggle("translated", biblioMode === "linked");
+    const hl = linkedHazards.map(k => HAZARD_LABELS_FR[k] || k).join(", ");
+    note.innerHTML = biblioMode === "linked"
+      ? `<strong>Aucun titre EFSA ne contient directement « ${esc(qRaw)} » :</strong> ${fmtInt(lastBiblioFiltered.length)} référence(s) transversale(s) liées aux dangers associés (${esc(hl)}).`
+      : biblioMode === "empty"
+        ? `<strong>Mode strict :</strong> aucun dataset EFSA ne correspond directement à « ${esc(qRaw)} » avec les filtres actifs. Passez en mode « Auto » pour voir les références liées au périmètre.`
+        : `<strong>Aucun dataset EFSA ne correspond à « ${esc(qRaw)} » sur ce périmètre :</strong> ${fmtInt(lastBiblioFiltered.length)} références du périmètre affichées comme appui.`;
   }
-
   lastBiblioFiltered.sort((a, b) => {
-    if (sort === "relevance") {
-      return (efsaRelevance(b, parsedQ, linkedHazards) - efsaRelevance(a, parsedQ, linkedHazards)) ||
-        (b.published || "").localeCompare(a.published || "");
-    }
+    if (sort === "relevance") return (efsaRelevance(b, parsedQ, linkedHazards) - efsaRelevance(a, parsedQ, linkedHazards)) || (b.published || "").localeCompare(a.published || "");
     if (sort === "size") return Number(b.size_bytes || 0) - Number(a.size_bytes || 0);
     if (sort === "title") return (a.title || "").localeCompare(b.title || "");
     return (b.published || "").localeCompare(a.published || "");
   });
-
   const totalBytes = lastBiblioFiltered.reduce((s, r) => s + Number(r.size_bytes || 0), 0);
-  document.getElementById("biblio-count").innerHTML =
-    `<strong>${lastBiblioFiltered.length.toLocaleString("fr-FR")}</strong> enregistrement(s) EFSA (${fmtSize(totalBytes)}) — affichage de ${Math.min(biblioLimit, lastBiblioFiltered.length)}`;
-
+  document.getElementById("biblio-count").innerHTML = `<strong>${fmtInt(lastBiblioFiltered.length)}</strong> enregistrement(s) EFSA (${fmtSize(totalBytes)}) — affichage de ${fmtInt(Math.min(biblioLimit, lastBiblioFiltered.length))}`;
   const slice = lastBiblioFiltered.slice(0, biblioLimit);
   document.getElementById("biblio-body").innerHTML = slice.length ? slice.map(r => `
     <tr>
@@ -2240,15 +2840,15 @@ function renderBiblio() {
       <td data-label="Titre">
         <div class="td-title">${esc(r.title)}</div>
         <div class="td-sub">${r.reporting_country ? `Pays : ${esc(r.reporting_country)} · ` : ""}${esc(r.n_files)} fichier(s) · ${esc(r.resource_type)} · ${esc(r.access_right || "accès non renseigné")}</div>
-        ${efsaReasonBadge(r, biblioMode, linkedHazards) ? `<div style="margin-top:5px;">${efsaReasonBadge(r, biblioMode, linkedHazards)}</div>` : ""}
+        <div style="margin-top:5px;display:flex;gap:5px;flex-wrap:wrap;align-items:center">${efsaReasonBadge(r, biblioMode, linkedHazards)}
+          ${r._scopes && r._scopes.size ? [...r._scopes].sort((a, b) => a - b).map(s => `<span class="scope-tag">S${esc(s)}</span>`).join("") : ""}
+          <span class="scope-tag" title="Comment cette référence est rattachée aux scopes (hypothèse indicative)" style="background:transparent;border:1px dashed var(--border-strong)">rattachement : ${esc(SRC_LABEL[r._scopeSrc] || r._scopeSrc)}</span></div>
       </td>
       <td data-label="Domaine"><span class="badge badge-indigo">${esc(DOMAIN_LABELS[r.domain] || r.domain)}</span></td>
       <td data-label="Licence">${licenceBadge(r.licence)}</td>
       <td data-label="Volume" style="white-space:nowrap;font-size:12.5px;color:var(--text-2);">${fmtSize(r.size_bytes)}</td>
       <td data-label="DOI" style="white-space:nowrap;">${r.doi ? `<a class="btn btn-secondary btn-sm" href="https://doi.org/${esc(r.doi)}" target="_blank" rel="noopener">DOI ↗</a>` : "—"}</td>
-    </tr>
-  `).join("") : `<tr><td colspan="6" class="empty-state"><h4>Aucun dataset EFSA</h4>Élargissez la recherche ou sélectionnez « Tous les scopes ».</td></tr>`;
-
+    </tr>`).join("") : `<tr><td colspan="6" class="empty-state"><h4>Aucun dataset EFSA</h4>Élargissez la recherche ou retirez des scopes.</td></tr>`;
   document.getElementById("biblio-more-wrap").classList.toggle("hidden", lastBiblioFiltered.length <= biblioLimit);
 }
 
@@ -2261,11 +2861,11 @@ function downloadBlob(content, filename, mime) {
   a.href = URL.createObjectURL(blob);
   a.download = filename;
   a.click();
-  URL.revokeObjectURL(a.href);
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
+const scopeSuffix = () => G.scopes.size ? "scopes-" + [...G.scopes].join("-") : "tous-scopes";
 function downloadReport() {
-  const suffix = currentScope ? `scope-${currentScope}` : "tous-scopes";
-  downloadBlob(reportText, `analyse-risque-haccp-ifs-${suffix}.md`, "text/markdown;charset=utf-8");
+  downloadBlob(reportText, `analyse-risque-haccp-ifs-${scopeSuffix()}.md`, "text/markdown;charset=utf-8");
   showToast("Rapport HACCP téléchargé (.md)");
 }
 async function copyReport() {
@@ -2273,23 +2873,110 @@ async function copyReport() {
   catch { showToast("Sélectionnez le texte manuellement (Ctrl+C)"); }
 }
 function toCSV(rows, cols) {
-  const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
-  return [cols.join(","), ...rows.map(r => cols.map(c => q(r[c])).join(","))].join("\n");
+  const q = v => { let s = String(v ?? ""); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; };
+  return "\ufeff" + [cols.join(","), ...rows.map(r => cols.map(c => q(r[c])).join(","))].join("\n");
 }
 function exportRasffCSV() {
   if (!lastRasffFiltered.length) return showToast("Aucune ligne RASFF à exporter");
-  const cols = ["reference", "date", "subject", "classification", "risk_decision", "product_category", "origin_countries", "notifying_country", "ifs_scopes", "url"];
-  downloadBlob(toCSV(lastRasffFiltered, cols), `rasff-selection-${currentScope || "all"}.csv`, "text/csv;charset=utf-8");
-  showToast(`${lastRasffFiltered.length} notifications exportées en CSV`);
+  const rows = lastRasffFiltered.map(n => ({ ...n, dangers: n._hz.map(h => HZ_SHORT[h]).join(" ; ") }));
+  const cols = ["reference", "date", "subject", "dangers", "classification", "risk_decision", "product_category", "origin_countries", "notifying_country", "ifs_scopes", "url"];
+  downloadBlob(toCSV(rows, cols), `rasff-selection-${scopeSuffix()}.csv`, "text/csv;charset=utf-8");
+  showToast(`${fmtInt(lastRasffFiltered.length)} notifications exportées en CSV`);
 }
 function exportBiblioCSV() {
   if (!lastBiblioFiltered.length) return showToast("Aucun enregistrement EFSA à exporter");
-  const cols = ["doi", "published", "title", "domain", "licence", "reporting_country", "n_files", "size_bytes", "url"];
-  downloadBlob(toCSV(lastBiblioFiltered, cols), `efsa-biblio-${currentScope || "all"}.csv`, "text/csv;charset=utf-8");
-  showToast(`${lastBiblioFiltered.length} références EFSA exportées en CSV`);
+  const cols = ["doi", "published", "title", "domain", "licence", "n_files", "size_bytes", "url"];
+  downloadBlob(toCSV(lastBiblioFiltered, cols), `efsa-biblio-${scopeSuffix()}.csv`, "text/csv;charset=utf-8");
+  showToast(`${fmtInt(lastBiblioFiltered.length)} références EFSA exportées en CSV`);
 }
 
+// Export SVG combiné : styles calculés incorporés (les variables CSS ne survivraient pas hors de la page)
+function inlineSvg(src) {
+  const clone = src.cloneNode(true);
+  const a = [src, ...src.querySelectorAll("*")], b = [clone, ...clone.querySelectorAll("*")];
+  const props = ["fill", "stroke", "stroke-width", "stroke-dasharray", "stroke-linejoin", "font-family", "font-size", "font-weight", "opacity"];
+  a.forEach((el, i) => {
+    const cs = getComputedStyle(el);
+    b[i].setAttribute("style", props.map(p => `${p}:${cs.getPropertyValue(p)}`).join(";"));
+    b[i].removeAttribute("class"); b[i].removeAttribute("tabindex");
+    b[i].removeAttribute("data-act"); b[i].removeAttribute("data-v"); b[i].removeAttribute("data-h"); b[i].removeAttribute("data-y"); b[i].removeAttribute("data-c");
+  });
+  return clone;
+}
+function exportCharts() {
+  const items = [["Dangers × années", "#chart-heat svg"], ["Notifications par mois", "#chart-trend svg"], ["Saisonnalité", "#chart-season svg"], ["Dangers × catégories", "#chart-matrix svg"]]
+    .map(([t, sel]) => [t, document.querySelector(sel)]).filter(x => x[1]);
+  if (!items.length) return showToast("Aucun graphique à exporter");
+  const W = 760, bg = getComputedStyle(document.body).getPropertyValue("--card") || "#131B2C", fg = getComputedStyle(document.body).color;
+  let y = 54, body = "";
+  for (const [t, svg] of items) {
+    const vb = svg.viewBox.baseVal, h = Math.round((W - 40) * vb.height / vb.width);
+    const c = inlineSvg(svg); c.setAttribute("x", 20); c.setAttribute("y", y + 26); c.setAttribute("width", W - 40); c.setAttribute("height", h);
+    body += `<text x="20" y="${y + 14}" style="font:800 15px Inter,sans-serif;fill:${fg}">${esc(t)}</text>${new XMLSerializer().serializeToString(c)}`;
+    y += h + 56;
+  }
+  const filt = [scopeTitleText(), ...filterTextLines().map(l => l.replace(/\*\*/g, "").replace(/^- /, ""))].join(" · ");
+  const out = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${y + 10}" width="${W}" height="${y + 10}"><rect width="100%" height="100%" fill="${bg.trim()}"/>
+    <text x="20" y="26" style="font:800 17px Inter,sans-serif;fill:${fg}">EFSA × RASFF — analyse des dangers</text>
+    <text x="20" y="44" style="font:600 10.5px Inter,sans-serif;fill:${fg};opacity:.7">${esc(shorten(filt, 140))} · ${new Date().toISOString().slice(0, 10)}</text>${body}</svg>`;
+  downloadBlob(out, `graphiques-haccp-${scopeSuffix()}.svg`, "image/svg+xml;charset=utf-8");
+  showToast("Graphiques exportés (SVG)");
+}
+
+// ═════════════════════════════════════════════════════════════════
+// INITIALISATION
+// ═════════════════════════════════════════════════════════════════
+async function ensureRasff() {
+  if (rasff) return rasff;
+  if (rasffLoading) return rasffLoading;
+  rasffLoading = (async () => { rasff = await loadCSV("../data/rasff_notifications.csv"); prepRasff(); return rasff; })();
+  return rasffLoading;
+}
+
+async function init() {
+  readURL();
+  renderScopeGrid({});
+  renderLangHint("g-lang-hint", null);
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.id === "tab-" + currentTab));
+  for (const t of ["haccp", "rasff", "biblio"]) {
+    document.getElementById("panel-" + t).classList.toggle("hidden", t !== currentTab);
+    document.getElementById("tab-" + t).setAttribute("aria-selected", t === currentTab ? "true" : "false");
+  }
+  document.querySelectorAll(".rasff-only").forEach(el => el.classList.toggle("hidden-tab", currentTab === "biblio"));
+  if (window.lucide) lucide.createIcons();
+
+  try {
+    [records, coverage] = await Promise.all([loadCSV("../data/records.csv"), loadCSV("../data/ifs_coverage.csv")]);
+    for (const c of coverage) (domainScopes[c.domain] ||= new Set()).add(c.ifs_scope);
+    for (const r of records) {
+      r._search = normSearch(`${r.title} ${r.domain} ${DOMAIN_LABELS[r.domain] || ""} ${r.doi} ${r.licence}`);
+      computeEfsaMeta(r);
+    }
+    const dsel = document.getElementById("biblio-domain");
+    for (const d of [...new Set(records.map(r => r.domain))].sort()) dsel.add(new Option(DOMAIN_LABELS[d] || d, d));
+    const ysel = document.getElementById("biblio-year");
+    for (const y of [...new Set(records.map(r => (r.published || "").slice(0, 4)).filter(y => /^\d{4}$/.test(y)))].sort().reverse()) ysel.add(new Option(`≥ ${y}`, y));
+    const tsel = document.getElementById("biblio-type"), tc = {};
+    for (const r of records) if (r.resource_type) tc[r.resource_type] = (tc[r.resource_type] || 0) + 1;
+    for (const t of Object.keys(tc).sort()) tsel.add(new Option(`${t} (${tc[t]})`, t));
+    document.getElementById("status-text").textContent = `${fmtInt(records.length)} EFSA · RASFF…`;
+    updateCounters();
+    if (currentTab === "biblio") { PQ = parseBilingualQuery(G.q); renderBiblio(); }
+
+    await ensureRasff();
+    G.y0 = urlY0 !== null ? urlY0 : DEFAULT_Y0;
+    document.getElementById("status-dot").classList.remove("loading");
+    document.getElementById("status-text").textContent = `${fmtInt(records.length)} EFSA · ${fmtInt(rasff.length)} RASFF · à jour au ${DATA.maxDate}`;
+    refresh();
+    maybeShowGuide();
+  } catch (e) {
+    document.getElementById("status-text").textContent = "Erreur de chargement";
+    document.getElementById("haccp-report").textContent = "Impossible de charger les CSV : " + e.message;
+    document.getElementById("haccp-kpis").innerHTML = `<div class="empty-state" style="grid-column:1/-1"><h4>Chargement impossible</h4>${esc(e.message)}. Servez le dossier par HTTP (python3 -m http.server) ou utilisez GitHub Pages ; l'ouverture directe du fichier (file://) bloque la lecture des CSV.</div>`;
+  }
+}
 init();
+
 </script>
 </body>
 </html>

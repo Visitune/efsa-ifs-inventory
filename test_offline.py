@@ -49,6 +49,8 @@ class Tests(unittest.TestCase):
         self.assertEqual(g("Greek results from the monitoring of pesticide residues in food"), "Greece")
         self.assertEqual(g("Cyprus results from the monitoring of pesticide residues in food"), "Cyprus")
         self.assertEqual(g("OpenFoodTox 3.0"), "")
+        # un titre entier ne doit pas etre pris pour un pays
+        self.assertEqual(g("Metal kitchen utensils: Do substances transfer into food? results from a survey"), "")
 
     def test_foodex_to_scopes(self):
         self.assertIn(1, scopes_for_foodex("Meat and meat products"))

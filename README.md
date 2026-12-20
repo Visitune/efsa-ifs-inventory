@@ -71,8 +71,15 @@ Page statique autonome (`webapp/index.html`, thème sombre **VisiPilot** par dé
 pleine largeur, version mobile simplifiée avec barre de navigation basse) qui interroge
 les CSV du dépôt directement dans le navigateur :
 
-- **Sélecteur global des 11 scopes IFS Food v8** synchronisant les trois onglets (desktop : grille ;
-  mobile : liste déroulante compacte).
+- **Multi-scopes IFS Food v8** : tuiles cumulables (union) avec compteur RASFF qui suit les autres
+  filtres, plus une tuile « Hors scopes IFS » (matériaux au contact, sous-produits…). Mobile : bandeau défilant.
+- **Barre de filtres globale** (partagée par les 3 onglets) : recherche FR/EN avec exclusion `-terme`,
+  période (du/au + préréglages), dangers cumulables avec compteurs, catégorie de produit RASFF, pays
+  d'origine, pays notifiant, type et gravité ; pastilles de filtres actifs supprimables ; **état dans
+  l'URL** (bouton « Copier le lien »).
+- **Graphiques SVG cliquables** (un clic applique le filtre) : carte thermique dangers × années, pays
+  d'origine, tendance mensuelle, saisonnalité, gravité, alertes vs rejets, matrice dangers × catégories,
+  dangers émergents (12 mois vs 12 mois précédents, effectif minimal 10). Export SVG combiné.
 - **Recherche bilingue FR / EN** sur les 3 modules : dictionnaire agroalimentaire intégré
   (matrices, pathogènes, mycotoxines, contaminants, allergènes, corps étrangers, pays et codes ISO)
   avec bandeau indiquant en direct la traduction FR → EN appliquée et rappel de l'usage de l'anglais
@@ -88,7 +95,7 @@ les CSV du dépôt directement dans le navigateur :
   Si la recherche ne trouve aucun titre EFSA direct (ex. ingrédient « pistache »), l'application
   affiche les références transversales du périmètre liées aux dangers associés (ex. aflatoxines,
   mycotoxines) avec un bandeau l'indiquant explicitement, ou à défaut les références du périmètre.
-- **Alertes RASFF** : filtrage par scope, année, classification et niveau de risque (libellés FR/EN), mot-clé FR/EN.
+- **Alertes RASFF** : tableau triable (date, sujet, gravité, origine), dangers détectés par ligne, fiche détail avec notifications proches, export CSV.
 - **Analyse de risque HACCP** : pour un scope donné, rapport Markdown télécopiable/téléchargeable
   croisant signaux RASFF (dangers détectés par mots-clés, répartitions), bibliographie EFSA
   associée (DOI, licences) et limites d'usage - en appui à l'identification des dangers du

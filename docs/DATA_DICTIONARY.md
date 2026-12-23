@@ -19,6 +19,17 @@ Fichiers générés par `inventory.py` dans `data/`. Encodage UTF-8, séparateur
 | `n_files` | Nombre de fichiers de l'enregistrement |
 | `size_bytes` | Taille totale des fichiers (octets) |
 | `url` | URL de la fiche Zenodo |
+| `description` | Résumé Zenodo en texte brut (balises HTML retirées, espaces normalisés) |
+| `keywords` | Mots-clés Zenodo, séparés par `; ` |
+| `subjects` | Sujets GACS/Zenodo (`term`), séparés par `; ` |
+| `notes` | Champ `notes` Zenodo en texte brut (pays source, format, contact) |
+| `domains` | Domaines EFSA détectés en multi-labels (séparés par `;`, motifs dans titre + résumé + mots-clés + sujets + notes) ; `other` si aucun |
+| `food_groups` | Groupes alimentaires heuristiques multi-labels inspirés FoodEx2 / IFS (séparés par `;`) : `meat`, `fish`, `eggs`, `dairy`, `fruit_vegetables`, `cereals`, `beverages`, `oils_fats`, `dry_goods_supplements`, `pet_food` |
+| `source_country` | Pays source lu dans `notes` (code ISO-2 ou `EU`), vide sinon — distinct du pays déduit du titre |
+
+> Les colonnes `description` à `source_country` sont **ajoutées en fin de schéma** (les 13
+> premières colonnes gardent leur ordre). `domains`, `food_groups` et `source_country` sont des
+> heuristiques indicatives, pas une classification officielle EFSA / FoodEx2.
 
 Domaines possibles (`DOMAIN_RULES` dans `inventory.py`, premier motif gagnant,
 titre d'abord puis début de description) :

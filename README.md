@@ -15,7 +15,7 @@ Catalogue des sources explorées : [docs/SOURCES.md](docs/SOURCES.md).
 
 | Fichier | Contenu |
 |---|---|
-| `data/records.csv` | 1 ligne / enregistrement : DOI, titre, date, **licence**, domaine, pays déclarant, nombre et taille des fichiers |
+| `data/records.csv` | 1 ligne / enregistrement : DOI, titre, date, **licence**, domaine(s), pays (titre + source), nombre et taille des fichiers, **résumé, mots-clés, sujets, notes, groupes alimentaires** |
 | `data/files.csv` | 1 ligne / fichier : nom, taille, checksum, URL de téléchargement |
 | `data/ifs_coverage.csv` | Croisement scope IFS × domaine EFSA : nombre d'enregistrements, Go |
 | `data/summary.md` | Synthèse par domaine et par licence, dont les enregistrements **sans licence renseignée** |
@@ -31,6 +31,8 @@ Aucune dépendance externe (Python 3.9+, bibliothèque standard uniquement).
 
 ```bash
 python3 inventory.py --out data --from-year 2015 --to-year 2026 --email vous@exemple.eu
+# régénération hors ligne depuis les réponses JSON déjà téléchargées (data/raw) :
+python3 inventory.py --out data --from-raw data/raw
 # optionnel : export ZENODO_TOKEN=... pour des limites plus souples
 python3 rasff_inventory.py --out data --from-year 2015 --email vous@exemple.eu
 python3 -m unittest test_offline -v   # tests hors ligne
@@ -54,9 +56,17 @@ Correspondances scope → domaines EFSA et scope → groupes FoodEx2 : voir `ifs
 - La correspondance scope → domaines de données et scope → groupes FoodEx2 est une
   **hypothèse de départ**, confirmée ni par l'EFSA ni par l'IFS. À valider contre le
   catalogue FoodEx2/MTX et votre propre analyse de dangers.
-- Le domaine est déduit du titre par motifs : sur 2015–2026, 1 386/2 390 enregistrements (58 %)
-  tombent en `other` (santé animale, nutrition, etc., hors des domaines d'occurrence) et sont
-  exclus de `ifs_coverage.csv`. Le pays déclarant est lui aussi déduit du titre.
+- Le domaine principal (`domain`) est déduit du titre et du début de description par motifs :
+  sur 2015–2026, 1 382/2 390 enregistrements (58 %) tombent en `other` (santé animale, nutrition,
+  etc., hors des domaines d'occurrence) et sont exclus de `ifs_coverage.csv`. La colonne
+  `domains` donne tous les domaines détectés (multi-labels) dans le titre, le résumé, les
+  mots-clés, les sujets et les notes ; il reste 1 028 enregistrements sans autre domaine.
+- Le pays déclarant (`reporting_country`) reste déduit du titre avec un garde-fou (un titre entier
+  n'est plus pris pour un pays) ; la colonne `source_country` lit le pays dans les notes Zenodo
+  (2 236/2 390 renseignés, ex. `DE; PDF; …`).
+- Les colonnes `food_groups` (groupes alimentaires inspirés de FoodEx2 / IFS, 1 048
+  enregistrements classés), `domains` et le rattachement des références `other` aux scopes restent
+  des **hypothèses heuristiques multi-labels**, pas une classification officielle EFSA ni FoodEx2.
 - Scope 11 (pet food) : couverture EFSA partielle (alimentation animale) — à traiter à part.
 - Scope 7 (combined products) : se décompose par ingrédient.
 - RASFF : le connecteur réutilise l'endpoint public RASFF Window déjà employé dans
@@ -84,14 +94,19 @@ les CSV du dépôt directement dans le navigateur :
   (matrices, pathogènes, mycotoxines, contaminants, allergènes, corps étrangers, pays et codes ISO)
   avec bandeau indiquant en direct la traduction FR → EN appliquée et rappel de l'usage de l'anglais
   pour les molécules très spécifiques (les bases sources EFSA & RASFF étant publiées en anglais).
-- **Bibliographie EFSA** : recherche de datasets par scope IFS, domaine, mot-clé FR/EN, licence,
-  année de publication, type de ressource, accès Zenodo, présence de fichiers et danger détecté
-  dans le titre, avec tri par pertinence (titre direct d'abord) et badge indiquant la raison du
-  match sur chaque ligne. Le mode de recherche est réglable : « Auto » (direct, sinon dangers liés,
+- **Bibliographie EFSA** : recherche de datasets par scope IFS, domaine (multi-labels), mot-clé
+  FR/EN, licence (statut ou licence précise), année de publication, type de ressource, accès
+  Zenodo, présence de fichiers, groupe alimentaire, pays source et danger détecté, avec tri par
+  pertinence (titre direct d'abord) et badge indiquant la raison du match sur chaque ligne.
+  La recherche et la détection des dangers / scopes exploitent aussi le **résumé, les
+  mots-clés/sujets, les notes et les noms de fichiers** (`files.csv`) exportés par `inventory.py`,
+  avec affichage d'un extrait de résumé, des mots-clés et des fichiers sur chaque ligne.
+  Le mode de recherche est réglable : « Auto » (direct, sinon dangers liés,
   sinon périmètre), « Direct + dangers liés » ou « Direct strict » (aucun repli, résultat vide
   explicite). Même sélecteur de mode sur la Synthèse HACCP, qui indique « 8 affichées sur N ».
   Dans l'application, les enregistrements du domaine `other` (exclus de `ifs_coverage.csv`) sont
-  rattachés aux scopes par mots-clés du titre (hypothèse indicative, sans modifier les CSV).
+  rattachés aux scopes par domaines multi-labels, groupes alimentaires et mots-clés des
+  métadonnées (hypothèse indicative, sans modifier les CSV).
   Si la recherche ne trouve aucun titre EFSA direct (ex. ingrédient « pistache »), l'application
   affiche les références transversales du périmètre liées aux dangers associés (ex. aflatoxines,
   mycotoxines) avec un bandeau l'indiquant explicitement, ou à défaut les références du périmètre.

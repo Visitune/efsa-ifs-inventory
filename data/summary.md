@@ -1,4 +1,4 @@
-# Inventaire EFSA Knowledge Junction (2026-12-20)
+# Inventaire EFSA Knowledge Junction (2026-12-23)
 
 2390 enregistrements, 123.8 Go.
 
@@ -6,15 +6,15 @@
 
 | Domaine | Enregistrements | Go |
 |---|---:|---:|
-| other | 1386 | 100.73 |
-| pesticides | 120 | 8.58 |
+| other | 1382 | 100.72 |
+| pesticides | 121 | 8.58 |
 | vmpr | 40 | 4.50 |
-| contaminants | 197 | 4.44 |
-| catalogues_tools | 144 | 2.51 |
+| contaminants | 198 | 4.44 |
+| catalogues_tools | 142 | 2.50 |
 | zoonoses_amr_tiac | 406 | 1.61 |
 | openfoodtox | 2 | 1.08 |
-| consumption | 36 | 0.13 |
-| additives_flavourings | 54 | 0.11 |
+| consumption | 39 | 0.14 |
+| additives_flavourings | 55 | 0.11 |
 | legal_limits | 5 | 0.10 |
 
 ## Licences

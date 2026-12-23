@@ -12,7 +12,11 @@ FAKE = {
         {"id": 1, "doi": "10.5281/zenodo.1",
          "metadata": {"title": "Greek results from the monitoring of pesticide residues in food",
                       "publication_date": "2024-05-01", "license": {"id": "cc-by-4.0"},
-                      "resource_type": {"type": "dataset"}},
+                      "resource_type": {"type": "dataset"},
+                      "description": "<p>Monitoring data on <b>lead</b> contaminant and pesticide residues.</p>",
+                      "keywords": ["pesticides", "lead", "food safety"],
+                      "subjects": [{"term": "food safety"}],
+                      "notes": "DE; CSV; contact@example.eu"},
          "files": [{"key": "a.csv", "size": 2_000_000_000, "checksum": "md5:x",
                     "links": {"self": "https://zenodo.org/api/records/1/files/a.csv/content"}}],
          "links": {"self_html": "https://zenodo.org/records/1"}},
@@ -69,6 +73,27 @@ class Tests(unittest.TestCase):
             self.assertTrue(any(s.id in scopes_for_domain(d) for d in
                                 ("pesticides", "vmpr", "contaminants", "additives_flavourings", "zoonoses_amr_tiac")))
 
+    def test_from_raw_offline(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            raw_dir = Path(tmp) / "raw"
+            raw_dir.mkdir()
+            payload = {"hits": {"hits": FAKE[2024][:3], "total": 3}}
+            (raw_dir / "2024_001.json").write_text(json.dumps(payload), encoding="utf-8")
+            out = Path(tmp) / "out"
+            rc = inventory.main(["--out", str(out), "--from-raw", str(raw_dir)])
+            self.assertEqual(rc, 0)
+            rows = list(__import__("csv").DictReader((out / "records.csv").open(encoding="utf-8")))
+            self.assertEqual(len(rows), 3)
+            self.assertEqual(rows[0]["source_country"], "Germany")
+            self.assertIn("contaminants", rows[0]["domains"].split(";"))
+
+    def test_food_groups_and_country(self):
+        self.assertEqual(inventory.source_country_of("PL; PDF; foo@bar.pl"), "Poland")
+        self.assertEqual(inventory.source_country_of(""), "")
+        groups = inventory.classify_food_groups(
+            "Pesticide residues in poultry meat", "chicken; food safety")
+        self.assertIn("meat", groups)
+
     def test_end_to_end(self):
         with tempfile.TemporaryDirectory() as tmp:
             rc = inventory.main(["--out", tmp, "--from-year", "2024", "--to-year", "2024"], fetch=fake_fetch)
@@ -80,6 +105,13 @@ class Tests(unittest.TestCase):
             self.assertEqual(by_id["1"]["licence"], "cc-by-4.0")
             self.assertEqual(by_id["2"]["licence"], "")
             self.assertEqual(by_id["2"]["n_files"], "1")
+            self.assertEqual(by_id["1"]["source_country"], "Germany")
+            self.assertEqual(by_id["2"]["source_country"], "")
+            self.assertIn("lead", by_id["1"]["description"])
+            self.assertEqual(by_id["1"]["keywords"], "pesticides; lead; food safety")
+            self.assertEqual(by_id["1"]["subjects"], "food safety")
+            self.assertIn("pesticides", by_id["1"]["domains"].split(";"))
+            self.assertIn("contaminants", by_id["1"]["domains"].split(";"))
             summary = (Path(tmp) / "summary.md").read_text(encoding="utf-8")
             self.assertIn("Sans licence renseignee : 1", summary)
             cov = (Path(tmp) / "ifs_coverage.csv").read_text(encoding="utf-8")

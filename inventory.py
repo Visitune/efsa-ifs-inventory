@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import csv
 import datetime as dt
+import html
 import json
 import os
 import re
@@ -47,6 +48,40 @@ DOMAIN_RULES = [
     ("catalogues_tools", r"catalogue|\btools?\b|template|ssd2|foodex"),
 ]
 
+# Code ISO-2 (ou code EFSA) -> pays source, lu dans le champ `notes` de Zenodo.
+# Les notes commencent souvent par "DE; PDF; contact@..." ou par "EU; ...".
+ISO2_COUNTRY = {
+    "AL": "Albania", "AT": "Austria", "AU": "Australia", "BA": "Bosnia and Herzegovina",
+    "BE": "Belgium", "BG": "Bulgaria", "BR": "Brazil", "CH": "Switzerland",
+    "CR": "Costa Rica", "CY": "Cyprus", "CZ": "Czechia", "DE": "Germany",
+    "DK": "Denmark", "EE": "Estonia", "EL": "Greece", "ES": "Spain",
+    "EU": "European Union (EFSA)", "FI": "Finland", "FR": "France",
+    "GB": "United Kingdom", "GR": "Greece", "HR": "Croatia", "HU": "Hungary",
+    "IE": "Ireland", "IS": "Iceland", "IT": "Italy", "JO": "Jordan",
+    "LT": "Lithuania", "LU": "Luxembourg", "LV": "Latvia", "ME": "Montenegro",
+    "MK": "North Macedonia", "MS": "Montserrat", "MT": "Malta",
+    "NL": "Netherlands", "NO": "Norway", "OC": "Oceania", "PL": "Poland",
+    "PT": "Portugal", "RO": "Romania", "RS": "Serbia", "RU": "Russia",
+    "SE": "Sweden", "SI": "Slovenia", "SK": "Slovakia", "TR": "Turkiye",
+    "TW": "Taiwan", "UK": "United Kingdom", "US": "United States",
+    "XI": "United Kingdom (Northern Ireland)",
+}
+
+# Matrice alimentaire heuristique (inspiree des groupes FoodEx2 / IFS) :
+# plusieurs groupes possibles par enregistrement ; ce n'est pas un code FoodEx2 officiel.
+FOOD_MATRIX_RULES = [
+    ("meat", r"\bmeat|poultry|chicken|\bbeef\b|\bpork\b|swine|\blamb\b|mutton|turkey|duck|sausage|\bham\b|salami|slaughter|livestock|bovine|cattle"),
+    ("fish", r"\bfish\b|seafood|fishery|aquaculture|shellfish|crustacean|mollusc|bivalve|cephalopod|\bsalmon\b|\btuna\b|\bcod\b|herring|mackerel|sardine"),
+    ("eggs", r"\beggs?\b|egg product|ovoproduct|ovalbumin"),
+    ("dairy", r"\bmilk\b|dairy|cheese|butter|yog(h)?urt|whey|\bcream\b|casein|lactose"),
+    ("fruit_vegetables", r"\bfruits?\b|vegetable|berries|strawberr|lettuce|tomato|citrus|\bgrapes?\b|\bapples?\b|brassica|leafy|\bpotato|tuber|\blegumes?\b"),
+    ("cereals", r"cereal|\bgrains?\b|wheat|maize|\brye\b|barley|\boats?\b|\brice\b|flour|\bbread\b|bakery|pastry|confection|snack|biscuit|chocolate|pasta|noodle"),
+    ("beverages", r"beverage|\bdrinks?\b|juice|mineral water|drinking water|\bcoffee\b|\btea\b|\bwine\b|\bbeer\b|alcohol"),
+    ("oils_fats", r"\boils?\b|\bfats?\b|margarine|olive oil|palm oil|fatty acid"),
+    ("dry_goods_supplements", r"spice|\bherbs?\b|condiment|supplement|dietetic|infant formula|baby food|ingredient|flavour|flavor|additive|\bnuts?\b|peanut|almond|hazelnut|pistachio|sesame|botanical|\bdried\b"),
+    ("pet_food", r"pet food|animal feed|feedingstuff|\bfeed\b|companion animal|dog food|cat food"),
+]
+
 # Adjectif -> pays, pour les titres du type "Greek results from the monitoring of..."
 ADJ_TO_COUNTRY = {
     "greek": "Greece", "german": "Germany", "french": "France", "italian": "Italy",
@@ -60,6 +95,27 @@ ADJ_TO_COUNTRY = {
 }
 
 
+def clean_text(value: str) -> str:
+    """Retire le HTML et normalise les espaces (description, notes Zenodo)."""
+    txt = re.sub(r"<[^>]+>", " ", value or "")
+    txt = html.unescape(txt)
+    return re.sub(r"\s+", " ", txt).strip()
+
+
+def terms_of(raw) -> list[str]:
+    """Extrait une liste de termes (keywords ou subjects Zenodo), sans doublon."""
+    out: list[str] = []
+    for item in raw or []:
+        if isinstance(item, dict):
+            term = item.get("term") or item.get("title") or ""
+        else:
+            term = str(item or "")
+        term = clean_text(term).replace(";", ",")
+        if term and term not in out:
+            out.append(term)
+    return out
+
+
 def classify_domain(title: str, description: str = "") -> str:
     # Titre d'abord (plus fiable) ; la description ne sert que si le titre ne tranche pas.
     for text in (title, description[:600]):
@@ -67,6 +123,40 @@ def classify_domain(title: str, description: str = "") -> str:
             if re.search(pattern, text or "", re.IGNORECASE):
                 return domain
     return "other"
+
+
+def classify_domains(title: str, description: str = "", keywords: str = "",
+                     subjects: str = "", notes: str = "") -> list[str]:
+    """Multi-labels : tous les domaines dont un motif apparait dans les metadonnees."""
+    text = " ".join([title or "", (description or "")[:1200], keywords or "",
+                     subjects or "", notes or ""])
+    found = []
+    for domain, pattern in DOMAIN_RULES:
+        if re.search(pattern, text, re.IGNORECASE) and domain not in found:
+            found.append(domain)
+    return found or ["other"]
+
+
+def classify_food_groups(title: str, keywords: str = "", subjects: str = "",
+                         description: str = "") -> list[str]:
+    """Groupes alimentaires heuristiques (multi-labels) pour un rattachement plus fin."""
+    text = " ".join([title or "", keywords or "", subjects or "", (description or "")[:600]])
+    return [group for group, pattern in FOOD_MATRIX_RULES
+            if re.search(pattern, text, re.IGNORECASE)]
+
+
+def source_country_of(notes: str) -> str:
+    """Pays source declare dans les notes Zenodo (ex. 'DE; PDF; contact@...')."""
+    txt = clean_text(notes)
+    if not txt:
+        return ""
+    m = re.match(r"^\s*([A-Z]{2})\b", txt)
+    if m and m.group(1) in ISO2_COUNTRY:
+        return ISO2_COUNTRY[m.group(1)]
+    m = re.search(r"(?:submitting|reporting|source)\s+country\s*[:\-]\s*([^;.,]+)", txt, re.IGNORECASE)
+    if m:
+        return m.group(1).strip()
+    return ""
 
 
 def guess_country(title: str) -> str:
@@ -117,9 +207,14 @@ def files_of(rec: dict) -> list[dict]:
 def normalise(rec: dict) -> tuple[dict, list[dict]]:
     meta = rec.get("metadata") or {}
     title = meta.get("title") or ""
-    desc = re.sub(r"<[^>]+>", " ", meta.get("description") or "")
+    desc = clean_text(meta.get("description") or "")
+    notes = clean_text(meta.get("notes") or "")
+    keywords = "; ".join(terms_of(meta.get("keywords")))
+    subjects = "; ".join(terms_of(meta.get("subjects")))
     files = files_of(rec)
     domain = classify_domain(title, desc)
+    domains = classify_domains(title, desc, keywords, subjects, notes)
+    food_groups = classify_food_groups(title, keywords, subjects, desc)
     row = {
         "record_id": rec.get("id") or rec.get("recid") or "",
         "doi": rec.get("doi") or meta.get("doi") or "",
@@ -134,6 +229,14 @@ def normalise(rec: dict) -> tuple[dict, list[dict]]:
         "n_files": len(files),
         "size_bytes": sum(f["size"] for f in files),
         "url": (rec.get("links") or {}).get("self_html") or (rec.get("links") or {}).get("html") or "",
+        # --- metadonnees enrichies (ajoutees en fin de schema, contrat colonnes stable) ---
+        "description": desc,
+        "keywords": keywords,
+        "subjects": subjects,
+        "notes": notes,
+        "domains": ";".join(domains),
+        "food_groups": ";".join(food_groups),
+        "source_country": source_country_of(notes),
     }
     file_rows = [{"record_id": row["record_id"], "doi": row["doi"], **f} for f in files]
     return row, file_rows
@@ -182,6 +285,14 @@ def iter_records(community: str, from_year: int, to_year: int, headers: dict, ra
                 yield rec
             url = (data.get("links") or {}).get("next")
             time.sleep(1.1)  # reste sous la limite des requetes non authentifiees
+
+
+def iter_raw_records(raw_dir: Path):
+    """Relit les reponses JSON Zenodo deja telechargees (mode hors ligne)."""
+    for path in sorted(raw_dir.glob("*.json")):
+        data = json.loads(path.read_text(encoding="utf-8"))
+        for rec in (data.get("hits") or {}).get("hits") or []:
+            yield rec
 
 
 def write_csv(path: Path, rows: list[dict], fields: list[str]) -> None:
@@ -242,6 +353,8 @@ def main(argv=None, fetch=fetch_json) -> int:
     ap.add_argument("--from-year", type=int, default=2015)
     ap.add_argument("--to-year", type=int, default=dt.date.today().year)
     ap.add_argument("--email", default="", help="contact ajoute au User-Agent (bonne pratique)")
+    ap.add_argument("--from-raw", default="",
+                    help="relit un dossier de reponses JSON Zenodo (ex. data/raw) au lieu d'appeler l'API")
     args = ap.parse_args(argv)
 
     out = Path(args.out)
@@ -254,7 +367,9 @@ def main(argv=None, fetch=fetch_json) -> int:
         headers["Authorization"] = f"Bearer {token}"
 
     rows, file_rows, seen = [], [], set()
-    for rec in iter_records(args.community, args.from_year, args.to_year, headers, raw_dir, fetch):
+    source = iter_raw_records(Path(args.from_raw)) if args.from_raw else \
+        iter_records(args.community, args.from_year, args.to_year, headers, raw_dir, fetch)
+    for rec in source:
         row, frows = normalise(rec)
         if row["record_id"] in seen:
             continue

@@ -83,9 +83,10 @@ les CSV du dépôt directement dans le navigateur :
 
 - **Multi-scopes IFS Food v8** : tuiles cumulables (union) avec compteur RASFF qui suit les autres
   filtres, plus une tuile « Hors scopes IFS » (matériaux au contact, sous-produits…). Mobile : bandeau défilant.
-- **Parcours en 3 étapes relié** : rail compact cliquable (1 Scopes → 2 Filtres → 3 Explorer) avec résumés en
-  direct (scopes choisis, filtres actifs, onglet courant) ; les blocs Scopes et Filtres se replient/déplient
-  via leur chevron et mémorisent leur état.
+- **Parcours en 3 étapes relié** : barre colorée compacte (Choisir → Affiner → Explorer) avec points et
+  résumés en direct (scopes choisis, filtres actifs, vue courante) ; les blocs Scopes et Filtres se
+  replient/déplient via leur chevron et mémorisent leur état. L'étape Explorer regroupe clairement les
+  3 vues (Synthèse HACCP, Alertes RASFF, Bibliographie EFSA) dans une barre dédiée.
 - **Barre de filtres globale** (partagée par les 3 onglets) : recherche FR/EN avec exclusion `-terme`,
   période (du/au + préréglages), dangers cumulables avec compteurs, catégorie de produit RASFF, pays
   d'origine, pays notifiant, type et gravité ; pastilles de filtres actifs supprimables ; **état dans

@@ -711,34 +711,59 @@
   .hm-scroll svg { max-width: 880px; }
 
 
-  /* ── Parcours 1 → 2 → 3 : rail compact + sections repliables ── */
+  /* ── Parcours 1 → 2 → 3 : barre colorée + sections repliables ── */
   .step-rail {
-    display: flex; align-items: stretch; gap: 0; margin-bottom: var(--s4); padding: 5px;
-    border: 1px solid var(--border); border-radius: var(--r-lg);
-    background: var(--card); box-shadow: var(--shadow-sm);
+    position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px;
+    margin-bottom: var(--s4); padding: 5px; border: 1px solid var(--border); border-radius: 16px;
+    background: linear-gradient(90deg,
+      color-mix(in srgb, var(--orange) 8%, var(--card)),
+      color-mix(in srgb, var(--purple) 10%, var(--card)));
+    box-shadow: var(--shadow-sm);
+  }
+  .step-rail::before {
+    content: ""; position: absolute; left: 28px; right: 28px; top: 50%; height: 2px;
+    background: linear-gradient(90deg, var(--orange), var(--purple));
+    opacity: .25; border-radius: 2px; pointer-events: none;
   }
   .step-link {
-    flex: 1; display: flex; align-items: center; gap: 10px; min-width: 0;
-    padding: 7px 10px; border: none; border-radius: var(--r-md);
-    background: transparent; color: var(--text-2); font: inherit; cursor: pointer;
-    text-align: left; transition: background .15s ease, color .15s ease;
+    position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; min-width: 0;
+    padding: 7px 12px; border: none; border-radius: 11px; background: transparent;
+    color: var(--text-2); font: inherit; cursor: pointer; text-align: left;
+    transition: background .15s ease, color .15s ease, box-shadow .15s ease;
   }
-  .step-link:hover { background: var(--overlay); color: var(--text-1); }
-  .step-link.active { background: var(--purple-l); color: var(--text-1); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--purple) 35%, var(--border)); }
+  .step-link:hover { background: color-mix(in srgb, var(--card) 72%, transparent); color: var(--text-1); }
+  .step-link.active {
+    background: var(--card);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--purple) 28%, var(--border)), var(--shadow-sm);
+  }
+  .step-link.active::after {
+    content: ""; position: absolute; left: 16px; right: 16px; bottom: 3px; height: 2px;
+    border-radius: 2px; background: linear-gradient(90deg, var(--orange), var(--purple));
+  }
   .step-link:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
-  .step-link-txt { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
-  .step-link-txt strong { font-size: 13px; font-weight: 800; color: var(--text-1); }
-  .step-link-txt small { font-size: 11.5px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .step-arrow { display: flex; align-items: center; justify-content: center; width: 24px; flex-shrink: 0; color: var(--text-3); font-weight: 800; opacity: .65; }
-  .step-badge, .step-num {
-    width: 26px; height: 26px; border-radius: 8px; flex-shrink: 0;
-    display: inline-flex; align-items: center; justify-content: center;
-    font-family: var(--font-mono); font-size: 12px; font-weight: 800; color: #fff;
-    background: linear-gradient(135deg, var(--orange), var(--purple));
+  .step-dot {
+    width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0;
+    background: var(--text-3); opacity: .75; transition: all .15s ease;
   }
-  .step-link .step-num { width: 24px; height: 24px; }
+  .step-link.active .step-dot {
+    opacity: 1; background: linear-gradient(135deg, var(--orange), var(--purple));
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--purple) 16%, transparent);
+  }
+  .step-link-txt { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+  .step-link-txt strong { font-size: 13px; font-weight: 800; color: var(--text-1); letter-spacing: .01em; }
+  .step-link-txt small { font-size: 11.5px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
   .step-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); flex-wrap: wrap; margin-bottom: var(--s4); }
-  .step-head-title { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .step-head-title { display: flex; align-items: stretch; gap: 12px; min-width: 0; }
+  .step-accent {
+    width: 4px; min-height: 36px; border-radius: 4px; flex-shrink: 0;
+    background: linear-gradient(180deg, var(--orange), var(--purple));
+    box-shadow: 0 0 12px color-mix(in srgb, var(--purple) 35%, transparent);
+  }
+  .step-eyebrow {
+    font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: .12em;
+    text-transform: uppercase; color: color-mix(in srgb, var(--orange) 78%, var(--text-1)); margin-bottom: 2px;
+  }
   .step-head-title h1 { margin: 0; font-size: clamp(17px, 1.7vw, 22px); }
   .step-head-title .step-title { margin: 0; }
   .step-summary { font-size: 12.5px; color: var(--text-2); margin-top: 2px; }
@@ -752,19 +777,44 @@
   .step-card.is-collapsed { padding-top: 12px; padding-bottom: 12px; }
   .step-card.is-collapsed .step-body { display: none; }
   .step-card.is-collapsed .step-head { margin-bottom: 0; }
-  .explore-title { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; }
-  .explore-summary-inline { font-weight: 500; color: var(--text-3); text-transform: none; letter-spacing: 0; font-family: var(--font-body); font-size: 12.5px; }
+
+  /* Étape 3 : les 3 vues dans une barre dédiée, clairement lisible */
+  .explore-head {
+    display: flex; align-items: center; justify-content: space-between; gap: var(--s4); flex-wrap: wrap;
+    margin: var(--s5) 0 var(--s4); padding: 12px 16px; border: 1px solid var(--border);
+    border-radius: var(--r-lg); background: linear-gradient(120deg,
+      color-mix(in srgb, var(--purple) 9%, var(--card)), var(--card) 55%);
+    box-shadow: var(--shadow-sm);
+  }
+  .explore-head .nav-bar { margin: 0; flex: 1 1 520px; justify-content: flex-end; }
+  .explore-title-wrap { display: flex; align-items: stretch; gap: 12px; min-width: 0; }
+  .explore-title { margin: 0; font-size: clamp(14px, 1.45vw, 18px); letter-spacing: .04em; }
+  .explore-title .explore-summary-inline {
+    font-weight: 500; color: var(--text-3); text-transform: none; letter-spacing: 0; font-family: var(--font-body);
+    font-size: 12.5px;
+  }
+  .explore-head .tabs { background: var(--overlay); box-shadow: none; border-color: var(--border); }
+  .explore-head .tab-btn { min-height: 40px; padding: 9px 13px; }
+  .explore-head .tab-btn.active {
+    background: linear-gradient(135deg, var(--purple), #6D28D9); color: #fff;
+    box-shadow: 0 4px 14px color-mix(in srgb, var(--purple) 35%, transparent);
+  }
+  .explore-head .tab-btn.active i { color: #fff; }
+
   @media (max-width: 760px) {
-    .step-rail { gap: 0; padding: 4px; }
-    .step-link { flex: 1 1 0; min-width: 0; padding: 6px 5px; gap: 6px; }
-    .step-link .step-num { width: 20px; height: 20px; border-radius: 6px; font-size: 10.5px; }
+    .step-rail { padding: 4px; gap: 2px; border-radius: 13px; }
+    .step-rail::before { left: 16px; right: 16px; }
+    .step-link { flex-direction: column; align-items: flex-start; gap: 4px; padding: 6px 8px; border-radius: 9px; }
     .step-link-txt strong { font-size: 11.5px; }
     .step-link-txt small { display: none; }
-    .step-arrow { width: 12px; font-size: 11px; }
+    .step-dot { width: 7px; height: 7px; }
+    .step-link.active::after { left: 8px; right: 8px; bottom: 2px; }
     .step-head { flex-direction: row; align-items: center; margin-bottom: 10px; gap: 8px; flex-wrap: nowrap; }
     .step-head-title { flex: 1 1 auto; gap: 8px; min-width: 0; }
-    .step-head-title h1 { font-size: 15.5px; }
-    .step-head-title .step-title { font-size: 12px; }
+    .step-accent { width: 3px; min-height: 34px; }
+    .step-eyebrow { font-size: 9px; letter-spacing: .09em; }
+    .step-head-title h1 { font-size: 15px; }
+    .step-head-title .step-title { font-size: 11.5px; }
     .step-summary { font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .step-head-actions { flex: 0 0 auto; flex-wrap: nowrap; gap: 4px; }
     .step-head-actions #clear-scope-btn { min-height: 34px; padding: 6px 8px; font-size: 11.5px; }
@@ -772,7 +822,12 @@
     .filterbar.step-card { padding: var(--s4); }
     .step-card.is-collapsed { padding-top: 10px; padding-bottom: 10px; }
     .step-toggle { width: 36px; height: 36px; min-height: 36px; }
-    .explore-title { flex-wrap: wrap; }
+    .explore-head { padding: 10px 12px; margin: var(--s4) 0 12px; }
+    .explore-head .nav-bar { flex-basis: 100%; justify-content: space-between; }
+    .explore-head .tabs { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); }
+    .explore-head .tab-btn { justify-content: center; padding: 8px 6px; gap: 5px; font-size: 11.5px; min-height: 42px; }
+    .explore-head .tab-btn i { width: 16px; height: 16px; }
+    .explore-head .tab-btn .tab-count { display: none; }
   }
 </style>
 </head>
@@ -814,17 +869,15 @@
   <!-- ══════════ PARCOURS 1 → 2 → 3 (rail compact, cliquable) ══════════ -->
   <nav class="step-rail noprint" aria-label="Parcours en 3 étapes">
     <button type="button" class="step-link active" id="rail-scopes" onclick="goStep('scopes')">
-      <span class="step-num">1</span>
-      <span class="step-link-txt"><strong>Scopes</strong><small id="rail-scopes-sum">Tous les scopes</small></span>
+      <span class="step-dot" aria-hidden="true"></span>
+      <span class="step-link-txt"><strong>Choisir</strong><small id="rail-scopes-sum">Tous les scopes</small></span>
     </button>
-    <span class="step-arrow" aria-hidden="true">→</span>
     <button type="button" class="step-link" id="rail-filters" onclick="goStep('filters')">
-      <span class="step-num">2</span>
-      <span class="step-link-txt"><strong>Filtres</strong><small id="rail-filters-sum">Aucun filtre actif</small></span>
+      <span class="step-dot" aria-hidden="true"></span>
+      <span class="step-link-txt"><strong>Affiner</strong><small id="rail-filters-sum">Aucun filtre actif</small></span>
     </button>
-    <span class="step-arrow" aria-hidden="true">→</span>
     <button type="button" class="step-link" id="rail-explore" onclick="goStep('explore')">
-      <span class="step-num">3</span>
+      <span class="step-dot" aria-hidden="true"></span>
       <span class="step-link-txt"><strong>Explorer</strong><small id="rail-explore-sum">Synthèse HACCP</small></span>
     </button>
   </nav>
@@ -833,8 +886,9 @@
   <section class="scope-hero step-card" id="step-scopes" aria-labelledby="scope-heading">
     <div class="scope-hero-head step-head">
       <div class="step-head-title">
-        <span class="step-badge" aria-hidden="true">1</span>
+        <span class="step-accent" aria-hidden="true"></span>
         <div>
+          <div class="step-eyebrow">Étape 1 · Choisir</div>
           <h1 id="scope-heading">Choisissez vos Product Scopes</h1>
           <div class="step-summary" id="scope-summary">Tous les scopes</div>
         </div>
@@ -862,8 +916,9 @@
   <section class="card filterbar step-card noprint" id="step-filters" aria-labelledby="filters-heading">
     <div class="step-head filter-head">
       <div class="step-head-title">
-        <span class="step-badge" aria-hidden="true">2</span>
+        <span class="step-accent" aria-hidden="true"></span>
         <div>
+          <div class="step-eyebrow">Étape 2 · Affiner</div>
           <h2 class="step-title" id="filters-heading">Affinez <span>(facultatif)</span></h2>
           <div class="step-summary" id="filter-summary">Aucun filtre actif</div>
         </div>
@@ -914,9 +969,16 @@
   </section>
 
   <!-- ══════════ ONGLETS ══════════ -->
-  <h2 class="step-title noprint explore-title" id="step-explore"><span class="step-badge" aria-hidden="true">3</span> Explorez <span class="explore-summary-inline" id="explore-summary">· Synthèse HACCP</span></h2>
-  <div class="nav-bar noprint">
-    <nav class="tabs" role="tablist" aria-label="Modules">
+  <section class="explore-head noprint" id="step-explore" aria-labelledby="explore-title">
+    <div class="explore-title-wrap">
+      <span class="step-accent" aria-hidden="true"></span>
+      <div>
+        <div class="step-eyebrow">Étape 3 · Explorer</div>
+        <h2 class="step-title explore-title" id="explore-title">Explorez en 3 vues <span class="explore-summary-inline" id="explore-summary">· Synthèse HACCP active</span></h2>
+      </div>
+    </div>
+    <div class="nav-bar">
+    <nav class="tabs" role="tablist" aria-label="3 vues : Synthèse HACCP, Alertes RASFF, Bibliographie EFSA">
       <button class="tab-btn active" id="tab-haccp" role="tab" aria-selected="true" onclick="showTab('haccp')">
         <i data-lucide="clipboard-check" style="width:18px;height:18px"></i>
         <span>Synthèse HACCP</span>
@@ -933,7 +995,8 @@
       </button>
     </nav>
     <div id="active-scope-banner"></div>
-  </div>
+    </div>
+  </section>
 
   <!-- ══════════════════════════════════════════════════════════════
        PANNEAU 1 — SYNTHÈSE & ANALYSE DE RISQUE HACCP
@@ -1261,7 +1324,7 @@
       <div class="guide-step"><div class="guide-num">2</div>
         <div><b>Lisez la synthèse</b><span>Quatre chiffres clés, puis la carte « dangers × années » : plus la case est orange, plus il y a de notifications. Cliquez une case, un danger ou un pays pour filtrer toute la page.</span></div></div>
       <div class="guide-step"><div class="guide-num">3</div>
-        <div><b>Affinez si besoin</b><span>Tapez un produit, un danger ou un pays en français ou en anglais (<code>-pologne</code> pour exclure). Réglez la période. « Plus de filtres » ouvre dangers, produit, pays d'origine et gravité. Les filtres actifs s'affichent en dessous et se retirent d'un clic. Le bandeau 1 → 2 → 3 en haut relie les étapes ; les blocs Scopes et Filtres se replient avec le chevron de leur en-tête. Dans l'onglet Bibliographie EFSA, la recherche porte aussi sur le résumé, les mots-clés, les noms de fichiers et les métadonnées enrichies.</span></div></div>
+        <div><b>Affinez si besoin</b><span>Tapez un produit, un danger ou un pays en français ou en anglais (<code>-pologne</code> pour exclure). Réglez la période. « Plus de filtres » ouvre dangers, produit, pays d'origine et gravité. Les filtres actifs s'affichent en dessous et se retirent d'un clic. La barre colorée en haut (Choisir → Affiner → Explorer) relie les 3 étapes ; les blocs Scopes et Filtres se replient avec le chevron de leur en-tête. Dans l'onglet Bibliographie EFSA, la recherche porte aussi sur le résumé, les mots-clés, les noms de fichiers et les métadonnées enrichies.</span></div></div>
       <div class="guide-step"><div class="guide-num">4</div>
         <div><b>Allez plus loin et exportez</b><span>« Analyses détaillées » (tendance, saisonnalité, émergents), onglet Alertes RASFF (liste et détail), onglet Bibliographie EFSA. Exportez le rapport (.md, PDF), les graphiques ou un CSV, et copiez le lien pour partager votre vue.</span></div></div>
     </div>
@@ -2052,7 +2115,7 @@ function updateStepRail() {
   const set = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
   set("rail-scopes-sum", scopeTxt); set("scope-summary", scopeTxt);
   set("rail-filters-sum", filterTxt); set("filter-summary", filterTxt);
-  set("rail-explore-sum", tabTxt); set("explore-summary", "· " + tabTxt);
+  set("rail-explore-sum", tabTxt); set("explore-summary", "· " + tabTxt + " active");
 }
 function setActiveRail(key) {
   for (const k of ["scopes", "filters", "explore"]) {

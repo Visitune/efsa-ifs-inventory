@@ -83,14 +83,14 @@ les CSV du dépôt directement dans le navigateur :
 
 - **Multi-scopes IFS Food v8** : tuiles cumulables (union) avec compteur RASFF qui suit les autres
   filtres, plus une tuile « Hors scopes IFS » (matériaux au contact, sous-produits…). Mobile : bandeau défilant.
-- **Parcours en 3 étapes relié** : barre colorée compacte (Choisir → Affiner → Explorer) avec points et
-  résumés en direct (scopes choisis, filtres actifs, vue courante) ; les blocs Scopes et Filtres se
-  replient/déplient via leur chevron et mémorisent leur état. L'étape Explorer regroupe clairement les
+- **Parcours en 3 étapes relié** : barre colorée compacte (Choisir → Affiner → Explorer) avec résumés en
+  direct. Sur grand écran, périmètre et recherche sont côte à côte ; sur petit écran, ils s'empilent.
+  Les blocs Scopes et Filtres se replient/déplient et mémorisent leur état. L'étape Explorer regroupe
   3 vues (Synthèse HACCP, Alertes RASFF, Bibliographie EFSA) dans une barre dédiée.
-- **Barre de filtres globale** (partagée par les 3 onglets) : recherche FR/EN avec exclusion `-terme`,
-  période (du/au + préréglages), dangers cumulables avec compteurs, catégorie de produit RASFF, pays
-  d'origine, pays notifiant, type et gravité ; pastilles de filtres actifs supprimables ; **état dans
-  l'URL** (bouton « Copier le lien »).
+- **Niveaux de filtres explicites** : périmètre IFS ; recherche FR/EN partagée par les trois vues
+  (exclusion `-terme`) ; période et critères RASFF (dangers, produit, origine, gravité, type, notifiant)
+  pour Synthèse/Alertes ; critères EFSA propres à la Bibliographie, repliables. Pastilles supprimables et
+  **état dans l'URL** (bouton « Copier le lien »).
 - **Graphiques SVG cliquables** (un clic applique le filtre) : carte thermique dangers × années, pays
   d'origine, tendance mensuelle, saisonnalité, gravité, alertes vs rejets, matrice dangers × catégories,
   dangers émergents (12 mois vs 12 mois précédents, effectif minimal 10). Export SVG combiné.

@@ -829,6 +829,75 @@
   .scope-hero, #step-filters, #step-explore { scroll-margin-top: 76px; }
   .step-head-actions #clear-scope-btn { white-space: nowrap; }
   .step-head-actions #clear-scope-btn.hidden { display: none !important; }
+  .step-help { margin: 0 0 9px; color: var(--text-3); font-size: 11.5px; }
+  #filters-heading {
+    font: 800 clamp(16px, 1.3vw, 20px)/1.2 var(--font-body);
+    text-transform: none; letter-spacing: -.015em; color: var(--text-1);
+  }
+
+  /* Clarifier les niveaux : périmètre à gauche, filtres à droite, vue en dessous */
+  @media (min-width: 1200px) {
+    .workflow-grid {
+      display: grid; grid-template-columns: minmax(0, .96fr) minmax(0, 1.04fr);
+      grid-template-areas: "scopes filters" "note note";
+      gap: var(--s3) var(--s4); align-items: start; margin-bottom: var(--s4);
+    }
+    #step-scopes { grid-area: scopes; margin-bottom: 0; }
+    #step-filters { grid-area: filters; margin-bottom: 0; }
+    .workflow-note { grid-area: note; margin: 0; }
+  }
+  @media (min-width: 761px) {
+    .workflow-grid .step-eyebrow, #step-explore .step-eyebrow { display: none; }
+  }
+  .filter-level {
+    padding: 11px 12px; border: 1px solid var(--border); border-radius: var(--r-md);
+    background: color-mix(in srgb, var(--card-alt) 58%, transparent);
+  }
+  .filter-level + .filter-level { margin-top: 10px; }
+  .filter-level-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 9px; }
+  .filter-level-title { display: flex; align-items: center; gap: 9px; min-width: 0; }
+  .filter-level-title strong { display: block; color: var(--text-1); font-size: 12.5px; line-height: 1.25; }
+  .filter-level-title small { display: block; color: var(--text-3); font-size: 10.5px; line-height: 1.3; margin-top: 2px; }
+  .filter-level-tag {
+    flex-shrink: 0; padding: 4px 7px; border: 1px solid color-mix(in srgb, var(--blue) 35%, var(--border));
+    border-radius: var(--r-sm); color: var(--blue); background: var(--blue-l);
+    font: 700 9px/1 var(--font-mono); letter-spacing: .06em; text-transform: uppercase;
+  }
+  .filter-level-tag-rasff { color: var(--orange); background: var(--orange-l); border-color: color-mix(in srgb, var(--orange) 35%, var(--border)); }
+  .filter-level .input-wrap input { min-height: 42px; }
+  .filter-level-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 9px; align-items: end; }
+  .filter-level-controls .field label { display: block; margin-bottom: 5px; color: var(--text-2); font-size: 11px; font-weight: 700; }
+  .filter-level-controls select, .filter-level-controls .btn { min-height: 40px; }
+  .filter-level-controls .btn { white-space: nowrap; }
+  .fb-advanced { margin-top: 11px; padding-top: 11px; border-top: 1px solid var(--border); }
+  .filter-advanced-heading { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .filter-advanced-heading strong { color: var(--text-1); font-size: 12px; }
+  .filter-advanced-heading span { color: var(--text-3); font-size: 11px; }
+  .workflow-note { font-size: 11.5px; padding: 8px 11px; }
+  .local-filters {
+    margin: 0 0 var(--s4); padding: 0; border: 1px solid var(--border);
+    border-radius: var(--r-md); background: var(--bg-alt); overflow: hidden;
+  }
+  .local-filters > summary {
+    display: flex; align-items: center; gap: 10px; padding: 12px 14px; cursor: pointer;
+    list-style: none; color: var(--text-1); font-size: 13px; font-weight: 700;
+  }
+  .local-filters > summary::-webkit-details-marker { display: none; }
+  .local-filters > summary::before { content: "＋"; color: var(--purple); font-size: 16px; line-height: 1; }
+  .local-filters[open] > summary::before { content: "−"; }
+  .local-filters > summary:hover { background: var(--overlay); }
+  .local-filters > summary small { margin-left: auto; color: var(--text-3); font-size: 11px; font-weight: 500; }
+  .local-filters-body { padding: 0 14px 14px; }
+  .local-filter-note { margin: 0 0 10px; color: var(--text-3); font-size: 11.5px; }
+  @media (max-width: 760px) {
+    .filter-level { padding: 10px; }
+    .filter-level-controls { grid-template-columns: 1fr; }
+    .filter-level-controls .btn { justify-content: center; }
+    #filters-heading { font-size: 14.5px; }
+    .local-filters > summary { align-items: flex-start; }
+    .local-filters > summary small { margin-left: 0; }
+    .workflow-note { font-size: 11px; }
+  }
 </style>
 </head>
 <body>
@@ -882,6 +951,7 @@
     </button>
   </nav>
 
+  <div class="workflow-grid" role="group" aria-label="Périmètre et filtres">
   <!-- ══════════ SÉLECTEUR DE SCOPES IFS (multi-sélection) ══════════ -->
   <section class="scope-hero step-card" id="step-scopes" aria-labelledby="scope-heading">
     <div class="scope-hero-head step-head">
@@ -889,7 +959,7 @@
         <span class="step-accent" aria-hidden="true"></span>
         <div>
           <div class="step-eyebrow">Étape 1 · Choisir</div>
-          <h1 id="scope-heading">Choisissez vos Product Scopes</h1>
+          <h1 id="scope-heading">Choisissez le périmètre</h1>
           <div class="step-summary" id="scope-summary">Tous les scopes</div>
         </div>
       </div>
@@ -901,16 +971,10 @@
       </div>
     </div>
     <div class="step-body" id="scope-body">
-      <p class="step-help">Un ou plusieurs scopes IFS Food v8. Tout le reste de la page s'adapte. <a href="#" onclick="openGuide();return false;">Première visite ? Voir le guide en 4 étapes</a></p>
+      <p class="step-help">Périmètre commun aux 3 vues · sans sélection, tous les scopes sont inclus. <a href="#" onclick="openGuide();return false;">Guide</a></p>
       <div class="scope-grid" id="scope-grid" role="group" aria-label="Product scopes IFS Food v8"></div>
     </div>
   </section>
-
-  <!-- ══════════ AVERTISSEMENT MÉTHODO ══════════ -->
-  <div class="callout" role="note">
-    <i data-lucide="info" style="width:16px;height:16px"></i>
-    <div>Les rattachements aux scopes et dangers détectés par mots-clés sont des <em>hypothèses</em>. L’équipe HACCP reste décisionnaire pour les CCP/oPRP/PRP. Données RASFF fiables depuis 2020.</div>
-  </div>
 
   <!-- ══════════ FILTRES GLOBAUX ══════════ -->
   <section class="card filterbar step-card noprint" id="step-filters" aria-labelledby="filters-heading">
@@ -919,7 +983,7 @@
         <span class="step-accent" aria-hidden="true"></span>
         <div>
           <div class="step-eyebrow">Étape 2 · Affiner</div>
-          <h2 class="step-title" id="filters-heading">Affinez <span>(facultatif)</span></h2>
+          <h2 class="step-title" id="filters-heading">Recherche &amp; filtres <span>(facultatif)</span></h2>
           <div class="step-summary" id="filter-summary">Aucun filtre actif</div>
         </div>
       </div>
@@ -930,43 +994,69 @@
       </div>
     </div>
     <div class="step-body" id="filter-body">
-    <div class="fb-main">
-      <div class="field fb-search">
-        <label for="g-q" class="sr-only">Recherche</label>
+      <div class="filter-level filter-level-shared">
+        <div class="filter-level-heading">
+          <div class="filter-level-title">
+            <span class="filter-level-tag">Partagée</span>
+            <div><strong>Recherche par mot-clé</strong><small>Agit sur les trois vues</small></div>
+          </div>
+        </div>
         <div class="input-wrap">
           <i data-lucide="search" class="icon-left"></i>
-          <input type="search" id="g-q" placeholder="Produit, danger ou pays : poulet, listeria, pistache -pologne…" autocomplete="off" oninput="onQueryInput()">
+          <label for="g-q" class="sr-only">Recherche par mot-clé</label>
+          <input type="search" id="g-q" placeholder="Ex. poulet, listeria, pistache… (français ou anglais)" autocomplete="off" oninput="onQueryInput()">
+        </div>
+        <div class="search-lang-hint" id="g-lang-hint"></div>
+      </div>
+
+      <div class="filter-level filter-level-rasff rasff-only">
+        <div class="filter-level-heading">
+          <div class="filter-level-title">
+            <span class="filter-level-tag filter-level-tag-rasff">RASFF</span>
+            <div><strong>Période et critères d’alerte</strong><small>Pour Synthèse HACCP et Alertes RASFF</small></div>
+          </div>
+        </div>
+        <div class="filter-level-controls">
+          <div class="field fb-period">
+            <label for="g-per">Période</label>
+            <select id="g-per" onchange="onPeriodSel(this.value)" title="Période des notifications RASFF"></select>
+          </div>
+          <button type="button" class="btn btn-secondary" id="adv-toggle" onclick="toggleAdv()" aria-expanded="false" aria-controls="fb-advanced">
+            <i data-lucide="sliders-horizontal" style="width:16px;height:16px"></i> <span id="adv-label">Critères avancés</span>
+          </button>
+        </div>
+
+        <div id="fb-advanced" class="fb-advanced hidden">
+          <div class="filter-advanced-heading">
+            <strong>Critères RASFF complémentaires</strong>
+            <span>Ils se combinent avec la recherche et la période.</span>
+          </div>
+          <div>
+            <div class="fb-label"><span>Dangers détectés</span><button type="button" id="hz-toggle" onclick="toggleHzAll()">Tout afficher</button></div>
+            <div class="hz-chips" id="hz-chips" role="group" aria-label="Filtres dangers"></div>
+          </div>
+          <div class="fb-adv">
+            <div class="field"><label for="g-cat">Catégorie de produit</label><select id="g-cat" onchange="addFacet('cat', this)"></select></div>
+            <div class="field"><label for="g-orig">Pays d'origine</label><select id="g-orig" onchange="addFacet('orig', this)"></select></div>
+            <div class="field"><label for="g-risk">Gravité</label><select id="g-risk" onchange="setSimple('risk', this.value)"></select></div>
+            <div class="field"><label for="g-cls">Type de notification</label><select id="g-cls" onchange="setSimple('cls', this.value)"></select></div>
+            <div class="field"><label for="g-notif">Pays notifiant</label><select id="g-notif" onchange="setNotif(this.value)"></select></div>
+            <div class="field"><label for="g-y0">Période précise : du</label><select id="g-y0" onchange="onPeriodChange()"></select></div>
+            <div class="field"><label for="g-y1">au</label><select id="g-y1" onchange="onPeriodChange()"></select></div>
+          </div>
         </div>
       </div>
-      <div class="field rasff-only fb-period">
-        <label for="g-per" class="sr-only">Période</label>
-        <select id="g-per" onchange="onPeriodSel(this.value)" title="Période des notifications RASFF"></select>
-      </div>
-      <button type="button" class="btn btn-secondary rasff-only" id="adv-toggle" onclick="toggleAdv()" aria-expanded="false" aria-controls="fb-advanced">
-        <i data-lucide="sliders-horizontal" style="width:16px;height:16px"></i> <span id="adv-label">Plus de filtres</span>
-      </button>
-    </div>
-    <div class="search-lang-hint" id="g-lang-hint"></div>
 
-    <div id="fb-advanced" class="fb-advanced rasff-only hidden">
-      <div>
-        <div class="fb-label"><span>Dangers (plusieurs possibles)</span><button type="button" id="hz-toggle" onclick="toggleHzAll()">Tout afficher</button></div>
-        <div class="hz-chips" id="hz-chips" role="group" aria-label="Filtres dangers"></div>
-      </div>
-      <div class="fb-adv">
-        <div class="field"><label for="g-cat">Produit</label><select id="g-cat" onchange="addFacet('cat', this)"></select></div>
-        <div class="field"><label for="g-orig">Pays d'origine</label><select id="g-orig" onchange="addFacet('orig', this)"></select></div>
-        <div class="field"><label for="g-risk">Gravité</label><select id="g-risk" onchange="setSimple('risk', this.value)"></select></div>
-        <div class="field"><label for="g-cls">Type de notification</label><select id="g-cls" onchange="setSimple('cls', this.value)"></select></div>
-        <div class="field"><label for="g-notif">Pays notifiant</label><select id="g-notif" onchange="setNotif(this.value)"></select></div>
-        <div class="field"><label for="g-y0">Période précise : du</label><select id="g-y0" onchange="onPeriodChange()"></select></div>
-        <div class="field"><label for="g-y1">au</label><select id="g-y1" onchange="onPeriodChange()"></select></div>
-      </div>
-    </div>
-
-    <div class="active-bar" id="active-bar" aria-live="polite"></div>
+      <div class="active-bar" id="active-bar" aria-live="polite"></div>
     </div>
   </section>
+
+  <!-- ══════════ AVERTISSEMENT MÉTHODO ══════════ -->
+  <div class="callout workflow-note" role="note">
+    <i data-lucide="info" style="width:16px;height:16px"></i>
+    <div>Les rattachements par scopes et mots-clés sont des <em>hypothèses</em> ; la décision CCP/oPRP/PRP revient à l’équipe HACCP. Données RASFF fiables depuis 2020.</div>
+  </div>
+  </div>
 
   <!-- ══════════ ONGLETS ══════════ -->
   <section class="explore-head noprint" id="step-explore" aria-labelledby="explore-title">
@@ -1164,10 +1254,12 @@
        ══════════════════════════════════════════════════════════════ -->
   <section id="panel-biblio" class="hidden" role="tabpanel" aria-labelledby="tab-biblio">
     <div class="card">
-      <div class="callout" style="margin-bottom:var(--s4)" role="note">
-        <i data-lucide="info" style="width:17px;height:17px"></i>
-        <div>Ici s'appliquent le <strong>périmètre (scopes)</strong> et la <strong>recherche</strong> du bandeau ci-dessus. La recherche porte aussi sur le <strong>résumé, les mots-clés/sujets, les noms de fichiers et la source</strong> ; le rattachement d'une publication à un scope se fait par domaine(s) de données, groupes alimentaires ou mots-clés des métadonnées (hypothèse indicative) : le badge « rattachement » de chaque ligne le précise.</div>
+      <div class="local-filter-note" role="note">
+        Le périmètre et la recherche « Partagée » restent actifs. Les filtres ci-dessous ne concernent que les références EFSA.
       </div>
+      <details class="local-filters">
+        <summary><span>Filtres propres à la Bibliographie EFSA</span><small id="biblio-filter-state" aria-live="polite">Domaine, année, licence, danger…</small></summary>
+        <div class="local-filters-body">
       <div class="filters-grid filters-biblio-extra" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-top:0;">
         <div class="field">
           <label for="biblio-domain">Domaine EFSA</label>
@@ -1259,6 +1351,8 @@
         </div>
       </div>
       <div class="search-lang-hint" id="biblio-filter-note" style="margin-top:8px;"></div>
+        </div>
+      </details>
       <div class="table-toolbar">
         <div id="biblio-count">Chargement…</div>
       </div>
@@ -1324,7 +1418,7 @@
       <div class="guide-step"><div class="guide-num">2</div>
         <div><b>Lisez la synthèse</b><span>Quatre chiffres clés, puis la carte « dangers × années » : plus la case est orange, plus il y a de notifications. Cliquez une case, un danger ou un pays pour filtrer toute la page.</span></div></div>
       <div class="guide-step"><div class="guide-num">3</div>
-        <div><b>Affinez si besoin</b><span>Tapez un produit, un danger ou un pays en français ou en anglais (<code>-pologne</code> pour exclure). Réglez la période. « Plus de filtres » ouvre dangers, produit, pays d'origine et gravité. Les filtres actifs s'affichent en dessous et se retirent d'un clic. La barre colorée en haut (Choisir → Affiner → Explorer) relie les 3 étapes ; les blocs Scopes et Filtres se replient avec le chevron de leur en-tête. Dans l'onglet Bibliographie EFSA, la recherche porte aussi sur le résumé, les mots-clés, les noms de fichiers et les métadonnées enrichies.</span></div></div>
+        <div><b>Affinez si besoin</b><span>La recherche par mot-clé est partagée par les trois vues. La période et les critères RASFF avancés filtrent la Synthèse HACCP et les Alertes RASFF. Dans la Bibliographie EFSA, ouvrez « Filtres propres à la Bibliographie » pour ses critères dédiés. Les filtres actifs s'affichent en pastilles et se retirent d'un clic.</span></div></div>
       <div class="guide-step"><div class="guide-num">4</div>
         <div><b>Allez plus loin et exportez</b><span>« Analyses détaillées » (tendance, saisonnalité, émergents), onglet Alertes RASFF (liste et détail), onglet Bibliographie EFSA. Exportez le rapport (.md, PDF), les graphiques ou un CSV, et copiez le lien pour partager votre vue.</span></div></div>
     </div>
@@ -2096,6 +2190,17 @@ function stepScopesText() {
   return `${arr.length} scope(s) : ${label}${arr.length > 3 ? "…" : ""}`;
 }
 function stepFiltersText() {
+  if (currentTab === "biblio") {
+    const ids = ["biblio-domain", "biblio-lic", "biblio-year", "biblio-type", "biblio-access", "biblio-files",
+      "biblio-hazard", "biblio-licence", "biblio-food", "biblio-country"];
+    const localCount = ids.reduce((n, id) => n + (document.getElementById(id)?.value ? 1 : 0), 0);
+    const count = localCount + (G.q ? 1 : 0);
+    if (!count) return "Recherche partagée · filtres EFSA inactifs";
+    const parts = [];
+    if (G.q) parts.push(`« ${truncateText(G.q, 20)} »`);
+    if (localCount) parts.push(`${localCount} filtre(s) EFSA`);
+    return `${count} critère(s) actif(s) · ${parts.join(" · ")}`;
+  }
   const n = activeGlobalFilterCount();
   if (!n) return "Aucun filtre actif";
   const bits = [];
@@ -2398,10 +2503,10 @@ function renderFilterBar() {
     const per = document.getElementById("g-per");
     const presets = [["1", "Année en cours"], ["3", "3 dernières années"], ["5", "5 dernières années"], ["0", "Toute la période"]];
     let cur = presets.find(([k]) => G.y1 === 0 && G.y0 === (k === "0" ? 0 : DATA.maxYear - Number(k) + 1));
-    per.innerHTML = presets.map(([k, l]) => `<option value="${k}" ${cur && cur[0] === k ? "selected" : ""}>Période : ${l}</option>`).join("") +
-      (cur ? "" : `<option value="custom" selected>Période : ${G.y0 || "début"} → ${G.y1 || DATA.maxYear}</option>`);
+    per.innerHTML = presets.map(([k, l]) => `<option value="${k}" ${cur && cur[0] === k ? "selected" : ""}>${l}</option>`).join("") +
+      (cur ? "" : `<option value="custom" selected>${G.y0 || "début"} → ${G.y1 || DATA.maxYear}</option>`);
     const nAdv = G.hz.size + G.cats.size + G.orig.size + (G.notif ? 1 : 0) + (G.cls ? 1 : 0) + (G.risk ? 1 : 0);
-    document.getElementById("adv-label").textContent = nAdv ? `Plus de filtres (${nAdv})` : "Plus de filtres";
+    document.getElementById("adv-label").textContent = nAdv ? `Critères avancés · ${nAdv} actif(s)` : "Critères avancés";
     document.getElementById("fb-advanced").classList.toggle("hidden", !(advOpen || nAdv) || currentTab === "biblio");
     document.getElementById("adv-toggle").setAttribute("aria-expanded", String(advOpen || nAdv > 0));
 
@@ -3155,6 +3260,11 @@ function renderBiblio() {
   const domain = val("biblio-domain"), lic = val("biblio-lic"), sort = val("biblio-sort"), modeSel = val("biblio-mode") || "auto";
   const yearFrom = Number(val("biblio-year") || 0), resType = val("biblio-type"), access = val("biblio-access"), filesSel = val("biblio-files"), hazardSel = val("biblio-hazard");
   const licenceSel = val("biblio-licence"), foodSel = val("biblio-food"), countrySel = val("biblio-country");
+  const localFilterCount = [domain, lic, yearFrom, resType, access, filesSel, hazardSel, licenceSel, foodSel, countrySel].filter(Boolean).length;
+  const localFilterState = document.getElementById("biblio-filter-state");
+  if (localFilterState) localFilterState.textContent = localFilterCount
+    ? `${localFilterCount} critère(s) actif(s)` : "Domaine, année, licence, danger…";
+  updateStepRail();
   const scopeRecords = records.filter(r => recordMatchesScope(r));
   const baseFilter = r =>
     (!domain || (r._domains || [r.domain]).includes(domain)) &&

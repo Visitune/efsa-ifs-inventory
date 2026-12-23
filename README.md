@@ -78,7 +78,7 @@ Correspondances scope → domaines EFSA et scope → groupes FoodEx2 : voir `ifs
 ## Application web — bibliographie & analyse de risque HACCP
 
 Page statique autonome (`webapp/index.html`, thème sombre **VisiPilot** par défaut,
-pleine largeur, version mobile simplifiée avec barre de navigation basse) qui interroge
+pleine largeur, version mobile simplifiée avec navigation des vues intégrée au contenu) qui interroge
 les CSV du dépôt directement dans le navigateur :
 
 - **Multi-scopes IFS Food v8** : tuiles cumulables (union) avec compteur RASFF qui suit les autres

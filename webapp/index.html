@@ -415,11 +415,13 @@
     .vp-logo-link { padding: 3px 7px; border-radius: 8px; }
     .vp-logo-link img { height: 19px; }
     .brand-sep { display: none; }
-    .brand-text { display: none; }
+    .brand-text { display: block; min-width: 0; }
+    .brand-title { max-width: 140px; font-size: 12px; }
+    .brand-sub { display: none; }
     .status-pill { display: none; }
     .topbar-actions { gap: 6px; }
     .topbar-actions .btn { min-height: 38px; }
-    .container { padding: 12px 12px 104px; }
+    .container { padding: 12px 12px 28px; }
 
     /* Scope : select compact au lieu de la grille */
     .scope-hero { padding: 14px; border-radius: 16px; margin-bottom: 12px; }
@@ -433,16 +435,16 @@
 
     .callout { font-size: 12px; padding: 9px 10px; margin-bottom: 12px; }
 
-    /* Navigation en barre basse fixe façon app mobile */
+    /* Les onglets restent dans leur contexte pour ne pas masquer le contenu */
     .nav-bar { margin-bottom: 12px; }
     #active-scope-banner { display: none; }
     .tabs {
-      position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px));
-      z-index: 80; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+      position: static; left: auto; right: auto; bottom: auto; z-index: auto;
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px;
       padding: 6px; border-radius: 18px;
       background: var(--card);
       background: color-mix(in srgb, var(--card) 94%, transparent);
-      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: none; -webkit-backdrop-filter: none;
       border: 1px solid var(--border-strong); box-shadow: var(--shadow-lg);
     }
     .tab-btn {
@@ -720,11 +722,6 @@
       color-mix(in srgb, var(--purple) 10%, var(--card)));
     box-shadow: var(--shadow-sm);
   }
-  .step-rail::before {
-    content: ""; position: absolute; left: 28px; right: 28px; top: 50%; height: 2px;
-    background: linear-gradient(90deg, var(--orange), var(--purple));
-    opacity: .25; border-radius: 2px; pointer-events: none;
-  }
   .step-link {
     position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; min-width: 0;
     padding: 7px 12px; border: none; border-radius: 11px; background: transparent;
@@ -803,7 +800,6 @@
 
   @media (max-width: 760px) {
     .step-rail { padding: 4px; gap: 2px; border-radius: 13px; }
-    .step-rail::before { left: 16px; right: 16px; }
     .step-link { flex-direction: column; align-items: flex-start; gap: 4px; padding: 6px 8px; border-radius: 9px; }
     .step-link-txt strong { font-size: 11.5px; }
     .step-link-txt small { display: none; }
@@ -828,7 +824,11 @@
     .explore-head .tab-btn { justify-content: center; padding: 8px 6px; gap: 5px; font-size: 11.5px; min-height: 42px; }
     .explore-head .tab-btn i { width: 16px; height: 16px; }
     .explore-head .tab-btn .tab-count { display: none; }
+    .scope-hero-head #clear-scope-btn { width: auto; }
   }
+  .scope-hero, #step-filters, #step-explore { scroll-margin-top: 76px; }
+  .step-head-actions #clear-scope-btn { white-space: nowrap; }
+  .step-head-actions #clear-scope-btn.hidden { display: none !important; }
 </style>
 </head>
 <body>
@@ -842,7 +842,7 @@
       </a>
       <span class="brand-sep" aria-hidden="true"></span>
       <div class="brand-text">
-        <div class="brand-title">EFSA × RASFF Risk Intelligence</div>
+        <div class="brand-title">EFSA × RASFF</div>
         <div class="brand-sub">Analyse des dangers HACCP · 11 scopes IFS Food v8</div>
       </div>
     </div>
@@ -909,7 +909,7 @@
   <!-- ══════════ AVERTISSEMENT MÉTHODO ══════════ -->
   <div class="callout" role="note">
     <i data-lucide="info" style="width:16px;height:16px"></i>
-    <div>Outil d'aide à l'identification des dangers : rattachements aux scopes et dangers détectés par mots-clés sont des <em>hypothèses de travail</em>. La décision CCP/oPRP/PRP reste celle de l'équipe HACCP. Données RASFF fiables à partir de 2020.</div>
+    <div>Les rattachements aux scopes et dangers détectés par mots-clés sont des <em>hypothèses</em>. L’équipe HACCP reste décisionnaire pour les CCP/oPRP/PRP. Données RASFF fiables depuis 2020.</div>
   </div>
 
   <!-- ══════════ FILTRES GLOBAUX ══════════ -->
@@ -2458,7 +2458,7 @@ function renderScopeGrid(counts) {
     ? `Périmètre actif : ${[...G.scopes].map(s => `<span class="badge badge-indigo">${s === "X" ? "Hors scopes" : "Scope " + s}</span>`).join(" ")}`
     : `Périmètre actif : <span class="badge badge-neutral">Tous les scopes IFS</span>`;
   const clr = document.getElementById("clear-scope-btn");
-  if (clr) clr.style.opacity = G.scopes.size ? "1" : "0.45";
+  if (clr) clr.classList.toggle("hidden", !G.scopes.size);
 }
 function clearScopes() { G.scopes.clear(); setActiveRail("scopes"); refresh(); }
 

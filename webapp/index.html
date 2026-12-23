@@ -754,6 +754,45 @@
     .panel-head { flex-wrap: wrap; }
     .local-filters > summary { align-items: flex-start; }
   }
+
+  /* ── Matières premières ── */
+  .mp-help { margin: 0 0 10px; color: var(--text-3); font-size: 12px; }
+  .mp-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: start; }
+  #mp-list {
+    width: 100%; min-height: 118px; padding: 10px 12px; resize: vertical;
+    border: 1px solid var(--border-strong); border-radius: var(--r-md);
+    background: var(--bg-alt); color: var(--text-1); font: 13.5px/1.55 var(--font-mono);
+  }
+  #mp-list:focus { outline: none; border-color: var(--orange); box-shadow: 0 0 0 3px rgba(249,115,22,.18); }
+  .mp-actions { display: flex; flex-direction: column; gap: 8px; min-width: 200px; }
+  .mp-actions .btn { justify-content: center; }
+  .mp-card .card-header { align-items: flex-start; }
+  .mp-sub { color: var(--text-3); font-size: 12px; margin-top: 3px; }
+  .mp-kpis { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 4px 0 12px; font-size: 13px; color: var(--text-2); }
+  .mp-kpis b { color: var(--text-1); font-size: 15px; }
+  .mp-origins { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; font-size: 12px; color: var(--text-3); align-items: center; }
+  .mp-origins .badge.declared { outline: 1px solid var(--orange); color: var(--orange); }
+  .mp-note { margin: 0 0 12px; padding: 8px 11px; border-left: 2px solid var(--amber); background: var(--amber-l); color: var(--text-2); font-size: 12px; border-radius: 4px; }
+  .mp-reg a { color: var(--blue); font-size: 12px; text-decoration: none; }
+  .mp-reg a:hover { text-decoration: underline; }
+  .mp-trend-up { color: var(--red); font-weight: 700; }
+  .mp-trend-down { color: var(--green); font-weight: 700; }
+  .mp-more { margin-top: 10px; }
+  .mp-more > summary { cursor: pointer; color: var(--text-2); font-size: 12.5px; font-weight: 600; padding: 6px 0; }
+  .mp-more > summary:hover { color: var(--orange); }
+  .mp-more .table-wrap { margin-top: 6px; }
+  .mp-foot { margin-top: 10px; color: var(--text-3); font-size: 11.5px; }
+  .mp-empty { padding: 26px; text-align: center; color: var(--text-3); font-size: 13px; }
+  @media (max-width: 760px) {
+    .mp-form { grid-template-columns: 1fr; }
+    .mp-actions { flex-direction: row; flex-wrap: wrap; min-width: 0; }
+    .mp-actions select { flex: 1 1 100%; }
+    .mp-actions .btn { flex: 1; }
+    .view-tabs .tabs { grid-template-columns: repeat(2, 1fr); }
+    #panel-mp tbody tr { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 14px; }
+    #panel-mp tbody td:first-child, #panel-mp tbody td.mp-reg { grid-column: 1 / -1; }
+  }
+  @media print { #panel-mp .mp-card { break-inside: avoid; } }
 </style>
 </head>
 <body>
@@ -797,6 +836,7 @@
   <div class="nav-bar view-tabs noprint">
     <nav class="tabs" role="tablist" aria-label="Vues : Synthèse HACCP, Alertes RASFF, Bibliographie EFSA">
         <button class="tab-btn active" id="tab-haccp" role="tab" aria-selected="true" onclick="showTab('haccp')"><i data-lucide="clipboard-check" style="width:18px;height:18px"></i><span>Synthèse HACCP</span></button>
+        <button class="tab-btn" id="tab-mp" role="tab" aria-selected="false" onclick="showTab('mp')"><i data-lucide="wheat" style="width:18px;height:18px"></i><span>Matières premières</span></button>
         <button class="tab-btn" id="tab-rasff" role="tab" aria-selected="false" onclick="showTab('rasff')"><i data-lucide="siren" style="width:18px;height:18px"></i><span>Alertes RASFF</span><span class="tab-count" id="badge-rasff">…</span></button>
         <button class="tab-btn" id="tab-biblio" role="tab" aria-selected="false" onclick="showTab('biblio')"><i data-lucide="book-open" style="width:18px;height:18px"></i><span>Bibliographie EFSA</span><span class="tab-count" id="badge-biblio">…</span></button>
     </nav>
@@ -1013,6 +1053,33 @@
   </section>
 
   <!-- ══════════════════════════════════════════════════════════════
+       PANNEAU MP — ANALYSE DE DANGERS PAR MATIÈRE PREMIÈRE
+       ══════════════════════════════════════════════════════════════ -->
+  <section id="panel-mp" class="hidden" role="tabpanel" aria-labelledby="tab-mp">
+    <div class="card mp-input noprint">
+      <div class="card-header">
+        <h2 class="card-title"><i data-lucide="wheat" style="width:19px;height:19px;color:var(--orange)"></i> Analyse de dangers par matière première</h2>
+      </div>
+      <p class="mp-help">Une matière par ligne, en français ou en anglais. Origine facultative après « : » (pays ou code ISO).</p>
+      <div class="mp-form">
+        <label for="mp-list" class="sr-only">Liste des matières premières</label>
+        <textarea id="mp-list" rows="5" spellcheck="false" placeholder="dattes : Tunisie&#10;riz : Inde&#10;crème glacée&#10;épinards : Italie"></textarea>
+        <div class="mp-actions">
+          <label for="mp-period" class="sr-only">Période analysée</label>
+          <select id="mp-period" onchange="runMp()">
+            <option value="3">3 dernières années</option>
+            <option value="5">5 dernières années</option>
+            <option value="0">Depuis 2020</option>
+          </select>
+          <button class="btn btn-primary" onclick="runMp()"><i data-lucide="search-check" style="width:16px;height:16px"></i> Analyser</button>
+          <button class="btn btn-secondary" id="mp-export" onclick="exportMpCSV()" disabled title="Tableau d'analyse des dangers, ouvrable dans Excel"><i data-lucide="file-spreadsheet" style="width:16px;height:16px"></i> Excel</button>
+        </div>
+      </div>
+    </div>
+    <div id="mp-results"></div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════════
        PANNEAU 2 — EXPLORATEUR RASFF
        ══════════════════════════════════════════════════════════════ -->
   <section id="panel-rasff" class="hidden" role="tabpanel" aria-labelledby="tab-rasff">
@@ -1114,7 +1181,7 @@
       <div class="guide-step"><div class="guide-num">1</div>
         <div><b>Choisissez vos scopes</b><span>Cliquez un ou plusieurs Product Scopes IFS Food v8 (un site en couvre souvent plusieurs). Sans choix, vous voyez tout. Le chiffre à droite est le nombre de notifications RASFF.</span></div></div>
       <div class="guide-step"><div class="guide-num">2</div>
-        <div><b>Lisez la synthèse</b><span>Quatre chiffres clés, puis la carte « dangers × années » : plus la case est orange, plus il y a de notifications. Cliquez une case, un danger ou un pays pour filtrer toute la page.</span></div></div>
+        <div><b>Lisez la synthèse</b><span>Quatre chiffres clés, puis la carte « dangers × années » : plus la case est orange, plus il y a de notifications. Cliquez une case, un danger ou un pays pour filtrer toute la page. Pour vos propres ingrédients, l'onglet « Matières premières » donne un tableau de dangers par matière et origine, exportable dans Excel.</span></div></div>
       <div class="guide-step"><div class="guide-num">3</div>
         <div><b>Affinez si besoin</b><span>Tout se règle dans la barre sous les onglets : la recherche (commune aux trois vues), le bouton « Scopes IFS », puis la période et « Autres critères » pour la Synthèse HACCP et les Alertes RASFF. Dans la Bibliographie EFSA, ouvrez « Filtres EFSA ». Les filtres actifs s'affichent en pastilles et se retirent d'un clic.</span></div></div>
       <div class="guide-step"><div class="guide-num">4</div>
@@ -1168,19 +1235,21 @@ const HAZARDS = [
   ["Parasites (Anisakis…) / Moisissures", "Biologique", "bio", /anisakis|trichinella|parasite|mould|mold/],
   ["Aflatoxines", "Chimique", "chem", /aflatoxin/],
   ["Ochratoxine A & mycotoxines", "Chimique", "chem", /ochratoxin|mycotoxin|patulin|deoxynivalenol|fumonisin|zearalenon/],
-  ["Résidus de pesticides (EtO, chlorpyrifos…)", "Chimique", "chem", /pesticide|chlorpyrifos|acetamiprid|ethylene oxide|2-chloroethanol|fipronil|dimethoate|prochloraz|tricyclazole/],
-  ["Métaux lourds (Pb, Cd, Hg, As)", "Chimique", "chem", /\blead\b|cadmium|mercury|arsenic/],
+  ["Résidus de pesticides (EtO, chlorpyrifos…)", "Chimique", "chem", /pesticide|chlorpyrifos|acetamiprid|ethylene oxide|2-chloroethanol|fipronil|dimethoate|prochloraz|tricyclazole|\b[a-z-]*(?:thrin|conazole|ofos|phos|cloprid|thoxam|thiram|carb|uron|fenapyr|dazim|zinone|methomyl|omethoate|imazalil|thiophanate|endosulfan|dicofol|mancozeb|dithiocarbamates?|glyphosate|chlormequat|propargite|buprofezin|pyridaben|clothianidine?|fenpyroximate|pyriproxyfen|chlorothalonil|iprodione|procymidone|metalaxyl|boscalid|spirotetramat|tolfenpyrad|hexythiazox|abamectin|emamectin)\b/],
+  ["Métaux lourds (Pb, Cd, Hg, As, Ni)", "Chimique", "chem", /\blead\b|cadmium|mercury|arsenic|nickel|chromium|\btin\b/],
   ["Alcaloïdes (pyrrolizidine, tropane)", "Chimique", "chem", /pyrrolizidine|tropane|atropine|scopolamine/],
   ["3-MCPD, MOSH/MOAH, HAP", "Chimique", "chem", /3-mcpd|glycidyl|mineral oil|mosh|moah|benzo\(a\)pyrene|polycyclic/],
   ["Histamine & amines biogènes", "Chimique", "chem", /histamine/],
   ["Additifs non autorisés / colorants / SO2", "Chimique", "chem", /sulphite|sulfite|colour|colorant|sudan|titanium dioxide|e\s?\d{3}/],
   ["PFAS / Dioxines / PCB", "Chimique", "chem", /pfas|perfluor|dioxin|pcb/],
-  ["Allergènes non déclarés", "Allergène", "alg", /undeclared|allergen|too high content of sulphite/],
-  ["Corps étrangers (verre, métal, plastique, rongeurs…)", "Physique", "phys", /foreign bod|glass|metal fragment|plastic fragment|wood|stone|insect|rodent/]
+  ["Allergènes non déclarés", "Allergène", "alg", /undeclared|allergen|too high content of sulphite|not (?:declared|mentioned|labell?ed|indicated)|(?:missing|incorrect|no) (?:allergen )?label/],
+  ["Corps étrangers (verre, métal, plastique, rongeurs…)", "Physique", "phys", /foreign (?:bod|object|matter)|glass|metal (?:fragment|piece|particle|wire|part)|pieces? of (?:metal|plastic|glass|wood)|plastic (?:fragment|piece|particle)|\b(?:metal|plastic|blueplastic|blue plastic) in\b|wood|stone|insect|rodent|mouse|mice|droppings|weevil|larva|maggot|\bworms?\b|\bhairs?\b|\bmites?\b/],
+  ["Autres microbes (entérobactéries, Cronobacter, levures…)", "Biologique", "bio", /enterobacter|cronobacter|coliform|yeasts?\b|aerobic|(?:total|viable) (?:plate |bacterial )?count|pseudomonas|vibrio|shigella|yersinia|microbiolog|microbial|bacterial contamination/],
+  ["OGM non autorisés", "Réglementaire", "chem", /genetically modified|\bgmo\b|genetic modification|35s|terminator nos/]
 ];
 
 // ── Courts libellés des dangers (même ordre que HAZARDS) ──
-const HZ_SHORT = ["Salmonella","Listeria","E. coli / STEC","Campylobacter","Norovirus / virus","Bacillus cereus","Clostridium / Staph.","Parasites / moisissures","Aflatoxines","Ochratoxine / mycotox.","Pesticides","Métaux lourds","Alcaloïdes","3-MCPD / MOSH / HAP","Histamine","Additifs / colorants","PFAS / dioxines / PCB","Allergènes non déclarés","Corps étrangers"];
+const HZ_SHORT = ["Salmonella","Listeria","E. coli / STEC","Campylobacter","Norovirus / virus","Bacillus cereus","Clostridium / Staph.","Parasites / moisissures","Aflatoxines","Ochratoxine / mycotox.","Pesticides","Métaux lourds","Alcaloïdes","3-MCPD / MOSH / HAP","Histamine","Additifs / colorants","PFAS / dioxines / PCB","Allergènes non déclarés","Corps étrangers","Autres microbes","OGM non autorisés"];
 
 const SCOPE_NOTE = {
   "10": "fruits à coque, épices, sauces, additifs, compléments",
@@ -1288,6 +1357,7 @@ const isoTitle = code => (code || "").split(";").filter(Boolean).map(c => ISO_CO
 
 // ── Moteur de recherche bilingue FR ↔ EN (expressions + lexique agroalimentaire) ──
 const PHRASE_SYNONYMS = [
+  [/\bcremes?\s+glacees?\b|\bglaces?\s+(?:a\s+l\s+)?(?:italienne|artisanales?)\b/g, "crème glacée", "ice cream, gelato", "ice[\\s-]*cream|\\bices\\b|\\bgelato\\b|\\bsorbets?\\b|frozen\\s+desserts?"],
   [/\blait\s+cru\b/g, "lait cru", "raw milk", "\\b(raw|unpasteuri[sz]ed)\\s+milk\\b|\\blait\\s+cru\\b"],
   [/\bcorps\s+etrangers?\b/g, "corps étrangers", "foreign body, glass, metal, plastic…", "foreign\\s+bod|\\bglass\\b|metal\\s+fragment|plastic\\s+fragment|\\bwood\\b|\\bstone\\b|\\binsects?\\b|\\brodents?\\b"],
   [/\boxydes?\s+(?:d\s+)?ethylene\b/g, "oxyde d'éthylène", "ethylene oxide, 2-chloroethanol", "ethylene\\s+oxide|2-chloroethanol"],
@@ -1430,7 +1500,7 @@ const TOKEN_SYNONYMS = makeTokenMap([
   ["beurre", "butter", "\\bbutter\\b"],
   ["yaourt|yaourts|yogourt", "yogurt / yoghurt", "\\b(yogurts?|yoghurts?)\\b"],
   ["creme", "cream", "\\bcream\\b"],
-  ["glace|glaces", "ice cream / ices", "ice\\s+cream|\\bices\\b"],
+  ["glace|glaces|sorbet|sorbets", "ice cream / ices", "ice[\\s-]*cream|\\bices\\b|\\bgelato\\b|\\bsorbets?\\b|frozen\\s+desserts?"],
   ["nourrisson|nourrissons|infantile|bebe|bebes", "infant, baby", "\\b(infants?|baby|babies)\\b"],
   ["legume|legumes", "vegetables", "\\bvegetables?\\b"],
   ["figue|figues", "figs", "\\bfigs?\\b"],
@@ -2081,6 +2151,7 @@ function renderAll() {
     updateStepRail();
     if (currentTab === "haccp") renderHaccp();
     else if (currentTab === "rasff") renderRasff();
+    else if (currentTab === "mp") renderMp();
     else renderBiblio();
   });
   if (window.lucide) lucide.createIcons();
@@ -2302,7 +2373,7 @@ function syncURL() {
 }
 function readURL() {
   const p = new URLSearchParams((location.hash || "").replace(/^#/, ""));
-  const t = p.get("t"); if (["haccp", "rasff", "biblio"].includes(t)) currentTab = t;
+  const t = p.get("t"); if (["haccp", "mp", "rasff", "biblio"].includes(t)) currentTab = t;
   const csv = k => (p.get(k) || "").split(",").filter(Boolean);
   for (const s of csv("s")) if (IFS_META[s] || s === "X") G.scopes.add(s);
   for (const c of (p.get("c") || "").split("|").filter(Boolean)) G.cats.add(c);
@@ -2323,9 +2394,13 @@ async function copyLink() {
 }
 
 function applyTabUI(name) {
-  currentTab = ["haccp", "rasff", "biblio"].includes(name) ? name : "haccp";
+  currentTab = ["haccp", "mp", "rasff", "biblio"].includes(name) ? name : "haccp";
   name = currentTab;
-  for (const t of ["haccp", "rasff", "biblio"]) {
+  // L'onglet Matières premières a ses propres réglages : la barre de filtres globale n'y sert pas
+  document.querySelector(".filter-console").classList.toggle("hidden", name === "mp");
+  const banner = document.getElementById("active-scope-banner");
+  if (banner) banner.classList.toggle("hidden", name === "mp");
+  for (const t of ["haccp", "mp", "rasff", "biblio"]) {
     document.getElementById("panel-" + t).classList.toggle("hidden", t !== name);
     const btn = document.getElementById("tab-" + t);
     btn.classList.toggle("active", t === name);
@@ -3055,6 +3130,201 @@ function exportCharts() {
   showToast("Graphiques exportés (SVG)");
 }
 
+
+// ═════════════════════════════════════════════════════════════════
+// MATIÈRES PREMIÈRES — tableau d'analyse des dangers par ingrédient
+// ═════════════════════════════════════════════════════════════════
+// Texte de référence réglementaire UE par danger (même ordre que HAZARDS). Aucune valeur chiffrée :
+// la limite exacte dépend de la denrée et se lit dans le texte en vigueur.
+const EURLEX = y => `https://eur-lex.europa.eu/eli/reg/${y}/oj`;
+const R_MICRO = ["Règl. (CE) 2073/2005 — critères microbiologiques", EURLEX("2005/2073")];
+const R_CONTA = ["Règl. (UE) 2023/915 — teneurs maximales en contaminants", EURLEX("2023/915")];
+const R_GFL = ["Règl. (CE) 178/2002 art. 14 — sécurité des denrées", EURLEX("2002/178")];
+const HZ_REG = [
+  R_MICRO, R_MICRO, R_MICRO, R_MICRO, R_GFL, R_MICRO, R_MICRO,
+  ["Règl. (CE) 178/2002 art. 14 (parasites de la pêche : 853/2004)", EURLEX("2002/178")],
+  R_CONTA, R_CONTA,
+  ["Règl. (CE) 396/2005 — LMR pesticides", EURLEX("2005/396")],
+  R_CONTA, R_CONTA, R_CONTA,
+  ["Règl. (CE) 2073/2005 — histamine (produits de la pêche)", EURLEX("2005/2073")],
+  ["Règl. (CE) 1333/2008 — additifs autorisés", EURLEX("2008/1333")],
+  R_CONTA,
+  ["Règl. (UE) 1169/2011 annexe II — allergènes", EURLEX("2011/1169")],
+  R_GFL,
+  R_MICRO,
+  ["Règl. (CE) 1829/2003 et 1830/2003 — OGM", EURLEX("2003/1829")]
+];
+let mpLast = [];
+
+function mpOrigin(txt) {
+  const t = (txt || "").trim();
+  if (!t) return null;
+  if (/^[A-Za-z]{2}$/.test(t) && ISO_COUNTRY_FR[t.toUpperCase()]) return t.toUpperCase();
+  const n = normSearch(t);
+  for (const [c, name] of Object.entries(ISO_COUNTRY_FR)) if (normSearch(name) === n) return c;
+  const P = parseBilingualQuery(t);
+  if (!P.matchers.length) return null;
+  for (const [c, name] of Object.entries(ISO_COUNTRY_FR)) {
+    const probe = `iso:${c.toLowerCase()} ${normSearch(name)}`;
+    if (P.matchers.every(m => m.test(probe))) return c;
+  }
+  return null;
+}
+function mpLines() {
+  return (document.getElementById("mp-list").value || "").split(/\n/)
+    .map(l => l.trim()).filter(Boolean).slice(0, 30)
+    .map(l => { const [ing, ori = ""] = l.split(/\s*[:|]\s*/); return { ing: ing.trim(), oriTxt: ori.trim(), ori: mpOrigin(ori) }; })
+    .filter(x => x.ing);
+}
+function mpLevel(count, ser) {
+  const f = count >= 20 ? 3 : count >= 5 ? 2 : 1;   // moins de 5 notifications : signal faible par construction
+  const s = ser / count >= 0.5 ? 3 : ser / count >= 0.2 ? 2 : 1;
+  const sc = f * s;
+  return sc >= 6 ? ["Élevé", "badge-danger"] : sc >= 3 ? ["Moyen", "badge-warning"] : ["Faible", "badge-success"];
+}
+function mpAnalyse(line, years) {
+  const P = parseBilingualQuery(line.ing);
+  const y0 = years ? DATA.maxYear - years + 1 : 2020;
+  const end = new Date(DATA.maxDate || Date.now());
+  const d12 = new Date(end); d12.setFullYear(end.getFullYear() - 1);
+  const d24 = new Date(end); d24.setFullYear(end.getFullYear() - 2);
+  const c12 = d12.toISOString().slice(0, 10), c24 = d24.toISOString().slice(0, 10);
+  const hz = new Map(), orig = {};
+  let total = 0, ser = 0, noHz = 0, oriN = 0;
+  for (const n of rasff) {
+    if (!P.active || !matchesQuery(P, n._search)) continue;
+    const recent = n.date > c12, prev = !recent && n.date > c24;
+    const inP = n._y >= y0;
+    if (inP) {
+      total++; if (n.risk_decision === "serious") ser++;
+      if (!n._hz.length) noHz++;
+      for (const c of n._or) orig[c] = (orig[c] || 0) + 1;
+      if (line.ori && n._or.includes(line.ori)) oriN++;
+    }
+    for (const k of n._hz) {
+      let a = hz.get(k);
+      if (!a) hz.set(k, a = { h: k, n: 0, ser: 0, last: "", r12: 0, p12: 0, ori: 0, orig: {}, refs: [] });
+      if (recent) a.r12++; else if (prev) a.p12++;
+      if (!inP) continue;
+      a.n++; if (n.risk_decision === "serious") a.ser++;
+      if (n.date > a.last) a.last = n.date;
+      for (const c of n._or) a.orig[c] = (a.orig[c] || 0) + 1;
+      if (line.ori && n._or.includes(line.ori)) a.ori++;
+      if (a.refs.length < 3) a.refs.push(n.reference);
+    }
+  }
+  const rows = [...hz.values()].filter(a => a.n).sort((a, b) => b.n - a.n);
+  const origins = Object.entries(orig).sort((a, b) => b[1] - a[1]);
+  const oriRank = line.ori ? origins.findIndex(([c]) => c === line.ori) + 1 : 0;
+  return { ...line, P, y0, total, ser, noHz, oriN, oriRank, origins, rows };
+}
+function mpTrend(a) {
+  if (!a.r12 && !a.p12) return ["—", ""];
+  if (a.r12 + a.p12 < 6) return [`${a.p12} → ${a.r12}`, ""];   // trop peu de cas pour un pourcentage
+  if (!a.p12) return ["nouveau", "mp-trend-up"];
+  const d = Math.round(100 * (a.r12 - a.p12) / a.p12);
+  return [`${d > 0 ? "↑ +" : d < 0 ? "↓ " : "= "}${d}%`, d >= 25 ? "mp-trend-up" : d <= -25 ? "mp-trend-down" : ""];
+}
+function runMp() {
+  try {
+    localStorage.setItem("efsa_mp_list", document.getElementById("mp-list").value);
+    localStorage.setItem("efsa_mp_period", document.getElementById("mp-period").value);
+  } catch {}
+  renderMp();
+}
+function renderMp() {
+  const box = document.getElementById("mp-results");
+  const btn = document.getElementById("mp-export");
+  const lines = mpLines();
+  if (!rasff) { box.innerHTML = `<div class="card mp-empty">Chargement des notifications RASFF…</div>`; return; }
+  if (!lines.length) {
+    mpLast = []; btn.disabled = true;
+    box.innerHTML = `<div class="card mp-empty">Saisissez vos matières premières ci-dessus (une par ligne), puis « Analyser ».</div>`;
+    return;
+  }
+  const years = Number(document.getElementById("mp-period").value);
+  mpLast = lines.map(l => mpAnalyse(l, years));
+  btn.disabled = !mpLast.some(r => r.rows.length);
+  box.innerHTML = mpLast.map((r, idx) => {
+    const tr = r.P.translations.length ? `Recherché dans RASFF : ${r.P.translations.map(t => esc(t.to)).join(" + ")}` : `Recherché tel quel : « ${esc(r.ing)} »`;
+    const per = `${r.y0} → ${DATA.maxYear}`;
+    const oriLine = r.oriTxt && !r.ori ? `<div class="mp-note">Origine « ${esc(r.oriTxt)} » non reconnue : indiquez le pays en clair ou son code ISO (ex. TN, IN).</div>` : "";
+    const broad = r.total > 1500 ? `<div class="mp-note">Terme très large (${fmtInt(r.total)} notifications) : précisez la matière (ex. « tomates », « épinards ») pour une analyse exploitable.</div>` : "";
+    if (!r.total) return `<div class="card mp-card"><div class="card-header"><div><h2 class="card-title">${esc(r.ing)}</h2><div class="mp-sub">${tr} · ${per}</div></div></div>
+      ${oriLine}<div class="mp-empty">Aucune notification RASFF sur la période. <b>Absence de signal ≠ absence de danger</b> : vérifiez l'orthographe, essayez le terme anglais ou élargissez la période.</div></div>`;
+    const origins = r.origins.slice(0, 6).map(([c, n]) => `<span class="badge badge-neutral${c === r.ori ? " declared" : ""}" title="${esc(isoTitle(c))}">${esc(c)} ${fmtInt(n)}</span>`).join("");
+    const declared = r.ori ? ` · <b>${esc(isoTitle(r.ori))}</b> : ${fmtInt(r.oriN)} notification(s)${r.oriRank ? `, ${r.oriRank === 1 ? "1<sup>er</sup>" : r.oriRank + "<sup>e</sup>"} pays d'origine` : ""}` : "";
+    const rowHtml = a => {
+      const [lvl, cls] = mpLevel(a.n, a.ser);
+      const [tt, tc] = mpTrend(a);
+      const reg = HZ_REG[a.h] || R_GFL;
+      const topO = Object.entries(a.orig).sort((x, y) => y[1] - x[1]).slice(0, 3).map(([c, n]) => `${c} ${n}`).join(", ");
+      return `<tr>
+        <td data-label="Danger"><span class="hz-tag ${HAZARDS[a.h][2]}">${esc(HZ_SHORT[a.h])}</span><div class="td-sub">${esc(HAZARDS[a.h][1])}</div></td>
+        <td data-label="Notifications" class="num">${fmtInt(a.n)} <span class="td-sub">(${Math.round(100 * a.n / r.total)} %)</span></td>
+        <td data-label="Graves">${Math.round(100 * a.ser / a.n)} %</td>
+        <td data-label="Tendance 12 mois" class="${tc}" title="12 derniers mois : ${a.r12} · 12 mois précédents : ${a.p12}">${tt}</td>
+        <td data-label="Origines">${esc(topO)}${r.ori ? `<div class="td-sub">${esc(r.ori)} : ${a.ori}</div>` : ""}</td>
+        <td data-label="Dernière">${esc(a.last)}</td>
+        <td data-label="Signal (proposition)"><span class="badge ${cls}">${lvl}</span></td>
+        <td data-label="Référence UE" class="mp-reg"><a href="${reg[1]}" target="_blank" rel="noopener">${esc(reg[0])}</a></td>
+      </tr>`;
+    };
+    const MAIN = 8, head = `<thead><tr><th>Danger</th><th>Notif.</th><th>Graves</th><th>Tendance 12 mois</th><th>Origines</th><th>Dernière</th><th>Signal</th><th>Référence UE</th></tr></thead>`;
+    const body = r.rows.slice(0, MAIN).map(rowHtml).join("");
+    const rest = r.rows.slice(MAIN);
+    const more = rest.length ? `<details class="mp-more"><summary>${rest.length} autre(s) danger(s) moins fréquent(s) — ${rest.reduce((s, a) => s + a.n, 0)} notification(s)</summary><div class="table-wrap"><table>${head}<tbody>${rest.map(rowHtml).join("")}</tbody></table></div></details>` : "";
+    return `<div class="card mp-card">
+      <div class="card-header">
+        <div><h2 class="card-title">${esc(r.ing)}</h2><div class="mp-sub">${tr} · ${per}</div></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;" class="noprint">
+          <button class="btn btn-secondary btn-sm" onclick="mpOpen(${idx},'rasff')"><i data-lucide="siren" style="width:14px;height:14px"></i> Alertes</button>
+          <button class="btn btn-secondary btn-sm" onclick="mpOpen(${idx},'biblio')"><i data-lucide="book-open" style="width:14px;height:14px"></i> EFSA</button>
+        </div>
+      </div>
+      ${oriLine}${broad}
+      <div class="mp-kpis"><span><b>${fmtInt(r.total)}</b> notifications</span><span><b>${Math.round(100 * r.ser / r.total)} %</b> graves</span><span><b>${r.rows.length}</b> familles de dangers</span>${r.noHz ? `<span>${fmtInt(r.noHz)} sans danger reconnu (lire le sujet)</span>` : ""}</div>
+      <div class="mp-origins">Origines : ${origins}${declared}</div>
+      ${r.rows.length ? `<div class="table-wrap"><table>${head}<tbody>${body}</tbody></table></div>${more}` : `<div class="mp-empty">Notifications trouvées, mais aucune famille de dangers reconnue : consultez les alertes.</div>`}
+    </div>`;
+  }).join("") + `<p class="mp-foot">Signal (proposition) = fréquence RASFF (≥ 20 : forte, 5–19 : moyenne) × part de notifications graves sur la période. Tendance = 12 derniers mois comparés aux 12 précédents (en nombre si moins de 6 cas). C'est un indicateur de veille, pas une évaluation du risque : la décision CCP / oPRP / PRP et les mesures de maîtrise reviennent à l'équipe HACCP. Les références UE renvoient au texte applicable ; la limite exacte dépend de la denrée.</p>`;
+  if (window.lucide) lucide.createIcons();
+}
+function mpOpen(idx, tab) {
+  const r = mpLast[idx]; if (!r) return;
+  G.q = r.ing; document.getElementById("g-q").value = r.ing;
+  G.orig = new Set(r.ori ? [r.ori] : []);
+  applyTabUI(tab);
+  refresh();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function exportMpCSV() {
+  if (!mpLast.length) return;
+  const cols = ["Matière première", "Origine déclarée", "Danger", "Type", "Notifications RASFF (période)", "Part des notifications de la matière (%)", "Notifications graves (%)", "Tendance 12 mois", "Notifications origine déclarée", "Principales origines", "Dernière notification", "Signal RASFF (proposition)", "Référence réglementaire UE", "Lien référence", "Exemples RASFF", "Période", "Évaluation équipe HACCP (gravité × probabilité)", "Décision CCP / oPRP / PRP", "Mesure de maîtrise"];
+  const q = v => { let s = String(v ?? ""); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; };
+  const lines = [cols.map(q).join(";")];
+  for (const r of mpLast) {
+    const per = `${r.y0}-${DATA.maxYear}`;
+    if (!r.rows.length) { lines.push([r.ing, r.ori || r.oriTxt, "(aucun danger reconnu dans RASFF)", "", r.total, "", "", "", "", "", "", "", "", "", "", per, "", "", ""].map(q).join(";")); continue; }
+    for (const a of r.rows) {
+      const reg = HZ_REG[a.h] || R_GFL;
+      lines.push([r.ing, r.ori ? isoTitle(r.ori) : r.oriTxt, HAZARDS[a.h][0], HAZARDS[a.h][1], a.n, Math.round(100 * a.n / r.total),
+        Math.round(100 * a.ser / a.n), mpTrend(a)[0], r.ori ? a.ori : "",
+        Object.entries(a.orig).sort((x, y) => y[1] - x[1]).slice(0, 5).map(([c, n]) => `${c} (${n})`).join(", "),
+        a.last, mpLevel(a.n, a.ser)[0], reg[0], reg[1], a.refs.join(", "), per, "", "", ""].map(q).join(";"));
+    }
+  }
+  downloadBlob("\ufeff" + lines.join("\r\n"), `analyse-dangers-matieres-${DATA.maxDate}.csv`, "text/csv;charset=utf-8");
+  showToast("Tableau d'analyse exporté (ouvrable dans Excel)");
+}
+function initMp() {
+  try {
+    const l = localStorage.getItem("efsa_mp_list"), pv = localStorage.getItem("efsa_mp_period");
+    if (l) document.getElementById("mp-list").value = l;
+    if (pv) document.getElementById("mp-period").value = pv;
+  } catch {}
+}
+
 // ═════════════════════════════════════════════════════════════════
 // INITIALISATION
 // ═════════════════════════════════════════════════════════════════
@@ -3068,6 +3338,7 @@ async function ensureRasff() {
 async function init() {
   readURL();
   initSteps();
+  initMp();
   renderScopeGrid({});
   renderLangHint("g-lang-hint", null);
   applyTabUI(currentTab);

@@ -110,6 +110,15 @@ les CSV du dépôt directement dans le navigateur :
   Si la recherche ne trouve aucun titre EFSA direct (ex. ingrédient « pistache »), l'application
   affiche les références transversales du périmètre liées aux dangers associés (ex. aflatoxines,
   mycotoxines) avec un bandeau l'indiquant explicitement, ou à défaut les références du périmètre.
+- **Matières premières** : une matière par ligne (FR/EN), origine facultative (`dattes : Tunisie`).
+  Pour chaque matière : notifications RASFF de la période, part des graves, origines (rang de l'origine
+  déclarée), et tableau des familles de dangers avec tendance 12 mois, **signal RASFF proposé**
+  (fréquence × part de graves, indicateur de veille et non évaluation du risque) et **référence
+  réglementaire UE** (EUR-Lex). Export **Excel** (CSV `;`) avec colonnes vides pour l'évaluation,
+  la décision CCP/oPRP/PRP et la mesure de maîtrise de l'équipe HACCP.
+- **Détection des dangers RASFF** par mots-clés du sujet : substances actives de pesticides
+  (suffixes -thrin, -conazole, -fos…), corps étrangers et nuisibles, allergènes « not declared »,
+  autres microbes (entérobactéries, Cronobacter…) et OGM non autorisés.
 - **Alertes RASFF** : tableau triable (date, sujet, gravité, origine), dangers détectés par ligne, fiche détail avec notifications proches, export CSV.
 - **Analyse de risque HACCP** : pour un scope donné, rapport Markdown télécopiable/téléchargeable
   croisant signaux RASFF (dangers détectés par mots-clés, répartitions), bibliographie EFSA

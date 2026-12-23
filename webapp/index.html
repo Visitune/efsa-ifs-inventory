@@ -710,6 +710,70 @@
   #g-lang-hint:not(.translated) { display: none; }
   .hm-scroll svg { max-width: 880px; }
 
+
+  /* ── Parcours 1 → 2 → 3 : rail compact + sections repliables ── */
+  .step-rail {
+    display: flex; align-items: stretch; gap: 0; margin-bottom: var(--s4); padding: 5px;
+    border: 1px solid var(--border); border-radius: var(--r-lg);
+    background: var(--card); box-shadow: var(--shadow-sm);
+  }
+  .step-link {
+    flex: 1; display: flex; align-items: center; gap: 10px; min-width: 0;
+    padding: 7px 10px; border: none; border-radius: var(--r-md);
+    background: transparent; color: var(--text-2); font: inherit; cursor: pointer;
+    text-align: left; transition: background .15s ease, color .15s ease;
+  }
+  .step-link:hover { background: var(--overlay); color: var(--text-1); }
+  .step-link.active { background: var(--purple-l); color: var(--text-1); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--purple) 35%, var(--border)); }
+  .step-link:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+  .step-link-txt { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+  .step-link-txt strong { font-size: 13px; font-weight: 800; color: var(--text-1); }
+  .step-link-txt small { font-size: 11.5px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .step-arrow { display: flex; align-items: center; justify-content: center; width: 24px; flex-shrink: 0; color: var(--text-3); font-weight: 800; opacity: .65; }
+  .step-badge, .step-num {
+    width: 26px; height: 26px; border-radius: 8px; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-family: var(--font-mono); font-size: 12px; font-weight: 800; color: #fff;
+    background: linear-gradient(135deg, var(--orange), var(--purple));
+  }
+  .step-link .step-num { width: 24px; height: 24px; }
+  .step-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); flex-wrap: wrap; margin-bottom: var(--s4); }
+  .step-head-title { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .step-head-title h1 { margin: 0; font-size: clamp(17px, 1.7vw, 22px); }
+  .step-head-title .step-title { margin: 0; }
+  .step-summary { font-size: 12.5px; color: var(--text-2); margin-top: 2px; }
+  .step-head-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .step-toggle {
+    width: 34px; height: 34px; min-height: 34px; padding: 0; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .step-toggle svg { transition: transform .2s ease; }
+  .step-card.is-collapsed .step-toggle svg { transform: rotate(180deg); }
+  .step-card.is-collapsed { padding-top: 12px; padding-bottom: 12px; }
+  .step-card.is-collapsed .step-body { display: none; }
+  .step-card.is-collapsed .step-head { margin-bottom: 0; }
+  .explore-title { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; }
+  .explore-summary-inline { font-weight: 500; color: var(--text-3); text-transform: none; letter-spacing: 0; font-family: var(--font-body); font-size: 12.5px; }
+  @media (max-width: 760px) {
+    .step-rail { gap: 0; padding: 4px; }
+    .step-link { flex: 1 1 0; min-width: 0; padding: 6px 5px; gap: 6px; }
+    .step-link .step-num { width: 20px; height: 20px; border-radius: 6px; font-size: 10.5px; }
+    .step-link-txt strong { font-size: 11.5px; }
+    .step-link-txt small { display: none; }
+    .step-arrow { width: 12px; font-size: 11px; }
+    .step-head { flex-direction: row; align-items: center; margin-bottom: 10px; gap: 8px; flex-wrap: nowrap; }
+    .step-head-title { flex: 1 1 auto; gap: 8px; min-width: 0; }
+    .step-head-title h1 { font-size: 15.5px; }
+    .step-head-title .step-title { font-size: 12px; }
+    .step-summary { font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .step-head-actions { flex: 0 0 auto; flex-wrap: nowrap; gap: 4px; }
+    .step-head-actions #clear-scope-btn { min-height: 34px; padding: 6px 8px; font-size: 11.5px; }
+    .scope-hero.step-card { padding: 12px; }
+    .filterbar.step-card { padding: var(--s4); }
+    .step-card.is-collapsed { padding-top: 10px; padding-bottom: 10px; }
+    .step-toggle { width: 36px; height: 36px; min-height: 36px; }
+    .explore-title { flex-wrap: wrap; }
+  }
 </style>
 </head>
 <body>
@@ -747,16 +811,45 @@
 
 <main class="container">
 
+  <!-- ══════════ PARCOURS 1 → 2 → 3 (rail compact, cliquable) ══════════ -->
+  <nav class="step-rail noprint" aria-label="Parcours en 3 étapes">
+    <button type="button" class="step-link active" id="rail-scopes" onclick="goStep('scopes')">
+      <span class="step-num">1</span>
+      <span class="step-link-txt"><strong>Scopes</strong><small id="rail-scopes-sum">Tous les scopes</small></span>
+    </button>
+    <span class="step-arrow" aria-hidden="true">→</span>
+    <button type="button" class="step-link" id="rail-filters" onclick="goStep('filters')">
+      <span class="step-num">2</span>
+      <span class="step-link-txt"><strong>Filtres</strong><small id="rail-filters-sum">Aucun filtre actif</small></span>
+    </button>
+    <span class="step-arrow" aria-hidden="true">→</span>
+    <button type="button" class="step-link" id="rail-explore" onclick="goStep('explore')">
+      <span class="step-num">3</span>
+      <span class="step-link-txt"><strong>Explorer</strong><small id="rail-explore-sum">Synthèse HACCP</small></span>
+    </button>
+  </nav>
+
   <!-- ══════════ SÉLECTEUR DE SCOPES IFS (multi-sélection) ══════════ -->
-  <section class="scope-hero" aria-labelledby="scope-heading">
-    <div class="scope-hero-head">
-      <div>
-        <h1 id="scope-heading">1. Choisissez vos Product Scopes</h1>
-        <p>Un ou plusieurs scopes IFS Food v8. Tout le reste de la page s'adapte. <a href="#" onclick="openGuide();return false;">Première visite ? Voir le guide en 4 étapes</a></p>
+  <section class="scope-hero step-card" id="step-scopes" aria-labelledby="scope-heading">
+    <div class="scope-hero-head step-head">
+      <div class="step-head-title">
+        <span class="step-badge" aria-hidden="true">1</span>
+        <div>
+          <h1 id="scope-heading">Choisissez vos Product Scopes</h1>
+          <div class="step-summary" id="scope-summary">Tous les scopes</div>
+        </div>
       </div>
-      <button class="btn btn-ghost btn-sm" id="clear-scope-btn" onclick="clearScopes()" title="Retirer la sélection de scopes">Tous les scopes</button>
+      <div class="step-head-actions">
+        <button class="btn btn-ghost btn-sm" id="clear-scope-btn" onclick="clearScopes()" title="Retirer la sélection de scopes">Effacer</button>
+        <button type="button" class="btn btn-ghost btn-sm step-toggle" id="scope-toggle" onclick="toggleStep('scopes')" aria-expanded="true" aria-controls="scope-body" title="Replier / déplier les scopes">
+          <i data-lucide="chevron-up" style="width:18px;height:18px"></i><span class="sr-only">Replier ou déplier les scopes</span>
+        </button>
+      </div>
     </div>
-    <div class="scope-grid" id="scope-grid" role="group" aria-label="Product scopes IFS Food v8"></div>
+    <div class="step-body" id="scope-body">
+      <p class="step-help">Un ou plusieurs scopes IFS Food v8. Tout le reste de la page s'adapte. <a href="#" onclick="openGuide();return false;">Première visite ? Voir le guide en 4 étapes</a></p>
+      <div class="scope-grid" id="scope-grid" role="group" aria-label="Product scopes IFS Food v8"></div>
+    </div>
   </section>
 
   <!-- ══════════ AVERTISSEMENT MÉTHODO ══════════ -->
@@ -766,8 +859,22 @@
   </div>
 
   <!-- ══════════ FILTRES GLOBAUX ══════════ -->
-  <section class="card filterbar noprint" aria-label="Filtres">
-    <h2 class="step-title">2. Affinez <span>(facultatif)</span></h2>
+  <section class="card filterbar step-card noprint" id="step-filters" aria-labelledby="filters-heading">
+    <div class="step-head filter-head">
+      <div class="step-head-title">
+        <span class="step-badge" aria-hidden="true">2</span>
+        <div>
+          <h2 class="step-title" id="filters-heading">Affinez <span>(facultatif)</span></h2>
+          <div class="step-summary" id="filter-summary">Aucun filtre actif</div>
+        </div>
+      </div>
+      <div class="step-head-actions">
+        <button type="button" class="btn btn-ghost btn-sm step-toggle" id="filters-toggle" onclick="toggleStep('filters')" aria-expanded="true" aria-controls="filter-body" title="Replier / déplier les filtres">
+          <i data-lucide="chevron-up" style="width:18px;height:18px"></i><span class="sr-only">Replier ou déplier les filtres</span>
+        </button>
+      </div>
+    </div>
+    <div class="step-body" id="filter-body">
     <div class="fb-main">
       <div class="field fb-search">
         <label for="g-q" class="sr-only">Recherche</label>
@@ -803,10 +910,11 @@
     </div>
 
     <div class="active-bar" id="active-bar" aria-live="polite"></div>
+    </div>
   </section>
 
   <!-- ══════════ ONGLETS ══════════ -->
-  <h2 class="step-title noprint" style="margin:0 0 10px">3. Explorez</h2>
+  <h2 class="step-title noprint explore-title" id="step-explore"><span class="step-badge" aria-hidden="true">3</span> Explorez <span class="explore-summary-inline" id="explore-summary">· Synthèse HACCP</span></h2>
   <div class="nav-bar noprint">
     <nav class="tabs" role="tablist" aria-label="Modules">
       <button class="tab-btn active" id="tab-haccp" role="tab" aria-selected="true" onclick="showTab('haccp')">
@@ -1153,7 +1261,7 @@
       <div class="guide-step"><div class="guide-num">2</div>
         <div><b>Lisez la synthèse</b><span>Quatre chiffres clés, puis la carte « dangers × années » : plus la case est orange, plus il y a de notifications. Cliquez une case, un danger ou un pays pour filtrer toute la page.</span></div></div>
       <div class="guide-step"><div class="guide-num">3</div>
-        <div><b>Affinez si besoin</b><span>Tapez un produit, un danger ou un pays en français ou en anglais (<code>-pologne</code> pour exclure). Réglez la période. « Plus de filtres » ouvre dangers, produit, pays d'origine et gravité. Les filtres actifs s'affichent en dessous et se retirent d'un clic. Dans l'onglet Bibliographie EFSA, la recherche porte aussi sur le résumé, les mots-clés, les noms de fichiers et les métadonnées enrichies.</span></div></div>
+        <div><b>Affinez si besoin</b><span>Tapez un produit, un danger ou un pays en français ou en anglais (<code>-pologne</code> pour exclure). Réglez la période. « Plus de filtres » ouvre dangers, produit, pays d'origine et gravité. Les filtres actifs s'affichent en dessous et se retirent d'un clic. Le bandeau 1 → 2 → 3 en haut relie les étapes ; les blocs Scopes et Filtres se replient avec le chevron de leur en-tête. Dans l'onglet Bibliographie EFSA, la recherche porte aussi sur le résumé, les mots-clés, les noms de fichiers et les métadonnées enrichies.</span></div></div>
       <div class="guide-step"><div class="guide-num">4</div>
         <div><b>Allez plus loin et exportez</b><span>« Analyses détaillées » (tendance, saisonnalité, émergents), onglet Alertes RASFF (liste et détail), onglet Bibliographie EFSA. Exportez le rapport (.md, PDF), les graphiques ou un CSV, et copiez le lien pour partager votre vue.</span></div></div>
     </div>
@@ -1903,6 +2011,91 @@ function showToast(msg) {
 }
 
 // ── Thème (dark VisiPilot par défaut, clair chargé depuis la préférence) ──
+
+// ── Parcours 1 → 2 → 3 : rail, résumés, sections repliables ──
+const STEP_SECTION = { scopes: "step-scopes", filters: "step-filters", explore: "step-explore" };
+const STEP_TOGGLE = { scopes: "scope-toggle", filters: "filters-toggle" };
+const TAB_LABEL_FR = { haccp: "Synthèse HACCP", rasff: "Alertes RASFF", biblio: "Bibliographie EFSA" };
+
+function readStepOpen(key, fallback = true) {
+  try { const v = localStorage.getItem("efsa_step_" + key); return v === null ? fallback : v === "1"; }
+  catch { return fallback; }
+}
+function activeGlobalFilterCount() {
+  const periodActive = (G.y0 !== DEFAULT_Y0 || G.y1) && !(G.y1 === 0 && [0, DATA.maxYear, DATA.maxYear - 2, DATA.maxYear - 4].includes(G.y0));
+  return (G.q ? 1 : 0) + (G.hz.size ? 1 : 0) + (G.cats.size ? 1 : 0) + (G.orig.size ? 1 : 0) +
+    (G.notif ? 1 : 0) + (G.cls ? 1 : 0) + (G.risk ? 1 : 0) + (periodActive ? 1 : 0);
+}
+function stepScopesText() {
+  const arr = [...G.scopes];
+  if (!arr.length) return "Tous les scopes";
+  const label = arr.slice(0, 3).map(s => s === "X" ? "Hors scopes" : "S" + s).join(", ");
+  return `${arr.length} scope(s) : ${label}${arr.length > 3 ? "…" : ""}`;
+}
+function stepFiltersText() {
+  const n = activeGlobalFilterCount();
+  if (!n) return "Aucun filtre actif";
+  const bits = [];
+  if (G.q) bits.push("« " + truncateText(G.q, 24) + " »");
+  if (G.hz.size) bits.push(G.hz.size + " danger(s)");
+  if (G.cats.size) bits.push(G.cats.size + " produit(s)");
+  if (G.orig.size) bits.push(G.orig.size + " origine(s)");
+  if (G.risk) bits.push(RISK_LABELS_FR[G.risk] || G.risk);
+  if (G.cls) bits.push("type");
+  if (G.notif) bits.push("notifiant");
+  const extra = bits.slice(0, 2).join(" · ");
+  return `${n} filtre(s) actif(s)${extra ? " · " + extra : ""}`;
+}
+function updateStepRail() {
+  const scopeTxt = stepScopesText(), filterTxt = stepFiltersText();
+  const tabTxt = TAB_LABEL_FR[currentTab] || TAB_LABEL_FR.haccp;
+  const set = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+  set("rail-scopes-sum", scopeTxt); set("scope-summary", scopeTxt);
+  set("rail-filters-sum", filterTxt); set("filter-summary", filterTxt);
+  set("rail-explore-sum", tabTxt); set("explore-summary", "· " + tabTxt);
+}
+function setActiveRail(key) {
+  for (const k of ["scopes", "filters", "explore"]) {
+    const el = document.getElementById("rail-" + k);
+    if (el) {
+      el.classList.toggle("active", k === key);
+      if (k === key) el.setAttribute("aria-current", "step"); else el.removeAttribute("aria-current");
+    }
+  }
+}
+function setStepOpen(key, open, persist = true) {
+  const section = document.getElementById(STEP_SECTION[key]);
+  const btn = document.getElementById(STEP_TOGGLE[key]);
+  if (!section) return;
+  section.classList.toggle("is-collapsed", !open);
+  if (btn) btn.setAttribute("aria-expanded", String(open));
+  if (persist) { try { localStorage.setItem("efsa_step_" + key, open ? "1" : "0"); } catch {} }
+  updateStepRail();
+}
+function toggleStep(key) {
+  const section = document.getElementById(STEP_SECTION[key]);
+  if (!section) return;
+  const willOpen = section.classList.contains("is-collapsed");
+  setStepOpen(key, willOpen, true);
+  setActiveRail(key);
+  if (willOpen) section.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+function goStep(key) {
+  if (key === "scopes" || key === "filters") setStepOpen(key, true, true);
+  setActiveRail(key);
+  const target = document.getElementById(STEP_SECTION[key]);
+  if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+  if (key === "explore") {
+    const tab = document.querySelector(".tabs .tab-btn.active") || document.querySelector(".tabs .tab-btn");
+    if (tab) tab.focus({ preventScroll: true });
+  }
+}
+function initSteps() {
+  for (const key of ["scopes", "filters"]) setStepOpen(key, readStepOpen(key, true), false);
+  updateStepRail();
+  setActiveRail("scopes");
+}
+
 function initTheme() {
   const saved = localStorage.getItem("efsa_theme") || "dark";
   document.documentElement.setAttribute("data-theme", saved);
@@ -2058,7 +2251,7 @@ function facetCounts() {
 
 const debounce2 = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
 const debouncedRefresh = debounce2(() => refresh(), 220);
-function onQueryInput() { G.q = document.getElementById("g-q").value; debouncedRefresh(); }
+function onQueryInput() { G.q = document.getElementById("g-q").value; setActiveRail("filters"); debouncedRefresh(); }
 
 // ── Pipeline principal ──
 function refresh() {
@@ -2073,6 +2266,7 @@ function renderAll() {
     renderLangHint("g-lang-hint", PQ);
     if (rasff) renderFilterBar(); else renderScopeGrid({});
     updateCounters();
+    updateStepRail();
     if (currentTab === "haccp") renderHaccp();
     else if (currentTab === "rasff") renderRasff();
     else renderBiblio();
@@ -2203,7 +2397,7 @@ function renderScopeGrid(counts) {
   const clr = document.getElementById("clear-scope-btn");
   if (clr) clr.style.opacity = G.scopes.size ? "1" : "0.45";
 }
-function clearScopes() { G.scopes.clear(); refresh(); }
+function clearScopes() { G.scopes.clear(); setActiveRail("scopes"); refresh(); }
 
 function updateCounters() {
   if (records.length) document.getElementById("badge-biblio").textContent = fmtInt(records.filter(r => recordMatchesScope(r)).length);
@@ -2214,7 +2408,7 @@ function updateCounters() {
 function toggleSet(set, v) { if (set.has(v)) set.delete(v); else set.add(v); }
 function handleAct(d, e) {
   switch (d.act) {
-    case "scope": toggleSet(G.scopes, d.v); break;
+    case "scope": toggleSet(G.scopes, d.v); setActiveRail("scopes"); break;
     case "hz": toggleSet(G.hz, Number(d.v)); break;
     case "orig": toggleSet(G.orig, d.v); break;
     case "cat": toggleSet(G.cats, MX_CATS[Number(d.v)] ?? d.v); break;
@@ -2323,6 +2517,8 @@ function showTab(name) {
     btn.setAttribute("aria-selected", t === name ? "true" : "false");
   }
   document.querySelectorAll(".rasff-only").forEach(el => el.classList.toggle("hidden-tab", name === "biblio"));
+  updateStepRail();
+  setActiveRail("explore");
   if (rasff || name === "biblio") { syncURL(); renderAll(); }
 }
 
@@ -3047,6 +3243,7 @@ async function ensureRasff() {
 
 async function init() {
   readURL();
+  initSteps();
   renderScopeGrid({});
   renderLangHint("g-lang-hint", null);
   document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.id === "tab-" + currentTab));

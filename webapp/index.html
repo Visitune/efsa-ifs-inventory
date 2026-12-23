@@ -163,16 +163,6 @@
   .kicker::before { content: ""; width: 28px; height: 2px; background: var(--orange); border-radius: 2px; }
 
   /* ── Hero / Scope selector ── */
-  .scope-hero {
-    background: var(--card);
-    background: linear-gradient(180deg, var(--card), color-mix(in srgb, var(--card) 88%, var(--purple) 12%));
-    border: 1px solid var(--border); border-radius: var(--r-xl);
-    padding: clamp(16px, 2vw, 26px);
-    box-shadow: var(--shadow-sm); margin-bottom: var(--s5);
-  }
-  .scope-hero-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s4); flex-wrap: wrap; margin-bottom: var(--s4); }
-  .scope-hero h1 { font-size: clamp(19px, 2vw, 27px); margin-bottom: 4px; color: var(--text-1); }
-  .scope-hero p { color: var(--text-2); font-size: 13.5px; max-width: 820px; }
   .scope-grid {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px;
   }
@@ -424,11 +414,6 @@
     .container { padding: 12px 12px 28px; }
 
     /* Scope : select compact au lieu de la grille */
-    .scope-hero { padding: 14px; border-radius: 16px; margin-bottom: 12px; }
-    .scope-hero-head { flex-direction: column; align-items: stretch; gap: 8px; margin-bottom: 10px; }
-    .scope-hero h1 { font-size: 17px; margin-bottom: 0; }
-    .scope-hero p { display: none; }
-    .scope-hero .kicker { margin-bottom: 2px; }
     .scope-grid { display: none; }
     .mobile-scope-select { display: block; }
     #clear-scope-btn { width: 100%; }
@@ -495,7 +480,7 @@
   }
 
   @media print {
-    .topbar, .scope-hero, .nav-bar, .noprint, footer, .callout, .modal-overlay { display: none !important; }
+    .topbar, .nav-bar, .noprint, footer, .callout, .modal-overlay { display: none !important; }
     body { background: #fff !important; color: #000 !important; }
     .card { box-shadow: none; border-color: #ccc; background: #fff; }
     .container { padding: 0; }
@@ -513,13 +498,8 @@
   .scope-chip.active .scope-n { background: var(--orange); color: #fff; }
   .scope-chip.extra { border-style: dashed; background: transparent; }
   .scope-chip .scope-note { display: block; font-size: 10.5px; font-weight: 500; color: var(--text-3); margin-top: 1px; }
-  .scope-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: var(--s3); font-size: 12px; color: var(--text-3); }
-  .scope-tools .sep { opacity: .5; }
 
   /* Barre de filtres globale */
-  .filterbar { position: relative; }
-  .fb-row { display: grid; gap: var(--s3); align-items: end; grid-template-columns: minmax(240px, 1.8fr) repeat(2, minmax(110px, .5fr)) auto; }
-  .fb-row + .fb-row { margin-top: var(--s4); }
   .fb-label { font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--text-3); margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .fb-label button { background: none; border: none; color: var(--blue); font-size: 11px; font-weight: 700; cursor: pointer; font-family: var(--font-body); text-transform: none; letter-spacing: 0; }
   .fb-presets { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -642,36 +622,25 @@
   .tabs-hint { font-size: 12px; color: var(--text-3); }
   .rasff-only.hidden-tab { display: none !important; }
 
-  @media (max-width: 1080px) { .fb-row { grid-template-columns: 1fr 1fr; } .fb-row > :first-child { grid-column: 1 / -1; } }
   @media (max-width: 760px) {
     .kpi-grid { grid-template-columns: 1fr 1fr; }
-    .fb-row { grid-template-columns: 1fr 1fr; }
     .scope-grid { display: flex !important; overflow-x: auto; gap: 8px; padding-bottom: 6px; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
     .scope-grid .scope-chip { flex: 0 0 auto; min-width: 168px; scroll-snap-align: start; }
     .mobile-scope-select { display: none !important; }
     .emerg-row { grid-template-columns: 1fr auto; }
     .emerg-row .spark { display: none; }
-    .filterbar .fb-adv { grid-template-columns: 1fr 1fr; }
     .hz-chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
     .hz-chip { flex-shrink: 0; }
     .detail-grid { grid-template-columns: 1fr; }
   }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
-  @media print { .filterbar, .scope-tools { display: none !important; } }
 
-  .fb-row > *, .fb-adv > *, .scope-hero, .filterbar, .card, .grid-2 > * { min-width: 0; }
-  .filterbar, .scope-hero { max-width: 100%; }
+  .fb-adv > *, .card, .grid-2 > * { min-width: 0; }
   .hz-chips { max-width: 100%; }
   main.container { overflow-x: clip; }
 
   /* ══ v3.1 — SIMPLIFICATION : moins de formes arrondies, divulgation progressive ══ */
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .step-title { font-size: 13px; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: .08em; color: var(--text-2); margin-bottom: 10px; font-weight: 800; }
-  .step-title span { font-weight: 500; color: var(--text-3); text-transform: none; letter-spacing: 0; font-family: var(--font-body); }
-  .scope-hero { padding: 16px 18px; }
-  .scope-hero h1 { font-size: 16px; text-transform: none; letter-spacing: 0; }
-  .scope-hero p { font-size: 13px; }
-  .scope-hero-head { margin-bottom: 12px; }
   .scope-grid { grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 6px; }
   .scope-chip { min-height: 40px; padding: 6px 10px; border-radius: 8px; gap: 8px; }
   .scope-num { width: 24px; height: 24px; border-radius: 6px; font-size: 11.5px; }
@@ -713,173 +682,49 @@
   .hm-scroll svg { max-width: 880px; }
 
 
-  /* ── Parcours 1 → 2 → 3 : barre colorée + sections repliables ── */
-  .step-rail {
-    position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px;
-    margin-bottom: var(--s4); padding: 5px; border: 1px solid var(--border); border-radius: 16px;
-    background: linear-gradient(90deg,
-      color-mix(in srgb, var(--orange) 8%, var(--card)),
-      color-mix(in srgb, var(--purple) 10%, var(--card)));
-    box-shadow: var(--shadow-sm);
-  }
-  .step-link {
-    position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; min-width: 0;
-    padding: 7px 12px; border: none; border-radius: 11px; background: transparent;
-    color: var(--text-2); font: inherit; cursor: pointer; text-align: left;
-    transition: background .15s ease, color .15s ease, box-shadow .15s ease;
-  }
-  .step-link:hover { background: color-mix(in srgb, var(--card) 72%, transparent); color: var(--text-1); }
-  .step-link.active {
-    background: var(--card);
-    box-shadow: 0 0 0 1px color-mix(in srgb, var(--purple) 28%, var(--border)), var(--shadow-sm);
-  }
-  .step-link.active::after {
-    content: ""; position: absolute; left: 16px; right: 16px; bottom: 3px; height: 2px;
-    border-radius: 2px; background: linear-gradient(90deg, var(--orange), var(--purple));
-  }
-  .step-link:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
-  .step-dot {
-    width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0;
-    background: var(--text-3); opacity: .75; transition: all .15s ease;
-  }
-  .step-link.active .step-dot {
-    opacity: 1; background: linear-gradient(135deg, var(--orange), var(--purple));
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--purple) 16%, transparent);
-  }
-  .step-link-txt { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
-  .step-link-txt strong { font-size: 13px; font-weight: 800; color: var(--text-1); letter-spacing: .01em; }
-  .step-link-txt small { font-size: 11.5px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-  .step-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); flex-wrap: wrap; margin-bottom: var(--s4); }
-  .step-head-title { display: flex; align-items: stretch; gap: 12px; min-width: 0; }
-  .step-accent {
-    width: 4px; min-height: 36px; border-radius: 4px; flex-shrink: 0;
-    background: linear-gradient(180deg, var(--orange), var(--purple));
-    box-shadow: 0 0 12px color-mix(in srgb, var(--purple) 35%, transparent);
-  }
-  .step-eyebrow {
-    font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: .12em;
-    text-transform: uppercase; color: color-mix(in srgb, var(--orange) 78%, var(--text-1)); margin-bottom: 2px;
-  }
-  .step-head-title h1 { margin: 0; font-size: clamp(17px, 1.7vw, 22px); }
-  .step-head-title .step-title { margin: 0; }
-  .step-summary { font-size: 12.5px; color: var(--text-2); margin-top: 2px; }
-  .step-head-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .step-toggle {
-    width: 34px; height: 34px; min-height: 34px; padding: 0; flex-shrink: 0;
-    display: inline-flex; align-items: center; justify-content: center;
-  }
-  .step-toggle svg { transition: transform .2s ease; }
-  .step-card.is-collapsed .step-toggle svg { transform: rotate(180deg); }
-  .step-card.is-collapsed { padding-top: 12px; padding-bottom: 12px; }
-  .step-card.is-collapsed .step-body { display: none; }
-  .step-card.is-collapsed .step-head { margin-bottom: 0; }
-
-  /* Étape 3 : les 3 vues dans une barre dédiée, clairement lisible */
-  .explore-head {
-    display: flex; align-items: center; justify-content: space-between; gap: var(--s4); flex-wrap: wrap;
-    margin: var(--s5) 0 var(--s4); padding: 12px 16px; border: 1px solid var(--border);
-    border-radius: var(--r-lg); background: linear-gradient(120deg,
-      color-mix(in srgb, var(--purple) 9%, var(--card)), var(--card) 55%);
-    box-shadow: var(--shadow-sm);
-  }
-  .explore-head .nav-bar { margin: 0; flex: 1 1 520px; justify-content: flex-end; }
-  .explore-title-wrap { display: flex; align-items: stretch; gap: 12px; min-width: 0; }
-  .explore-title { margin: 0; font-size: clamp(14px, 1.45vw, 18px); letter-spacing: .04em; }
-  .explore-title .explore-summary-inline {
-    font-weight: 500; color: var(--text-3); text-transform: none; letter-spacing: 0; font-family: var(--font-body);
-    font-size: 12.5px;
-  }
-  .explore-head .tabs { background: var(--overlay); box-shadow: none; border-color: var(--border); }
-  .explore-head .tab-btn { min-height: 40px; padding: 9px 13px; }
-  .explore-head .tab-btn.active {
+  /* ── 1. Onglets des vues ── */
+  .view-tabs { margin: var(--s5) 0 var(--s3); }
+  .view-tabs .tabs { background: var(--overlay); box-shadow: none; border-color: var(--border); }
+  .view-tabs .tab-btn { min-height: 42px; padding: 9px 14px; }
+  .view-tabs .tab-btn.active {
     background: linear-gradient(135deg, var(--purple), #6D28D9); color: #fff;
     box-shadow: 0 4px 14px color-mix(in srgb, var(--purple) 35%, transparent);
   }
-  .explore-head .tab-btn.active i { color: #fff; }
+  .view-tabs .tab-btn.active i { color: #fff; }
 
-  @media (max-width: 760px) {
-    .step-rail { padding: 4px; gap: 2px; border-radius: 13px; }
-    .step-link { flex-direction: column; align-items: flex-start; gap: 4px; padding: 6px 8px; border-radius: 9px; }
-    .step-link-txt strong { font-size: 11.5px; }
-    .step-link-txt small { display: none; }
-    .step-dot { width: 7px; height: 7px; }
-    .step-link.active::after { left: 8px; right: 8px; bottom: 2px; }
-    .step-head { flex-direction: row; align-items: center; margin-bottom: 10px; gap: 8px; flex-wrap: nowrap; }
-    .step-head-title { flex: 1 1 auto; gap: 8px; min-width: 0; }
-    .step-accent { width: 3px; min-height: 34px; }
-    .step-eyebrow { font-size: 9px; letter-spacing: .09em; }
-    .step-head-title h1 { font-size: 15px; }
-    .step-head-title .step-title { font-size: 11.5px; }
-    .step-summary { font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .step-head-actions { flex: 0 0 auto; flex-wrap: nowrap; gap: 4px; }
-    .step-head-actions #clear-scope-btn { min-height: 34px; padding: 6px 8px; font-size: 11.5px; }
-    .scope-hero.step-card { padding: 12px; }
-    .filterbar.step-card { padding: var(--s4); }
-    .step-card.is-collapsed { padding-top: 10px; padding-bottom: 10px; }
-    .step-toggle { width: 36px; height: 36px; min-height: 36px; }
-    .explore-head { padding: 10px 12px; margin: var(--s4) 0 12px; }
-    .explore-head .nav-bar { flex-basis: 100%; justify-content: space-between; }
-    .explore-head .tabs { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); }
-    .explore-head .tab-btn { justify-content: center; padding: 8px 6px; gap: 5px; font-size: 11.5px; min-height: 42px; }
-    .explore-head .tab-btn i { width: 16px; height: 16px; }
-    .explore-head .tab-btn .tab-count { display: none; }
-    .scope-hero-head #clear-scope-btn { width: auto; }
+  /* ── 2. Barre de filtres unique ── */
+  .filter-console { margin: 0 0 var(--s4); }
+  .filter-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .shared-search { flex: 1 1 320px; min-width: 180px; }
+  .shared-search .input-wrap input { min-height: 42px; }
+  .filter-bar .btn, .filter-bar select { min-height: 42px; white-space: nowrap; }
+  .filter-bar select { width: auto; }
+  .bar-group { display: flex; align-items: center; gap: 8px; }
+  .scope-toggle { gap: 7px; }
+  .scope-count {
+    padding: 1px 7px; border-radius: var(--r-full); background: var(--card-alt);
+    color: var(--text-2); font: 700 11px/1.5 var(--font-mono);
   }
-  .scope-hero, #step-filters, #step-explore { scroll-margin-top: 76px; }
-  .step-head-actions #clear-scope-btn { white-space: nowrap; }
-  .step-head-actions #clear-scope-btn.hidden { display: none !important; }
-  .step-help { margin: 0 0 9px; color: var(--text-3); font-size: 11.5px; }
-  #filters-heading {
-    font: 800 clamp(16px, 1.3vw, 20px)/1.2 var(--font-body);
-    text-transform: none; letter-spacing: -.015em; color: var(--text-1);
+  .scope-toggle .chev { transition: transform .18s ease; }
+  .scope-toggle[aria-expanded="true"] .chev { transform: rotate(180deg); }
+  .search-lang-hint { margin-top: 6px; }
+  .filter-panel, .fb-advanced, .filter-console .local-filters {
+    margin-top: 10px; padding: 12px; border: 1px solid var(--border);
+    border-radius: var(--r-md); background: var(--bg-alt);
   }
-
-  /* Clarifier les niveaux : périmètre à gauche, filtres à droite, vue en dessous */
-  @media (min-width: 1200px) {
-    .workflow-grid {
-      display: grid; grid-template-columns: minmax(0, .96fr) minmax(0, 1.04fr);
-      grid-template-areas: "scopes filters" "note note";
-      gap: var(--s3) var(--s4); align-items: start; margin-bottom: var(--s4);
-    }
-    #step-scopes { grid-area: scopes; margin-bottom: 0; }
-    #step-filters { grid-area: filters; margin-bottom: 0; }
-    .workflow-note { grid-area: note; margin: 0; }
-  }
-  @media (min-width: 761px) {
-    .workflow-grid .step-eyebrow, #step-explore .step-eyebrow { display: none; }
-  }
-  .filter-level {
-    padding: 11px 12px; border: 1px solid var(--border); border-radius: var(--r-md);
-    background: color-mix(in srgb, var(--card-alt) 58%, transparent);
-  }
-  .filter-level + .filter-level { margin-top: 10px; }
-  .filter-level-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 9px; }
-  .filter-level-title { display: flex; align-items: center; gap: 9px; min-width: 0; }
-  .filter-level-title strong { display: block; color: var(--text-1); font-size: 12.5px; line-height: 1.25; }
-  .filter-level-title small { display: block; color: var(--text-3); font-size: 10.5px; line-height: 1.3; margin-top: 2px; }
-  .filter-level-tag {
-    flex-shrink: 0; padding: 4px 7px; border: 1px solid color-mix(in srgb, var(--blue) 35%, var(--border));
-    border-radius: var(--r-sm); color: var(--blue); background: var(--blue-l);
-    font: 700 9px/1 var(--font-mono); letter-spacing: .06em; text-transform: uppercase;
-  }
-  .filter-level-tag-rasff { color: var(--orange); background: var(--orange-l); border-color: color-mix(in srgb, var(--orange) 35%, var(--border)); }
-  .filter-level .input-wrap input { min-height: 42px; }
-  .filter-level-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 9px; align-items: end; }
-  .filter-level-controls .field label { display: block; margin-bottom: 5px; color: var(--text-2); font-size: 11px; font-weight: 700; }
-  .filter-level-controls select, .filter-level-controls .btn { min-height: 40px; }
-  .filter-level-controls .btn { white-space: nowrap; }
-  .fb-advanced { margin-top: 11px; padding-top: 11px; border-top: 1px solid var(--border); }
-  .filter-advanced-heading { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  #step-scopes.is-collapsed { display: none; }
+  .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 9px; color: var(--text-3); font-size: 11.5px; }
+  .scope-grid { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 6px; }
+  .scope-chip { min-height: 38px; padding: 5px 8px; border-radius: 8px; }
+  .scope-num { width: 23px; height: 23px; border-radius: 6px; font-size: 11px; }
+  .scope-name { font-size: 11.5px; }
+  .scope-chip .scope-n { font-size: 10.5px; }
+  .filter-advanced-heading { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 9px; }
   .filter-advanced-heading strong { color: var(--text-1); font-size: 12px; }
   .filter-advanced-heading span { color: var(--text-3); font-size: 11px; }
-  .workflow-note { font-size: 11.5px; padding: 8px 11px; }
-  .local-filters {
-    margin: 0 0 var(--s4); padding: 0; border: 1px solid var(--border);
-    border-radius: var(--r-md); background: var(--bg-alt); overflow: hidden;
-  }
+  .filter-console .local-filters { padding: 0; overflow: hidden; }
   .local-filters > summary {
-    display: flex; align-items: center; gap: 10px; padding: 12px 14px; cursor: pointer;
+    display: flex; align-items: center; gap: 10px; padding: 11px 14px; cursor: pointer;
     list-style: none; color: var(--text-1); font-size: 13px; font-weight: 700;
   }
   .local-filters > summary::-webkit-details-marker { display: none; }
@@ -888,15 +733,26 @@
   .local-filters > summary:hover { background: var(--overlay); }
   .local-filters > summary small { margin-left: auto; color: var(--text-3); font-size: 11px; font-weight: 500; }
   .local-filters-body { padding: 0 14px 14px; }
-  .local-filter-note { margin: 0 0 10px; color: var(--text-3); font-size: 11.5px; }
+  .biblio-only.hidden-tab { display: none !important; }
+  .active-bar { margin: 0; padding: 10px 0 0; border-top: 0; }
+  .active-bar:empty { display: none; }
+  .method-note { margin: 8px 0 0; color: var(--text-3); font-size: 11px; line-height: 1.45; }
+  .method-note svg { vertical-align: -2px; margin-right: 4px; }
+  #step-scopes, #fb-advanced { scroll-margin-top: 76px; }
+
   @media (max-width: 760px) {
-    .filter-level { padding: 10px; }
-    .filter-level-controls { grid-template-columns: 1fr; }
-    .filter-level-controls .btn { justify-content: center; }
-    #filters-heading { font-size: 14.5px; }
+    .view-tabs { margin: var(--s4) 0 10px; }
+    .view-tabs .tabs { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); }
+    .view-tabs .tab-btn { justify-content: center; padding: 8px 6px; gap: 5px; font-size: 11.5px; }
+    .view-tabs .tab-btn i { width: 16px; height: 16px; }
+    .view-tabs .tab-btn .tab-count { display: none; }
+    .filter-bar { gap: 6px; }
+    .shared-search { flex-basis: 100%; }
+    .bar-group { flex: 1 1 100%; }
+    .bar-group select { flex: 1; min-width: 0; }
+    .scope-toggle { flex: 1 1 100%; justify-content: center; }
+    .panel-head { flex-wrap: wrap; }
     .local-filters > summary { align-items: flex-start; }
-    .local-filters > summary small { margin-left: 0; }
-    .workflow-note { font-size: 11px; }
   }
 </style>
 </head>
@@ -935,101 +791,55 @@
 
 <main class="container">
 
-  <!-- ══════════ PARCOURS 1 → 2 → 3 (rail compact, cliquable) ══════════ -->
-  <nav class="step-rail noprint" aria-label="Parcours en 3 étapes">
-    <button type="button" class="step-link active" id="rail-scopes" onclick="goStep('scopes')">
-      <span class="step-dot" aria-hidden="true"></span>
-      <span class="step-link-txt"><strong>Choisir</strong><small id="rail-scopes-sum">Tous les scopes</small></span>
-    </button>
-    <button type="button" class="step-link" id="rail-filters" onclick="goStep('filters')">
-      <span class="step-dot" aria-hidden="true"></span>
-      <span class="step-link-txt"><strong>Affiner</strong><small id="rail-filters-sum">Aucun filtre actif</small></span>
-    </button>
-    <button type="button" class="step-link" id="rail-explore" onclick="goStep('explore')">
-      <span class="step-dot" aria-hidden="true"></span>
-      <span class="step-link-txt"><strong>Explorer</strong><small id="rail-explore-sum">Synthèse HACCP</small></span>
-    </button>
-  </nav>
+  <h1 class="sr-only">Inventaire EFSA × IFS Food v8</h1>
 
-  <div class="workflow-grid" role="group" aria-label="Périmètre et filtres">
-  <!-- ══════════ SÉLECTEUR DE SCOPES IFS (multi-sélection) ══════════ -->
-  <section class="scope-hero step-card" id="step-scopes" aria-labelledby="scope-heading">
-    <div class="scope-hero-head step-head">
-      <div class="step-head-title">
-        <span class="step-accent" aria-hidden="true"></span>
-        <div>
-          <div class="step-eyebrow">Étape 1 · Choisir</div>
-          <h1 id="scope-heading">Choisissez le périmètre</h1>
-          <div class="step-summary" id="scope-summary">Tous les scopes</div>
-        </div>
-      </div>
-      <div class="step-head-actions">
-        <button class="btn btn-ghost btn-sm" id="clear-scope-btn" onclick="clearScopes()" title="Retirer la sélection de scopes">Effacer</button>
-        <button type="button" class="btn btn-ghost btn-sm step-toggle" id="scope-toggle" onclick="toggleStep('scopes')" aria-expanded="true" aria-controls="scope-body" title="Replier / déplier les scopes">
-          <i data-lucide="chevron-up" style="width:18px;height:18px"></i><span class="sr-only">Replier ou déplier les scopes</span>
-        </button>
-      </div>
-    </div>
-    <div class="step-body" id="scope-body">
-      <p class="step-help">Périmètre commun aux 3 vues · sans sélection, tous les scopes sont inclus. <a href="#" onclick="openGuide();return false;">Guide</a></p>
-      <div class="scope-grid" id="scope-grid" role="group" aria-label="Product scopes IFS Food v8"></div>
-    </div>
-  </section>
+  <!-- ══════════ 1. CHOISIR LA VUE ══════════ -->
+  <div class="nav-bar view-tabs noprint">
+    <nav class="tabs" role="tablist" aria-label="Vues : Synthèse HACCP, Alertes RASFF, Bibliographie EFSA">
+        <button class="tab-btn active" id="tab-haccp" role="tab" aria-selected="true" onclick="showTab('haccp')"><i data-lucide="clipboard-check" style="width:18px;height:18px"></i><span>Synthèse HACCP</span></button>
+        <button class="tab-btn" id="tab-rasff" role="tab" aria-selected="false" onclick="showTab('rasff')"><i data-lucide="siren" style="width:18px;height:18px"></i><span>Alertes RASFF</span><span class="tab-count" id="badge-rasff">…</span></button>
+        <button class="tab-btn" id="tab-biblio" role="tab" aria-selected="false" onclick="showTab('biblio')"><i data-lucide="book-open" style="width:18px;height:18px"></i><span>Bibliographie EFSA</span><span class="tab-count" id="badge-biblio">…</span></button>
+    </nav>
+    <div id="active-scope-banner"></div>
+  </div>
 
-  <!-- ══════════ FILTRES GLOBAUX ══════════ -->
-  <section class="card filterbar step-card noprint" id="step-filters" aria-labelledby="filters-heading">
-    <div class="step-head filter-head">
-      <div class="step-head-title">
-        <span class="step-accent" aria-hidden="true"></span>
-        <div>
-          <div class="step-eyebrow">Étape 2 · Affiner</div>
-          <h2 class="step-title" id="filters-heading">Recherche &amp; filtres <span>(facultatif)</span></h2>
-          <div class="step-summary" id="filter-summary">Aucun filtre actif</div>
-        </div>
-      </div>
-      <div class="step-head-actions">
-        <button type="button" class="btn btn-ghost btn-sm step-toggle" id="filters-toggle" onclick="toggleStep('filters')" aria-expanded="true" aria-controls="filter-body" title="Replier / déplier les filtres">
-          <i data-lucide="chevron-up" style="width:18px;height:18px"></i><span class="sr-only">Replier ou déplier les filtres</span>
-        </button>
-      </div>
-    </div>
-    <div class="step-body" id="filter-body">
-      <div class="filter-level filter-level-shared">
-        <div class="filter-level-heading">
-          <div class="filter-level-title">
-            <span class="filter-level-tag">Partagée</span>
-            <div><strong>Recherche par mot-clé</strong><small>Agit sur les trois vues</small></div>
-          </div>
-        </div>
+  <!-- ══════════ 2. FILTRER (une seule barre) ══════════ -->
+  <section class="filter-console noprint" aria-label="Recherche et filtres">
+    <div class="filter-bar">
+      <div class="shared-search">
         <div class="input-wrap">
           <i data-lucide="search" class="icon-left"></i>
-          <label for="g-q" class="sr-only">Recherche par mot-clé</label>
-          <input type="search" id="g-q" placeholder="Ex. poulet, listeria, pistache… (français ou anglais)" autocomplete="off" oninput="onQueryInput()">
+          <label for="g-q" class="sr-only">Recherche par mot-clé (commune aux trois vues)</label>
+          <input type="search" id="g-q" placeholder="Produit, danger ou pays… (français ou anglais)" autocomplete="off" oninput="onQueryInput()">
         </div>
-        <div class="search-lang-hint" id="g-lang-hint"></div>
       </div>
+      <button type="button" class="btn btn-secondary scope-toggle" id="scope-toggle" onclick="toggleStep('scopes')" aria-expanded="true" aria-controls="scope-body">
+        <i data-lucide="layers" style="width:16px;height:16px"></i><span class="step-toggle-label">Scopes IFS</span><span class="scope-count" id="scope-count">Tous</span><i data-lucide="chevron-down" class="chev" style="width:16px;height:16px"></i>
+      </button>
+      <div class="bar-group rasff-only">
+        <label class="sr-only" for="g-per">Période des notifications RASFF</label>
+        <select id="g-per" onchange="onPeriodSel(this.value)" title="Période des notifications RASFF"></select>
+        <button type="button" class="btn btn-secondary" id="adv-toggle" onclick="toggleAdv()" aria-expanded="false" aria-controls="fb-advanced">
+          <i data-lucide="sliders-horizontal" style="width:16px;height:16px"></i> <span id="adv-label">Autres critères</span>
+        </button>
+      </div>
+    </div>
+    <div class="search-lang-hint" id="g-lang-hint"></div>
 
-      <div class="filter-level filter-level-rasff rasff-only">
-        <div class="filter-level-heading">
-          <div class="filter-level-title">
-            <span class="filter-level-tag filter-level-tag-rasff">RASFF</span>
-            <div><strong>Période et critères d’alerte</strong><small>Pour Synthèse HACCP et Alertes RASFF</small></div>
-          </div>
+    <section class="filter-panel" id="step-scopes" aria-label="Scopes IFS">
+      <div class="step-body" id="scope-body">
+        <div class="panel-head">
+          <span>Scopes IFS Food v8 · sans sélection, tous sont inclus. <a href="#" onclick="openGuide();return false;">Guide</a></span>
+          <button class="btn btn-ghost btn-sm hidden" id="clear-scope-btn" onclick="clearScopes()">Effacer la sélection</button>
         </div>
-        <div class="filter-level-controls">
-          <div class="field fb-period">
-            <label for="g-per">Période</label>
-            <select id="g-per" onchange="onPeriodSel(this.value)" title="Période des notifications RASFF"></select>
-          </div>
-          <button type="button" class="btn btn-secondary" id="adv-toggle" onclick="toggleAdv()" aria-expanded="false" aria-controls="fb-advanced">
-            <i data-lucide="sliders-horizontal" style="width:16px;height:16px"></i> <span id="adv-label">Critères avancés</span>
-          </button>
-        </div>
+        <div class="scope-grid" id="scope-grid" role="group" aria-label="Product scopes IFS Food v8"></div>
+      </div>
+    </section>
 
-        <div id="fb-advanced" class="fb-advanced hidden">
+    <div id="fb-advanced" class="fb-advanced rasff-only hidden">
           <div class="filter-advanced-heading">
             <strong>Critères RASFF complémentaires</strong>
-            <span>Ils se combinent avec la recherche et la période.</span>
+            <span>Ils s’ajoutent à la recherche et à la période.</span>
           </div>
           <div>
             <div class="fb-label"><span>Dangers détectés</span><button type="button" id="hz-toggle" onclick="toggleHzAll()">Tout afficher</button></div>
@@ -1045,47 +855,34 @@
             <div class="field"><label for="g-y1">au</label><select id="g-y1" onchange="onPeriodChange()"></select></div>
           </div>
         </div>
-      </div>
 
-      <div class="active-bar" id="active-bar" aria-live="polite"></div>
-    </div>
-  </section>
+    <details class="local-filters biblio-only hidden-tab" id="biblio-filter-details">
+          <summary><span>Filtres EFSA</span><small id="biblio-filter-state" aria-live="polite">Domaine, année, licence, danger…</small></summary>
+          <div class="local-filters-body">
+            <div class="filters-grid filters-biblio-extra" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-top:0;">
+              <div class="field"><label for="biblio-domain">Domaine EFSA</label><select id="biblio-domain" onchange="resetAndRenderBiblio()"><option value="">Tous</option></select></div>
+              <div class="field"><label for="biblio-lic">Statut licence</label><select id="biblio-lic" onchange="resetAndRenderBiblio()"><option value="">Toutes</option><option value="ok">Avec licence ouverte</option><option value="missing">Sans licence renseignée</option></select></div>
+              <div class="field"><label for="biblio-sort">Trier par</label><select id="biblio-sort" onchange="resetAndRenderBiblio()"><option value="relevance" selected>Pertinence</option><option value="date">Plus récents</option><option value="size">Volume (Go)</option><option value="title">Titre (A → Z)</option></select></div>
+              <div class="field"><label for="biblio-mode">Mode de recherche</label><select id="biblio-mode" onchange="resetAndRenderBiblio()"><option value="auto" selected>Auto (direct → liés → périmètre)</option><option value="linked">Direct + dangers liés</option><option value="direct">Direct strict uniquement</option></select></div>
+              <div class="field"><label for="biblio-year">Publié depuis</label><select id="biblio-year" onchange="resetAndRenderBiblio()"><option value="">Toutes les années</option></select></div>
+              <div class="field"><label for="biblio-type">Type de ressource</label><select id="biblio-type" onchange="resetAndRenderBiblio()"><option value="">Tous</option></select></div>
+              <div class="field"><label for="biblio-access">Accès Zenodo</label><select id="biblio-access" onchange="resetAndRenderBiblio()"><option value="">Tous</option><option value="open">Ouvert (open)</option><option value="restricted">Restreint (restricted)</option><option value="embargoed">Embargo (embargoed)</option></select></div>
+              <div class="field"><label for="biblio-files">Fichiers</label><select id="biblio-files" onchange="resetAndRenderBiblio()"><option value="">Tous</option><option value="files">Avec fichiers</option><option value="empty">Sans fichier</option></select></div>
+              <div class="field"><label for="biblio-hazard">Danger détecté</label><select id="biblio-hazard" onchange="resetAndRenderBiblio()"><option value="">Tous</option><option value="aflatoxin">Aflatoxines</option><option value="mycotoxin">Mycotoxines</option><option value="heavy_metals">Métaux lourds</option><option value="pesticides">Pesticides</option><option value="veterinary">Résidus vétérinaires / AMR</option><option value="bio">Pathogènes</option><option value="pfas_dioxin">PFAS / dioxines</option><option value="processing">Contaminants de procédé</option><option value="alkaloids">Alcaloïdes</option><option value="histamine">Histamine</option><option value="allergens">Allergènes</option><option value="additives">Additifs</option></select></div>
+              <div class="field"><label for="biblio-licence">Licence précise</label><select id="biblio-licence" onchange="resetAndRenderBiblio()"><option value="">Toutes</option></select></div>
+              <div class="field"><label for="biblio-food">Groupe alimentaire</label><select id="biblio-food" onchange="resetAndRenderBiblio()"><option value="">Tous</option></select></div>
+              <div class="field"><label for="biblio-country">Pays source</label><select id="biblio-country" onchange="resetAndRenderBiblio()"><option value="">Tous</option></select></div>
+              <div class="actions-row" style="display:flex;gap:8px;align-items:end;">
+                <button class="btn btn-secondary btn-sm" onclick="resetBiblioFilters()" title="Réinitialiser les filtres EFSA"><i data-lucide="rotate-ccw" style="width:15px;height:15px"></i> <span class="hide-mobile">Réinitialiser</span></button>
+                <button class="btn btn-secondary btn-sm" onclick="exportBiblioCSV()" title="Exporter en CSV"><i data-lucide="file-spreadsheet" style="width:15px;height:15px"></i> CSV</button>
+              </div>
+            </div>
+            <div class="search-lang-hint" id="biblio-filter-note"></div>
+          </div>
+        </details>
 
-  <!-- ══════════ AVERTISSEMENT MÉTHODO ══════════ -->
-  <div class="callout workflow-note" role="note">
-    <i data-lucide="info" style="width:16px;height:16px"></i>
-    <div>Les rattachements par scopes et mots-clés sont des <em>hypothèses</em> ; la décision CCP/oPRP/PRP revient à l’équipe HACCP. Données RASFF fiables depuis 2020.</div>
-  </div>
-  </div>
-
-  <!-- ══════════ ONGLETS ══════════ -->
-  <section class="explore-head noprint" id="step-explore" aria-labelledby="explore-title">
-    <div class="explore-title-wrap">
-      <span class="step-accent" aria-hidden="true"></span>
-      <div>
-        <div class="step-eyebrow">Étape 3 · Explorer</div>
-        <h2 class="step-title explore-title" id="explore-title">Explorez en 3 vues <span class="explore-summary-inline" id="explore-summary">· Synthèse HACCP active</span></h2>
-      </div>
-    </div>
-    <div class="nav-bar">
-    <nav class="tabs" role="tablist" aria-label="3 vues : Synthèse HACCP, Alertes RASFF, Bibliographie EFSA">
-      <button class="tab-btn active" id="tab-haccp" role="tab" aria-selected="true" onclick="showTab('haccp')">
-        <i data-lucide="clipboard-check" style="width:18px;height:18px"></i>
-        <span>Synthèse HACCP</span>
-      </button>
-      <button class="tab-btn" id="tab-rasff" role="tab" aria-selected="false" onclick="showTab('rasff')">
-        <i data-lucide="siren" style="width:18px;height:18px"></i>
-        <span>Alertes RASFF</span>
-        <span class="tab-count" id="badge-rasff">…</span>
-      </button>
-      <button class="tab-btn" id="tab-biblio" role="tab" aria-selected="false" onclick="showTab('biblio')">
-        <i data-lucide="book-open" style="width:18px;height:18px"></i>
-        <span>Bibliographie EFSA</span>
-        <span class="tab-count" id="badge-biblio">…</span>
-      </button>
-    </nav>
-    <div id="active-scope-banner"></div>
-    </div>
+    <div class="active-bar" id="active-bar" aria-live="polite"></div>
+    <p class="method-note"><i data-lucide="info" style="width:13px;height:13px"></i> Rattachements scopes/mots-clés = <em>hypothèses</em> ; la décision CCP/oPRP/PRP revient à l’équipe HACCP. RASFF fiable depuis 2020.</p>
   </section>
 
   <!-- ══════════════════════════════════════════════════════════════
@@ -1254,105 +1051,6 @@
        ══════════════════════════════════════════════════════════════ -->
   <section id="panel-biblio" class="hidden" role="tabpanel" aria-labelledby="tab-biblio">
     <div class="card">
-      <div class="local-filter-note" role="note">
-        Le périmètre et la recherche « Partagée » restent actifs. Les filtres ci-dessous ne concernent que les références EFSA.
-      </div>
-      <details class="local-filters">
-        <summary><span>Filtres propres à la Bibliographie EFSA</span><small id="biblio-filter-state" aria-live="polite">Domaine, année, licence, danger…</small></summary>
-        <div class="local-filters-body">
-      <div class="filters-grid filters-biblio-extra" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-top:0;">
-        <div class="field">
-          <label for="biblio-domain">Domaine EFSA</label>
-          <select id="biblio-domain" onchange="resetAndRenderBiblio()"><option value="">Tous</option></select>
-        </div>
-        <div class="field">
-          <label for="biblio-lic">Statut licence</label>
-          <select id="biblio-lic" onchange="resetAndRenderBiblio()">
-            <option value="">Toutes</option>
-            <option value="ok">Avec licence ouverte</option>
-            <option value="missing">Sans licence renseignée</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="biblio-sort">Trier par</label>
-          <select id="biblio-sort" onchange="resetAndRenderBiblio()">
-            <option value="relevance" selected>Pertinence</option>
-            <option value="date">Plus récents</option>
-            <option value="size">Volume (Go)</option>
-            <option value="title">Titre (A → Z)</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="biblio-mode">Mode de recherche</label>
-          <select id="biblio-mode" onchange="resetAndRenderBiblio()">
-            <option value="auto" selected>Auto (direct → liés → périmètre)</option>
-            <option value="linked">Direct + dangers liés</option>
-            <option value="direct">Direct strict uniquement</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="biblio-year">Publié depuis</label>
-          <select id="biblio-year" onchange="resetAndRenderBiblio()"><option value="">Toutes les années</option></select>
-        </div>
-        <div class="field">
-          <label for="biblio-type">Type de ressource</label>
-          <select id="biblio-type" onchange="resetAndRenderBiblio()"><option value="">Tous</option></select>
-        </div>
-        <div class="field">
-          <label for="biblio-access">Accès Zenodo</label>
-          <select id="biblio-access" onchange="resetAndRenderBiblio()">
-            <option value="">Tous</option>
-            <option value="open">Ouvert (open)</option>
-            <option value="restricted">Restreint (restricted)</option>
-            <option value="embargoed">Embargo (embargoed)</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="biblio-files">Fichiers</label>
-          <select id="biblio-files" onchange="resetAndRenderBiblio()">
-            <option value="">Tous</option>
-            <option value="files">Avec fichiers</option>
-            <option value="empty">Sans fichier</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="biblio-hazard">Danger détecté (titre, mots-clés, fichiers)</label>
-          <select id="biblio-hazard" onchange="resetAndRenderBiblio()">
-            <option value="">Tous</option>
-            <option value="aflatoxin">Aflatoxines</option>
-            <option value="mycotoxin">Mycotoxines</option>
-            <option value="heavy_metals">Métaux lourds</option>
-            <option value="pesticides">Pesticides</option>
-            <option value="veterinary">Résidus vétérinaires / AMR</option>
-            <option value="bio">Pathogènes</option>
-            <option value="pfas_dioxin">PFAS / dioxines</option>
-            <option value="processing">Contaminants de procédé</option>
-            <option value="alkaloids">Alcaloïdes</option>
-            <option value="histamine">Histamine</option>
-            <option value="allergens">Allergènes</option>
-            <option value="additives">Additifs</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="biblio-licence">Licence précise</label>
-          <select id="biblio-licence" onchange="resetAndRenderBiblio()"><option value="">Toutes</option></select>
-        </div>
-        <div class="field">
-          <label for="biblio-food">Groupe alimentaire (FoodEx2-like)</label>
-          <select id="biblio-food" onchange="resetAndRenderBiblio()"><option value="">Tous</option></select>
-        </div>
-        <div class="field">
-          <label for="biblio-country">Pays source (notes Zenodo)</label>
-          <select id="biblio-country" onchange="resetAndRenderBiblio()"><option value="">Tous</option></select>
-        </div>
-        <div class="actions-row" style="display:flex;gap:8px;align-items:end;">
-          <button class="btn btn-secondary btn-sm" onclick="resetBiblioFilters()" title="Réinitialiser les filtres EFSA"><i data-lucide="rotate-ccw" style="width:15px;height:15px"></i> <span class="hide-mobile">Reset EFSA</span></button>
-          <button class="btn btn-secondary btn-sm" onclick="exportBiblioCSV()" title="Exporter en CSV"><i data-lucide="file-spreadsheet" style="width:15px;height:15px"></i> CSV</button>
-        </div>
-      </div>
-      <div class="search-lang-hint" id="biblio-filter-note" style="margin-top:8px;"></div>
-        </div>
-      </details>
       <div class="table-toolbar">
         <div id="biblio-count">Chargement…</div>
       </div>
@@ -1418,7 +1116,7 @@
       <div class="guide-step"><div class="guide-num">2</div>
         <div><b>Lisez la synthèse</b><span>Quatre chiffres clés, puis la carte « dangers × années » : plus la case est orange, plus il y a de notifications. Cliquez une case, un danger ou un pays pour filtrer toute la page.</span></div></div>
       <div class="guide-step"><div class="guide-num">3</div>
-        <div><b>Affinez si besoin</b><span>La recherche par mot-clé est partagée par les trois vues. La période et les critères RASFF avancés filtrent la Synthèse HACCP et les Alertes RASFF. Dans la Bibliographie EFSA, ouvrez « Filtres propres à la Bibliographie » pour ses critères dédiés. Les filtres actifs s'affichent en pastilles et se retirent d'un clic.</span></div></div>
+        <div><b>Affinez si besoin</b><span>Tout se règle dans la barre sous les onglets : la recherche (commune aux trois vues), le bouton « Scopes IFS », puis la période et « Autres critères » pour la Synthèse HACCP et les Alertes RASFF. Dans la Bibliographie EFSA, ouvrez « Filtres EFSA ». Les filtres actifs s'affichent en pastilles et se retirent d'un clic.</span></div></div>
       <div class="guide-step"><div class="guide-num">4</div>
         <div><b>Allez plus loin et exportez</b><span>« Analyses détaillées » (tendance, saisonnalité, émergents), onglet Alertes RASFF (liste et détail), onglet Bibliographie EFSA. Exportez le rapport (.md, PDF), les graphiques ou un CSV, et copiez le lien pour partager votre vue.</span></div></div>
     </div>
@@ -2170,98 +1868,44 @@ function showToast(msg) {
 // ── Thème (dark VisiPilot par défaut, clair chargé depuis la préférence) ──
 
 // ── Parcours 1 → 2 → 3 : rail, résumés, sections repliables ──
-const STEP_SECTION = { scopes: "step-scopes", filters: "step-filters", explore: "step-explore" };
-const STEP_TOGGLE = { scopes: "scope-toggle", filters: "filters-toggle" };
+const STEP_SECTION = { scopes: "step-scopes" };
 const TAB_LABEL_FR = { haccp: "Synthèse HACCP", rasff: "Alertes RASFF", biblio: "Bibliographie EFSA" };
+const STEP_STORAGE_PREFIX = "efsa_filter_console_v1_";
 
 function readStepOpen(key, fallback = true) {
-  try { const v = localStorage.getItem("efsa_step_" + key); return v === null ? fallback : v === "1"; }
+  try { const v = localStorage.getItem(STEP_STORAGE_PREFIX + key); return v === null ? fallback : v === "1"; }
   catch { return fallback; }
 }
-function activeGlobalFilterCount() {
-  const periodActive = (G.y0 !== DEFAULT_Y0 || G.y1) && !(G.y1 === 0 && [0, DATA.maxYear, DATA.maxYear - 2, DATA.maxYear - 4].includes(G.y0));
-  return (G.q ? 1 : 0) + (G.hz.size ? 1 : 0) + (G.cats.size ? 1 : 0) + (G.orig.size ? 1 : 0) +
-    (G.notif ? 1 : 0) + (G.cls ? 1 : 0) + (G.risk ? 1 : 0) + (periodActive ? 1 : 0);
-}
-function stepScopesText() {
-  const arr = [...G.scopes];
-  if (!arr.length) return "Tous les scopes";
-  const label = arr.slice(0, 3).map(s => s === "X" ? "Hors scopes" : "S" + s).join(", ");
-  return `${arr.length} scope(s) : ${label}${arr.length > 3 ? "…" : ""}`;
-}
-function stepFiltersText() {
-  if (currentTab === "biblio") {
-    const ids = ["biblio-domain", "biblio-lic", "biblio-year", "biblio-type", "biblio-access", "biblio-files",
-      "biblio-hazard", "biblio-licence", "biblio-food", "biblio-country"];
-    const localCount = ids.reduce((n, id) => n + (document.getElementById(id)?.value ? 1 : 0), 0);
-    const count = localCount + (G.q ? 1 : 0);
-    if (!count) return "Recherche partagée · filtres EFSA inactifs";
-    const parts = [];
-    if (G.q) parts.push(`« ${truncateText(G.q, 20)} »`);
-    if (localCount) parts.push(`${localCount} filtre(s) EFSA`);
-    return `${count} critère(s) actif(s) · ${parts.join(" · ")}`;
-  }
-  const n = activeGlobalFilterCount();
-  if (!n) return "Aucun filtre actif";
-  const bits = [];
-  if (G.q) bits.push("« " + truncateText(G.q, 24) + " »");
-  if (G.hz.size) bits.push(G.hz.size + " danger(s)");
-  if (G.cats.size) bits.push(G.cats.size + " produit(s)");
-  if (G.orig.size) bits.push(G.orig.size + " origine(s)");
-  if (G.risk) bits.push(RISK_LABELS_FR[G.risk] || G.risk);
-  if (G.cls) bits.push("type");
-  if (G.notif) bits.push("notifiant");
-  const extra = bits.slice(0, 2).join(" · ");
-  return `${n} filtre(s) actif(s)${extra ? " · " + extra : ""}`;
-}
-function updateStepRail() {
-  const scopeTxt = stepScopesText(), filterTxt = stepFiltersText();
-  const tabTxt = TAB_LABEL_FR[currentTab] || TAB_LABEL_FR.haccp;
-  const set = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
-  set("rail-scopes-sum", scopeTxt); set("scope-summary", scopeTxt);
-  set("rail-filters-sum", filterTxt); set("filter-summary", filterTxt);
-  set("rail-explore-sum", tabTxt); set("explore-summary", "· " + tabTxt + " active");
-}
-function setActiveRail(key) {
-  for (const k of ["scopes", "filters", "explore"]) {
-    const el = document.getElementById("rail-" + k);
-    if (el) {
-      el.classList.toggle("active", k === key);
-      if (k === key) el.setAttribute("aria-current", "step"); else el.removeAttribute("aria-current");
-    }
-  }
+// Seul le compteur du bouton « Scopes IFS » reflète encore l'état (les pastilles montrent le reste).
+function updateStepRail() { updateScopeToggleLabel(); }
+function updateScopeToggleLabel() {
+  const section = document.getElementById("step-scopes");
+  const btn = document.getElementById("scope-toggle");
+  if (!section || !btn) return;
+  const open = !section.classList.contains("is-collapsed");
+  btn.setAttribute("aria-expanded", String(open));
+  btn.setAttribute("aria-label", `${open ? "Fermer" : "Choisir"} les scopes IFS${G.scopes.size ? ` (${G.scopes.size} sélectionné${G.scopes.size > 1 ? "s" : ""})` : ""}`);
+  const text = btn.querySelector(".step-toggle-label");
+  if (text) text.textContent = "Scopes IFS";
+  const count = document.getElementById("scope-count");
+  if (count) count.textContent = G.scopes.size ? String(G.scopes.size) : "Tous";
 }
 function setStepOpen(key, open, persist = true) {
   const section = document.getElementById(STEP_SECTION[key]);
-  const btn = document.getElementById(STEP_TOGGLE[key]);
   if (!section) return;
   section.classList.toggle("is-collapsed", !open);
-  if (btn) btn.setAttribute("aria-expanded", String(open));
-  if (persist) { try { localStorage.setItem("efsa_step_" + key, open ? "1" : "0"); } catch {} }
-  updateStepRail();
+  if (key === "scopes") updateScopeToggleLabel();
+  if (persist) { try { localStorage.setItem(STEP_STORAGE_PREFIX + key, open ? "1" : "0"); } catch {} }
 }
 function toggleStep(key) {
   const section = document.getElementById(STEP_SECTION[key]);
   if (!section) return;
   const willOpen = section.classList.contains("is-collapsed");
   setStepOpen(key, willOpen, true);
-  setActiveRail(key);
   if (willOpen) section.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
-function goStep(key) {
-  if (key === "scopes" || key === "filters") setStepOpen(key, true, true);
-  setActiveRail(key);
-  const target = document.getElementById(STEP_SECTION[key]);
-  if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
-  if (key === "explore") {
-    const tab = document.querySelector(".tabs .tab-btn.active") || document.querySelector(".tabs .tab-btn");
-    if (tab) tab.focus({ preventScroll: true });
-  }
-}
 function initSteps() {
-  for (const key of ["scopes", "filters"]) setStepOpen(key, readStepOpen(key, true), false);
-  updateStepRail();
-  setActiveRail("scopes");
+  setStepOpen("scopes", G.scopes.size ? readStepOpen("scopes", false) : true, false);
 }
 
 function initTheme() {
@@ -2419,7 +2063,7 @@ function facetCounts() {
 
 const debounce2 = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
 const debouncedRefresh = debounce2(() => refresh(), 220);
-function onQueryInput() { G.q = document.getElementById("g-q").value; setActiveRail("filters"); debouncedRefresh(); }
+function onQueryInput() { G.q = document.getElementById("g-q").value; debouncedRefresh(); }
 
 // ── Pipeline principal ──
 function refresh() {
@@ -2506,7 +2150,7 @@ function renderFilterBar() {
     per.innerHTML = presets.map(([k, l]) => `<option value="${k}" ${cur && cur[0] === k ? "selected" : ""}>${l}</option>`).join("") +
       (cur ? "" : `<option value="custom" selected>${G.y0 || "début"} → ${G.y1 || DATA.maxYear}</option>`);
     const nAdv = G.hz.size + G.cats.size + G.orig.size + (G.notif ? 1 : 0) + (G.cls ? 1 : 0) + (G.risk ? 1 : 0);
-    document.getElementById("adv-label").textContent = nAdv ? `Critères avancés · ${nAdv} actif(s)` : "Critères avancés";
+    document.getElementById("adv-label").textContent = nAdv ? `+ Filtres · ${nAdv}` : "+ Filtres";
     document.getElementById("fb-advanced").classList.toggle("hidden", !(advOpen || nAdv) || currentTab === "biblio");
     document.getElementById("adv-toggle").setAttribute("aria-expanded", String(advOpen || nAdv > 0));
 
@@ -2564,8 +2208,10 @@ function renderScopeGrid(counts) {
     : `Périmètre actif : <span class="badge badge-neutral">Tous les scopes IFS</span>`;
   const clr = document.getElementById("clear-scope-btn");
   if (clr) clr.classList.toggle("hidden", !G.scopes.size);
+  const section = document.getElementById("step-scopes");
+  if (section) updateScopeToggleLabel();
 }
-function clearScopes() { G.scopes.clear(); setActiveRail("scopes"); refresh(); }
+function clearScopes() { G.scopes.clear(); refresh(); }
 
 function updateCounters() {
   if (records.length) document.getElementById("badge-biblio").textContent = fmtInt(records.filter(r => recordMatchesScope(r)).length);
@@ -2576,7 +2222,7 @@ function updateCounters() {
 function toggleSet(set, v) { if (set.has(v)) set.delete(v); else set.add(v); }
 function handleAct(d, e) {
   switch (d.act) {
-    case "scope": toggleSet(G.scopes, d.v); setActiveRail("scopes"); break;
+    case "scope": toggleSet(G.scopes, d.v); break;
     case "hz": toggleSet(G.hz, Number(d.v)); break;
     case "orig": toggleSet(G.orig, d.v); break;
     case "cat": toggleSet(G.cats, MX_CATS[Number(d.v)] ?? d.v); break;
@@ -2676,8 +2322,9 @@ async function copyLink() {
   catch { showToast("Copiez l'adresse du navigateur (Ctrl+L, Ctrl+C)"); }
 }
 
-function showTab(name) {
-  currentTab = name;
+function applyTabUI(name) {
+  currentTab = ["haccp", "rasff", "biblio"].includes(name) ? name : "haccp";
+  name = currentTab;
   for (const t of ["haccp", "rasff", "biblio"]) {
     document.getElementById("panel-" + t).classList.toggle("hidden", t !== name);
     const btn = document.getElementById("tab-" + t);
@@ -2685,8 +2332,12 @@ function showTab(name) {
     btn.setAttribute("aria-selected", t === name ? "true" : "false");
   }
   document.querySelectorAll(".rasff-only").forEach(el => el.classList.toggle("hidden-tab", name === "biblio"));
+  document.querySelectorAll(".biblio-only").forEach(el => el.classList.toggle("hidden-tab", name !== "biblio"));
+}
+function showTab(name) {
+  applyTabUI(name);
   updateStepRail();
-  setActiveRail("explore");
+ 
   if (rasff || name === "biblio") { syncURL(); renderAll(); }
 }
 
@@ -3419,12 +3070,7 @@ async function init() {
   initSteps();
   renderScopeGrid({});
   renderLangHint("g-lang-hint", null);
-  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.id === "tab-" + currentTab));
-  for (const t of ["haccp", "rasff", "biblio"]) {
-    document.getElementById("panel-" + t).classList.toggle("hidden", t !== currentTab);
-    document.getElementById("tab-" + t).setAttribute("aria-selected", t === currentTab ? "true" : "false");
-  }
-  document.querySelectorAll(".rasff-only").forEach(el => el.classList.toggle("hidden-tab", currentTab === "biblio"));
+  applyTabUI(currentTab);
   if (window.lucide) lucide.createIcons();
 
   try {
